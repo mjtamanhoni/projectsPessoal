@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, createColumnHelper } from '@/components/ui/DataTable';
+import { PaginaFiltros } from '@/components/ui/PaginaFiltros';
 import { TituloPagarForm, type TituloPagarFormData } from '@/components/forms/TituloPagarForm';
 import { PagamentoTituloForm, type PagamentoTituloFormData } from '@/components/forms/PagamentoTituloForm';
 import { formatCurrency, formatDate } from '@/lib/utils';
@@ -30,6 +31,16 @@ const columnHelper = createColumnHelper<TituloPagar>();
 const chartTooltipStyle = {
   contentStyle: { backgroundColor: '#FFFFFF', border: '1px solid #D6DDD0', borderRadius: '8px', fontSize: 12 },
 };
+
+const FILTRO_STATUS_PADRAO = ['pendente', 'parcial', 'atrasado', 'cancelado'];
+
+const OPCOES_STATUS = [
+  { valor: 'pendente', label: 'Pendente' },
+  { valor: 'parcial', label: 'Parcial' },
+  { valor: 'atrasado', label: 'Atrasado' },
+  { valor: 'cancelado', label: 'Cancelado' },
+  { valor: 'pago', label: 'Baixado' },
+];
 
 function formatCurrencyCompact(value: number): string {
   return new Intl.NumberFormat('pt-BR', {
@@ -59,6 +70,7 @@ export function TitulosPagar() {
   const [editing, setEditing] = useState<TituloPagar | null>(null);
   const [saving, setSaving] = useState(false);
   const [relatorioAberto, setRelatorioAberto] = useState(false);
+  const [filtroStatus, setFiltroStatus] = useState<string[]>(FILTRO_STATUS_PADRAO);
 
   const [pagamentoTitulo, setPagamentoTitulo] = useState<TituloPagar | null>(null);
   const [pagamentoSaving, setPagamentoSaving] = useState(false);
@@ -91,6 +103,15 @@ export function TitulosPagar() {
   }, []);
 
   useEffect(() => { void fetchTitulos(); }, [fetchTitulos]);
+
+  const titulosFiltrados = useMemo(
+    () =>
+      titulos.filter(
+        (titulo) =>
+          filtroStatus.length === 0 || filtroStatus.includes(statusDoTitulo(titulo).className)
+      ),
+    [titulos, filtroStatus]
+  );
 
   const totais = useMemo(() => {
     const totalTitulos = titulos.reduce((acc, titulo) => acc + Number(titulo.valorTotal ?? 0), 0);
@@ -508,9 +529,19 @@ export function TitulosPagar() {
             <RefreshCw size={18} className="text-text-secondary" />
           </button>
         </div>
+        <PaginaFiltros
+          multiStatus={{
+            rotulo: 'Status',
+            valor: filtroStatus,
+            padrao: FILTRO_STATUS_PADRAO,
+            opcoes: OPCOES_STATUS,
+            onChange: setFiltroStatus,
+          }}
+          onLimpar={() => setFiltroStatus([...FILTRO_STATUS_PADRAO])}
+        />
         <DataTable
           columns={columns}
-          data={titulos}
+          data={titulosFiltrados}
           loading={loading}
           error={error}
           emptyMessage="Nenhum título encontrado"
