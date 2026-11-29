@@ -196,6 +196,7 @@ export function clearSession() {
 
 async function request(path: string, options: RequestInit = {}, autenticado = true): Promise<Response> {
   const headers: Record<string, string> = { ...((options.headers as Record<string, string>) ?? {}) };
+  headers['X-App-Source'] = 'titulos_online';
   if (options.body) headers['Content-Type'] = 'application/json';
   if (autenticado) {
     const token = getToken();

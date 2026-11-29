@@ -1,11 +1,14 @@
 package handlers
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -70,8 +73,37 @@ func (h *FinanceiroHandler) TitulosPagarListar(w http.ResponseWriter, r *http.Re
 }
 
 func (h *FinanceiroHandler) TitulosPagarAtualizar(w http.ResponseWriter, r *http.Request) {
-	h.BasicCRUD.genericUpsert(w, r, "", "titulos_pagar",
-		[]string{"usuario_id", "credor", "descricao", "numero_documento", "chave_pix", "parcela", "valor_total", "data_emissao", "data_vencimento", "status"})
+	campos := []string{"usuario_id", "credor", "descricao", "numero_documento", "chave_pix", "parcela", "valor_total", "data_emissao", "data_vencimento", "status"}
+
+	appOrigem := requisicaoDoApp(r, appSourceTitulosOnline)
+	var novos []map[string]interface{}
+
+	if appOrigem {
+		raw, err := io.ReadAll(r.Body)
+		if err == nil && len(raw) > 0 {
+			r.Body = io.NopCloser(bytes.NewReader(raw))
+			if itens, err := h.BasicCRUD.parseBody(r); err == nil {
+				for _, item := range itens {
+					if getID(item) == 0 {
+						novos = append(novos, item)
+					}
+				}
+			}
+			r.Body = io.NopCloser(bytes.NewReader(raw))
+		}
+	}
+
+	if !appOrigem {
+		h.BasicCRUD.genericUpsert(w, r, "", "titulos_pagar", campos)
+		return
+	}
+
+	rec := &capturaStatus{ResponseWriter: w}
+	h.BasicCRUD.genericUpsert(rec, r, "", "titulos_pagar", campos)
+
+	if len(novos) > 0 && rec.statusSucesso() {
+		notificarNovosTitulosApp(r.Context(), h.Pool, middleware.GetEmpresaLogada(r), novos)
+	}
 }
 
 func (h *FinanceiroHandler) TitulosPagarExcluir(w http.ResponseWriter, r *http.Request) {
@@ -138,9 +170,9 @@ func (h *FinanceiroHandler) TitulosPagarBaixaTotal(w http.ResponseWriter, r *htt
 	defer tx.Rollback(r.Context())
 
 	var valorTotal, saldo float64
-	var status string
+	var status, credor string
 	err = tx.QueryRow(r.Context(), `
-		SELECT t.valor_total::float8, t.status::text,
+		SELECT t.valor_total::float8, t.status::text, COALESCE(t.credor, ''),
 			ROUND(t.valor_total - COALESCE((
 				SELECT SUM(p.valor_pago)
 				FROM public.pagamentos_efetuados p
@@ -149,7 +181,7 @@ func (h *FinanceiroHandler) TitulosPagarBaixaTotal(w http.ResponseWriter, r *htt
 		FROM public.titulos_pagar t
 		WHERE t.empresa_id = $1 AND t.id = $2
 		FOR UPDATE
-	`, empresaID, body.ID).Scan(&valorTotal, &status, &saldo)
+	`, empresaID, body.ID).Scan(&valorTotal, &status, &credor, &saldo)
 	if errors.Is(err, pgx.ErrNoRows) {
 		jsonError(w, "Titulo nao encontrado", http.StatusNotFound)
 		return
@@ -201,6 +233,18 @@ func (h *FinanceiroHandler) TitulosPagarBaixaTotal(w http.ResponseWriter, r *htt
 		jsonError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+
+	if requisicaoDoApp(r, appSourceTitulosOnline) {
+		partes := []string{fmt.Sprintf("Título #%d", body.ID)}
+		if strings.TrimSpace(credor) != "" {
+			partes = append(partes, "Credor: "+credor)
+		}
+		partes = append(partes, "Valor pago: "+formatarMoedaBR(saldo))
+		partes = append(partes, "Status: "+novoStatus)
+		notificarTitulosApp(r.Context(), h.Pool, empresaID, "sucesso",
+			"Baixa total de título a pagar pelo APP", strings.Join(partes, " | "))
+	}
+
 	jsonSuccess(w, map[string]interface{}{
 		"mensagem":   "Titulo baixado com sucesso",
 		"id":         nextID,
@@ -281,13 +325,13 @@ func (h *FinanceiroHandler) PagamentosEfetuadosSalvar(w http.ResponseWriter, r *
 	defer tx.Rollback(r.Context())
 
 	var valorTotal, totalPago float64
-	var status string
+	var status, credor string
 	err = tx.QueryRow(r.Context(), `
-		SELECT valor_total::float8, status::text
+		SELECT valor_total::float8, status::text, COALESCE(credor, '')
 		FROM public.titulos_pagar
 		WHERE empresa_id = $1 AND id = $2
 		FOR UPDATE
-	`, empresaID, body.TituloID).Scan(&valorTotal, &status)
+	`, empresaID, body.TituloID).Scan(&valorTotal, &status, &credor)
 	if errors.Is(err, pgx.ErrNoRows) {
 		jsonError(w, "Titulo nao encontrado", http.StatusNotFound)
 		return
@@ -353,6 +397,27 @@ func (h *FinanceiroHandler) PagamentosEfetuadosSalvar(w http.ResponseWriter, r *
 		jsonError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+
+	if requisicaoDoApp(r, appSourceTitulosOnline) {
+		saldoRestante := math.Round((saldo-body.ValorPago)*100) / 100
+		tipo := "info"
+		titulo := "Baixa parcial de título a pagar pelo APP"
+		if statusTituloBaixado(novoStatus) || saldoRestante <= 0.005 {
+			tipo = "sucesso"
+			titulo = "Baixa total de título a pagar pelo APP"
+		}
+		partes := []string{fmt.Sprintf("Título #%d", body.TituloID)}
+		if strings.TrimSpace(credor) != "" {
+			partes = append(partes, "Credor: "+credor)
+		}
+		partes = append(partes, "Valor pago: "+formatarMoedaBR(body.ValorPago))
+		if saldoRestante > 0.005 {
+			partes = append(partes, "Saldo restante: "+formatarMoedaBR(saldoRestante))
+		}
+		partes = append(partes, "Status: "+novoStatus)
+		notificarTitulosApp(r.Context(), h.Pool, empresaID, tipo, titulo, strings.Join(partes, " | "))
+	}
+
 	jsonSuccess(w, map[string]interface{}{
 		"mensagem": "Pagamento registrado com sucesso",
 		"id":       nextID,
