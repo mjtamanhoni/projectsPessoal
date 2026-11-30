@@ -97,16 +97,15 @@ func appMensagemPermitido(apps []string, modulo string) bool {
 	return false
 }
 
-func (h *MensagemHandler) mensagemVisivel(ctx context.Context, mensagemID, empresaID int, superadmin bool, apps []string) (bool, error) {
+func (h *MensagemHandler) mensagemVisivel(ctx context.Context, mensagemID, empresaID int, superadmin bool) (bool, error) {
 	var ok bool
 	err := h.Pool.QueryRow(ctx, `
 		SELECT EXISTS (
 			SELECT 1 FROM public.mensagem m
 			 WHERE m.id = $1
 			   AND (m.empresa_id = $2 OR ($3 AND m.empresa_id = 0))
-			   AND ($3 OR m.modulo = ANY($4::text[]))
 		)
-	`, mensagemID, empresaID, superadmin, apps).Scan(&ok)
+	`, mensagemID, empresaID, superadmin).Scan(&ok)
 	return ok, err
 }
 
@@ -153,10 +152,9 @@ func (h *MensagemHandler) Listar(w http.ResponseWriter, r *http.Request) {
 		 WHERE (m.expira_em IS NULL OR m.expira_em > NOW())
 		   AND (m.empresa_id = $2 OR ($3 AND m.empresa_id = 0))
 		   AND ($4 = '' OR m.modulo = $4)
-		   AND ($3 OR m.modulo = ANY($5::text[]))
 		 ORDER BY m.criado_em DESC, m.id DESC
-		 LIMIT $6
-	`, usuarioID, empresaID, superadmin, modulo, apps, limite)
+		 LIMIT $5
+	`, usuarioID, empresaID, superadmin, modulo, limite)
 	if err != nil {
 		JsonError(w, "Erro ao listar mensagens", http.StatusInternalServerError)
 		return
@@ -185,10 +183,9 @@ func (h *MensagemHandler) Listar(w http.ResponseWriter, r *http.Request) {
 		         ON ml.mensagem_id = m.id AND ml.usuario_id = $1
 		 WHERE (m.expira_em IS NULL OR m.expira_em > NOW())
 		   AND (m.empresa_id = $2 OR ($3 AND m.empresa_id = 0))
-		   AND ($3 OR m.modulo = ANY($4::text[]))
 		   AND ml.mensagem_id IS NULL
 		 GROUP BY m.modulo
-	`, usuarioID, empresaID, superadmin, apps)
+	`, usuarioID, empresaID, superadmin)
 	if err != nil {
 		JsonError(w, "Erro ao contar mensagens", http.StatusInternalServerError)
 		return
@@ -232,13 +229,7 @@ func (h *MensagemHandler) MarcarLida(w http.ResponseWriter, r *http.Request) {
 	superadmin := middleware.GetIsSuperadmin(r)
 	ctx := context.Background()
 
-	apps, err := h.appsPermitidos(ctx, empresaID, superadmin)
-	if err != nil {
-		JsonError(w, "Erro ao validar acesso aos apps", http.StatusInternalServerError)
-		return
-	}
-
-	visivel, err := h.mensagemVisivel(ctx, id, empresaID, superadmin, apps)
+	visivel, err := h.mensagemVisivel(ctx, id, empresaID, superadmin)
 	if err != nil {
 		JsonError(w, "Erro ao verificar mensagem", http.StatusInternalServerError)
 		return
@@ -267,21 +258,14 @@ func (h *MensagemHandler) MarcarTodasLidas(w http.ResponseWriter, r *http.Reques
 	superadmin := middleware.GetIsSuperadmin(r)
 	ctx := context.Background()
 
-	apps, err := h.appsPermitidos(ctx, empresaID, superadmin)
-	if err != nil {
-		JsonError(w, "Erro ao validar acesso aos apps", http.StatusInternalServerError)
-		return
-	}
-
 	tag, err := h.Pool.Exec(ctx, `
 		INSERT INTO public.mensagem_leitura (mensagem_id, usuario_id)
 		SELECT m.id, $1
 		  FROM public.mensagem m
 		 WHERE (m.expira_em IS NULL OR m.expira_em > NOW())
 		   AND (m.empresa_id = $2 OR ($3 AND m.empresa_id = 0))
-		   AND ($3 OR m.modulo = ANY($4::text[]))
 		ON CONFLICT (mensagem_id, usuario_id) DO NOTHING
-	`, usuarioID, empresaID, superadmin, apps)
+	`, usuarioID, empresaID, superadmin)
 	if err != nil {
 		JsonError(w, "Erro ao marcar mensagens", http.StatusInternalServerError)
 		return

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, CheckCheck, Loader2, Plus, Send, X } from 'lucide-react';
 import api, { getErrorMsg } from '@/lib/api';
@@ -112,7 +112,13 @@ export function MessageBell() {
     return () => window.clearTimeout(timer);
   }, [aviso]);
 
-  const apps = dados.apps;
+  const apps = useMemo(() => {
+    const conjunto = new Set(dados.apps);
+    dados.itens.forEach((mensagem) => {
+      if (mensagem.modulo) conjunto.add(mensagem.modulo);
+    });
+    return Array.from(conjunto);
+  }, [dados.apps, dados.itens]);
   const appsDisponiveis = ABAS.filter((item) => item.id !== 'todos' && apps.includes(item.id));
   const abasDisponiveis = ABAS.filter((item) => item.id === 'todos' || apps.includes(item.id));
 
