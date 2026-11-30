@@ -4,12 +4,20 @@ import {
   converterValor,
   diferencaDatas,
   diferencaHoras,
+  formatarDataBR,
   formatarNumero,
   mascaraData,
   parseDataBR,
   parseHora,
   parseNumero,
+  somarData,
+  somarHora,
 } from '@/lib/calculadora';
+import {
+  montarTextoEnvio,
+  type DescritorCampo,
+  type ValorCalculado,
+} from '@/lib/envioCalculadora';
 
 describe('parseNumero', () => {
   it('deve aceitar vírgula como decimal', () => {
@@ -143,5 +151,108 @@ describe('converterValor', () => {
 
   it('deve retornar null para unidade desconhecida', () => {
     expect(converterValor('comprimento', 'x', 'm', 1)).toBeNull();
+  });
+});
+
+describe('somarData', () => {
+  it('deve somar dias', () => {
+    const base = parseDataBR('01/01/2026') as Date;
+    expect(formatarDataBR(somarData(base, 10, 'dias', 'somar') as Date)).toBe('11/01/2026');
+  });
+
+  it('deve subtrair meses ajustando o fim do mês', () => {
+    const base = parseDataBR('31/03/2026') as Date;
+    expect(formatarDataBR(somarData(base, 1, 'meses', 'subtrair') as Date)).toBe('28/02/2026');
+  });
+
+  it('deve somar anos ajustando 29 de fevereiro', () => {
+    const base = parseDataBR('29/02/2024') as Date;
+    expect(formatarDataBR(somarData(base, 1, 'anos', 'somar') as Date)).toBe('28/02/2025');
+  });
+
+  it('deve subtrair anos', () => {
+    const base = parseDataBR('29/11/2026') as Date;
+    expect(formatarDataBR(somarData(base, 34, 'anos', 'subtrair') as Date)).toBe('29/11/1992');
+  });
+});
+
+describe('somarHora', () => {
+  it('deve somar horas', () => {
+    const base = parseHora('08:00:00') as number;
+    expect(somarHora(base, 2, 'horas', 'somar')).toBe(10 * 3600);
+  });
+
+  it('deve somar minutos virando o dia', () => {
+    const base = parseHora('23:30:00') as number;
+    const total = somarHora(base, 45, 'minutos', 'somar') as number;
+    expect(total).toBe(24 * 3600 + 15 * 60);
+  });
+
+  it('deve subtrair segundos voltando o dia', () => {
+    const base = parseHora('00:00:00') as number;
+    expect(somarHora(base, 1, 'segundos', 'subtrair')).toBe(-1);
+  });
+});
+
+function textoEnviado(campo: DescritorCampo, valor: ValorCalculado): string {
+  const resultado = montarTextoEnvio(campo, valor);
+  if ('erro' in resultado) throw new Error(resultado.erro);
+  return resultado.texto;
+}
+
+describe('montarTextoEnvio', () => {
+  it('deve enviar número para input numérico com ponto decimal', () => {
+    expect(textoEnviado({ tipo: 'numero', inputType: 'number' }, { tipo: 'numero', numero: 1234.56 })).toBe('1234.56');
+  });
+
+  it('deve preencher casas decimais de moeda', () => {
+    expect(textoEnviado({ tipo: 'numero', casasDecimais: 2 }, { tipo: 'numero', numero: 10 })).toBe('10,00');
+  });
+
+  it('deve preencher casas decimais de quantidade', () => {
+    expect(textoEnviado({ tipo: 'numero', casasDecimais: 4 }, { tipo: 'numero', numero: 1.5 })).toBe('1,5000');
+  });
+
+  it('deve enviar data ISO para input type=date', () => {
+    const data = parseDataBR('15/03/1992') as Date;
+    expect(textoEnviado({ tipo: 'data', inputType: 'date' }, { tipo: 'data', data })).toBe('1992-03-15');
+  });
+
+  it('deve enviar data brasileira para campo de texto', () => {
+    const data = parseDataBR('15/03/1992') as Date;
+    expect(textoEnviado({ tipo: 'texto' }, { tipo: 'data', data })).toBe('15/03/1992');
+  });
+
+  it('deve enviar mês para input type=month', () => {
+    const data = parseDataBR('15/03/1992') as Date;
+    expect(textoEnviado({ tipo: 'mes' }, { tipo: 'data', data })).toBe('1992-03');
+  });
+
+  it('deve enviar hora sem segundos para time padrão', () => {
+    expect(textoEnviado({ tipo: 'hora', inputType: 'time' }, { tipo: 'hora', hora: '07:32:51' })).toBe('07:32');
+  });
+
+  it('deve enviar hora com segundos quando step permite', () => {
+    expect(textoEnviado({ tipo: 'hora', inputType: 'time', step: '1' }, { tipo: 'hora', hora: '07:32:51' })).toBe('07:32:51');
+  });
+
+  it('deve enviar hora com segundos para máscara 00:00:00', () => {
+    expect(textoEnviado({ tipo: 'hora', placeholder: '00:00:00' }, { tipo: 'hora', hora: '07:32:51' })).toBe('07:32:51');
+  });
+
+  it('deve recusar número em campo de data', () => {
+    const resultado = montarTextoEnvio({ tipo: 'data' }, { tipo: 'numero', numero: 10 });
+    expect('erro' in resultado && resultado.erro).toContain('data');
+  });
+
+  it('deve recusar data em campo numérico', () => {
+    const data = parseDataBR('15/03/1992') as Date;
+    const resultado = montarTextoEnvio({ tipo: 'numero' }, { tipo: 'data', data });
+    expect('erro' in resultado && resultado.erro).toContain('número');
+  });
+
+  it('deve recusar número em campo de hora', () => {
+    const resultado = montarTextoEnvio({ tipo: 'hora' }, { tipo: 'numero', numero: 10 });
+    expect('erro' in resultado && resultado.erro).toContain('horário');
   });
 });

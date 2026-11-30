@@ -20,8 +20,9 @@ export function formatarNumero(valor: number, maxFrac = 10): string {
 }
 
 function criarDataUTC(ano: number, mes: number, dia: number): Date {
-  const data = new Date(Date.UTC(2000, mes, dia));
-  data.setUTCFullYear(ano);
+  const data = new Date(0);
+  data.setUTCHours(0, 0, 0, 0);
+  data.setUTCFullYear(ano, mes, dia);
   return data;
 }
 
@@ -33,6 +34,38 @@ export function somarMeses(data: Date, meses: number): Date {
   const mesFinal = ((mesAlvo % 12) + 12) % 12;
   const ultimoDia = criarDataUTC(anoFinal, mesFinal + 1, 0).getUTCDate();
   return criarDataUTC(anoFinal, mesFinal, Math.min(dia, ultimoDia));
+}
+
+export type UnidadeData = 'dias' | 'meses' | 'anos';
+export type UnidadeHora = 'horas' | 'minutos' | 'segundos';
+export type Operacao = 'somar' | 'subtrair';
+
+export function somarData(
+  data: Date,
+  quantidade: number,
+  unidade: UnidadeData,
+  operacao: Operacao
+): Date | null {
+  if (!Number.isFinite(quantidade)) return null;
+  const total = Math.trunc(quantidade) * (operacao === 'somar' ? 1 : -1);
+  if (unidade === 'dias') {
+    const base = criarDataUTC(data.getUTCFullYear(), data.getUTCMonth(), data.getUTCDate());
+    return new Date(base.getTime() + total * 86400000);
+  }
+  if (unidade === 'meses') return somarMeses(data, total);
+  return somarMeses(data, total * 12);
+}
+
+export function somarHora(
+  segundosBase: number,
+  quantidade: number,
+  unidade: UnidadeHora,
+  operacao: Operacao
+): number | null {
+  if (!Number.isFinite(quantidade)) return null;
+  const fator = unidade === 'horas' ? 3600 : unidade === 'minutos' ? 60 : 1;
+  const total = Math.trunc(quantidade) * fator * (operacao === 'somar' ? 1 : -1);
+  return segundosBase + total;
 }
 
 export interface ResultadoDiferencaDatas {
@@ -116,6 +149,20 @@ export function parseDataBR(valor: string): Date | null {
     return null;
   }
   return data;
+}
+
+export function formatarDataBR(data: Date): string {
+  const dia = String(data.getUTCDate()).padStart(2, '0');
+  const mes = String(data.getUTCMonth() + 1).padStart(2, '0');
+  const ano = String(data.getUTCFullYear()).padStart(4, '0');
+  return `${dia}/${mes}/${ano}`;
+}
+
+export function diaDaSemana(data: Date): string {
+  return new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    timeZone: 'UTC',
+  }).format(data);
 }
 
 export function mascaraHora(valor: string): string {
