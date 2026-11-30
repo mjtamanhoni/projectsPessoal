@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Building, Calculator, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { getLogo } from '@/lib/settings';
@@ -10,6 +10,7 @@ import type { Empresa } from '@/types';
 import { ConfirmDialog } from './ConfirmDialog';
 import { MessageBell } from './MessageBell';
 import { PerfilModal } from '@/components/PerfilModal';
+import { CalculatorModal } from '@/components/CalculatorModal';
 
 interface TopbarProps {
   collapsed: boolean;
@@ -23,7 +24,19 @@ export function Topbar({ collapsed, onToggle }: TopbarProps) {
   const [trocaPendente, setTrocaPendente] = useState<Empresa | null>(null);
   const [trocando, setTrocando] = useState(false);
   const [perfilAberto, setPerfilAberto] = useState(false);
+  const [calcAberto, setCalcAberto] = useState(false);
   const [, setLogoVersion] = useState(0);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyC') {
+        e.preventDefault();
+        setCalcAberto((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     if (!isSuperadmin) return;
@@ -120,6 +133,15 @@ export function Topbar({ collapsed, onToggle }: TopbarProps) {
           </select>
         )}
 
+        <button
+          type="button"
+          onClick={() => setCalcAberto(true)}
+          className="p-2 rounded-lg hover:bg-bg-muted transition-colors shrink-0"
+          title="Calculadora (Ctrl+Alt+C)"
+        >
+          <Calculator size={20} className="text-text-secondary" />
+        </button>
+
         <MessageBell />
 
         <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-border-subtle min-w-0">
@@ -164,6 +186,8 @@ export function Topbar({ collapsed, onToggle }: TopbarProps) {
       />
 
       <PerfilModal isOpen={perfilAberto} onClose={() => setPerfilAberto(false)} />
+
+      <CalculatorModal isOpen={calcAberto} onClose={() => setCalcAberto(false)} />
     </header>
   );
 }
