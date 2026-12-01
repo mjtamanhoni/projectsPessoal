@@ -182,6 +182,13 @@ export function getServerConfig(): ServerEndpoint {
   return getServidorAtivo();
 }
 
+export function getUploadsUrl(caminho?: string | null): string | null {
+  const rel = (caminho ?? '').trim();
+  if (!rel) return null;
+  const { host, port } = getServidorAtivo();
+  return `http://${host}:${port}/uploads/${rel.replace(/^\/+/, '')}`;
+}
+
 export function getServerList(): ServerEndpoint[] {
   try {
     const raw = localStorage.getItem(SERVERS_KEY);
@@ -327,6 +334,7 @@ export interface PerfilAtualizacao {
   mensagem: string;
   celular: string;
   endereco: string;
+  avatar?: string;
   tem_foto_rosto: boolean;
 }
 

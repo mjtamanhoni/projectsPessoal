@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { atualizarPerfil, extrairErro, getPerfil, getServerConfig, type Perfil } from '../api';
+import { atualizarPerfil, extrairErro, getPerfil, getServerConfig, getUploadsUrl, type Perfil } from '../api';
 import { useAuth } from '../auth';
 import { apenasDigitos, mascaraCelular, mascaraCpf } from '../format';
 import { capturarFoto } from '../camera';
@@ -68,14 +68,15 @@ export function Perfil() {
   const salvar = async () => {
     setErro('');
     setSucesso('');
-    if (apenasDigitos(celular).length < 10) {
+    const celularDigitos = apenasDigitos(celular);
+    if (celularDigitos && (celularDigitos.length < 10 || celularDigitos.length > 11)) {
       setErro('Informe um celular válido.');
       return;
     }
     setSalvando(true);
     try {
       const res = await atualizarPerfil({
-        celular: apenasDigitos(celular),
+        celular: celularDigitos,
         endereco: endereco.trim(),
         foto_rosto: foto || undefined,
       });
@@ -85,6 +86,7 @@ export function Perfil() {
               ...atual,
               celular: res.celular,
               endereco: res.endereco,
+              avatar: res.avatar ?? atual.avatar,
               tem_foto_rosto: res.tem_foto_rosto,
             }
           : atual
@@ -108,6 +110,7 @@ export function Perfil() {
     .slice(0, 2)
     .map((parte) => parte[0]?.toUpperCase())
     .join('');
+  const avatarUrl = foto || getUploadsUrl(perfil?.avatar);
 
   return (
     <div className="app-shell">
@@ -126,7 +129,7 @@ export function Perfil() {
       <main className="page">
         <section className="account-card">
           <div className="avatar">
-            {foto ? <img src={foto} alt={nome} /> : <span>{iniciais || 'PE'}</span>}
+            {avatarUrl ? <img src={avatarUrl} alt={nome} /> : <span>{iniciais || 'PE'}</span>}
           </div>
           <div>
             <strong>{nome}</strong>

@@ -435,10 +435,14 @@ func (h *PontoHandler) PontoAppPerfilAtualizar(w http.ResponseWriter, r *http.Re
 
 	celular := u.Celular
 	if body.Celular != nil {
-		celular = soDigitos(*body.Celular)
-		if len(celular) < 10 || len(celular) > 11 {
-			jsonError(w, "Celular invalido", http.StatusBadRequest)
-			return
+		// Vazio significa "manter o atual": assim a foto pode ser salva sem
+		// obrigar o reenvio do celular (que pode nao existir no cadastro).
+		if novo := soDigitos(*body.Celular); novo != "" {
+			if len(novo) < 10 || len(novo) > 11 {
+				jsonError(w, "Celular invalido", http.StatusBadRequest)
+				return
+			}
+			celular = novo
 		}
 	}
 
@@ -491,6 +495,7 @@ func (h *PontoHandler) PontoAppPerfilAtualizar(w http.ResponseWriter, r *http.Re
 		"mensagem":       "Perfil atualizado com sucesso",
 		"celular":        celular,
 		"endereco":       endereco,
+		"avatar":         avatar,
 		"tem_foto_rosto": strings.TrimSpace(foto) != "",
 	})
 }
