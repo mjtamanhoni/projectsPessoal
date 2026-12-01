@@ -5,17 +5,20 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"image"
 	_ "image/jpeg"
 	_ "image/png"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 
+	"gestor-server/config"
 	"gestor-server/database"
 	"gestor-server/middleware"
 )
@@ -112,6 +115,49 @@ func normalizarFotoBase64(raw string) (string, []byte, string, error) {
 	return "data:" + mime + ";base64," + raw, data, ext, nil
 }
 
+// salvarAvatarPonto grava a foto do rosto como foto do sistema (avatar do
+// usuario), no mesmo formato usado pelo perfil web:
+// Fotos/Avatares/{empresa_id}/{usuario_id}_{timestamp}.{ext}, devolvendo o
+// caminho relativo (para gravar em usuario.avatar) e o caminho completo.
+func (h *PontoHandler) salvarAvatarPonto(empresaID, usuarioID int, data []byte, ext string) (string, string, error) {
+	if ext == "" {
+		ext = detectFotoExt(data)
+	}
+	if ext == "" {
+		return "", "", errors.New("formato de imagem invalido")
+	}
+	empresaDir := strconv.Itoa(empresaID)
+	subDir := filepath.Join(config.Load().FotosDir, "Avatares", empresaDir)
+	if err := os.MkdirAll(subDir, 0755); err != nil {
+		return "", "", err
+	}
+	nomeArquivo := fmt.Sprintf("%d_%d%s", usuarioID, time.Now().UnixNano(), ext)
+	caminho := filepath.Join(subDir, nomeArquivo)
+	if err := os.WriteFile(caminho, data, 0644); err != nil {
+		return "", "", err
+	}
+	relativo := filepath.ToSlash(filepath.Join("Avatares", empresaDir, nomeArquivo))
+	return relativo, caminho, nil
+}
+
+func apagarArquivoFoto(caminho string) {
+	if strings.TrimSpace(caminho) != "" {
+		_ = os.Remove(caminho)
+	}
+}
+
+func apagarAvatarRelativo(relativo string) {
+	relativo = strings.TrimSpace(relativo)
+	if relativo == "" {
+		return
+	}
+	normalizado := filepath.ToSlash(relativo)
+	if !strings.HasPrefix(normalizado, "Avatares/") {
+		return
+	}
+	apagarArquivoFoto(filepath.Join(config.Load().FotosDir, filepath.FromSlash(normalizado)))
+}
+
 func (h *PontoHandler) PontoAppCadastro(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Empresa   string `json:"empresa"`
@@ -164,7 +210,7 @@ func (h *PontoHandler) PontoAppCadastro(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	fotoURL, fotoBytes, _, err := normalizarFotoBase64(body.FotoRosto)
+	fotoURL, fotoBytes, fotoExt, err := normalizarFotoBase64(body.FotoRosto)
 	if err != nil {
 		jsonError(w, "Foto do rosto: "+err.Error(), http.StatusBadRequest)
 		return
@@ -223,6 +269,9 @@ func (h *PontoHandler) PontoAppCadastro(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	var avatarAntigo string
+	var avatarNovoPath string
+
 	if err == nil {
 		// CPF ja cadastrado: atualiza as informacoes levadas no formulario.
 		if isSuperadmin {
@@ -244,16 +293,28 @@ func (h *PontoHandler) PontoAppCadastro(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 
+		_ = tx.QueryRow(r.Context(), `
+			SELECT COALESCE(avatar, '') FROM public.usuario
+			WHERE empresa_id = $1 AND id = $2`, empresaID, usuarioID).Scan(&avatarAntigo)
+
+		avatarRel, avatarPath, aErr := h.salvarAvatarPonto(empresaID, usuarioID, fotoBytes, fotoExt)
+		if aErr != nil {
+			jsonError(w, "Erro ao salvar foto do sistema", http.StatusInternalServerError)
+			return
+		}
+
 		if _, err := tx.Exec(r.Context(), `
 			UPDATE public.usuario
 			SET nome = $1, email = $2, senha = $3, celular = $4,
-			    endereco = $5, foto_rosto = $6, updated_at = NOW()
-			WHERE empresa_id = $7 AND id = $8`,
+			    endereco = $5, foto_rosto = $6, avatar = $7, updated_at = NOW()
+			WHERE empresa_id = $8 AND id = $9`,
 			nome, email, hashSenhaBcrypt(senha), celular,
-			endereco, fotoURL, empresaID, usuarioID); err != nil {
+			endereco, fotoURL, avatarRel, empresaID, usuarioID); err != nil {
+			apagarArquivoFoto(avatarPath)
 			jsonError(w, "Erro ao atualizar cadastro: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		avatarNovoPath = avatarPath
 	} else {
 		// CPF novo: garante e-mail unico e cria usuario sem permissoes.
 		var emailOutro int
@@ -276,22 +337,32 @@ func (h *PontoHandler) PontoAppCadastro(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 
+		avatarRel, avatarPath, aErr := h.salvarAvatarPonto(empresaID, usuarioID, fotoBytes, fotoExt)
+		if aErr != nil {
+			jsonError(w, "Erro ao salvar foto do sistema", http.StatusInternalServerError)
+			return
+		}
+
 		if _, err := tx.Exec(r.Context(), `
 			INSERT INTO public.usuario
 				(empresa_id, id, nome, email, senha, cpf, celular, endereco,
-				 foto_rosto, is_superadmin, status, created_at, updated_at)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,FALSE,1,NOW(),NOW())`,
+				 foto_rosto, avatar, is_superadmin, status, created_at, updated_at)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,FALSE,1,NOW(),NOW())`,
 			empresaID, usuarioID, nome, email, hashSenhaBcrypt(senha),
-			cpf, celular, endereco, fotoURL); err != nil {
+			cpf, celular, endereco, fotoURL, avatarRel); err != nil {
+			apagarArquivoFoto(avatarPath)
 			jsonError(w, "Erro ao criar cadastro: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		avatarNovoPath = avatarPath
 	}
 
 	if err := tx.Commit(r.Context()); err != nil {
+		apagarArquivoFoto(avatarNovoPath)
 		jsonError(w, "Erro ao criar cadastro", http.StatusInternalServerError)
 		return
 	}
+	apagarAvatarRelativo(avatarAntigo)
 
 	token, err := middleware.GerarToken(usuarioID, empresaID, empresaID, false)
 	if err != nil {
@@ -381,8 +452,10 @@ func (h *PontoHandler) PontoAppPerfilAtualizar(w http.ResponseWriter, r *http.Re
 	}
 
 	foto := u.FotoRosto
+	avatar := u.Avatar
+	avatarPathNovo := ""
 	if strings.TrimSpace(body.FotoRosto) != "" {
-		fotoURL, fotoBytes, _, err := normalizarFotoBase64(body.FotoRosto)
+		fotoURL, fotoBytes, fotoExt, err := normalizarFotoBase64(body.FotoRosto)
 		if err != nil {
 			jsonError(w, "Foto do rosto: "+err.Error(), http.StatusBadRequest)
 			return
@@ -392,15 +465,26 @@ func (h *PontoHandler) PontoAppPerfilAtualizar(w http.ResponseWriter, r *http.Re
 			return
 		}
 		foto = fotoURL
+		avatarRel, avatarPath, aErr := h.salvarAvatarPonto(u.EmpresaID, u.ID, fotoBytes, fotoExt)
+		if aErr != nil {
+			jsonError(w, "Erro ao salvar foto do sistema", http.StatusInternalServerError)
+			return
+		}
+		avatar = avatarRel
+		avatarPathNovo = avatarPath
 	}
 
 	if _, err := h.Pool.Exec(r.Context(), `
 		UPDATE public.usuario
-		SET celular = $1, endereco = $2, foto_rosto = $3, updated_at = NOW()
-		WHERE empresa_id = $4 AND id = $5`,
-		celular, endereco, nullStr(foto), u.EmpresaID, u.ID); err != nil {
+		SET celular = $1, endereco = $2, foto_rosto = $3, avatar = $4, updated_at = NOW()
+		WHERE empresa_id = $5 AND id = $6`,
+		celular, endereco, nullStr(foto), nullStr(avatar), u.EmpresaID, u.ID); err != nil {
+		apagarArquivoFoto(avatarPathNovo)
 		jsonError(w, "Erro ao salvar perfil", http.StatusInternalServerError)
 		return
+	}
+	if avatarPathNovo != "" {
+		apagarAvatarRelativo(u.Avatar)
 	}
 
 	jsonSuccess(w, map[string]interface{}{
