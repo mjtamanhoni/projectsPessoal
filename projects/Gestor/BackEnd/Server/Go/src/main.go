@@ -91,6 +91,7 @@ func main() {
 	r.Post("/usuario/login", loginHandler.Login)
 	r.Post("/usuario/redefinirSenha", basicCRUD.UsuarioRedefinirSenhaPublico)
 	r.Post("/usuario/primeiroAcesso", basicCRUD.PrimeiroAcesso)
+	r.Post("/pontoApp/cadastro", pontoHandler.PontoAppCadastro)
 	r.Get("/empresaPublic", basicCRUD.EmpresaListarPublico)
 	r.Get("/geocode/reverse", regiaoEntrega.ReverseGeocode)
 	r.Get("/clientePublico", basicCRUD.ClientePublicoBuscar)
@@ -477,10 +478,10 @@ carregar();
 		r.Delete("/horasAbatidas", horasHandler.HorasAbatidasExcluir)
 
 		// Horas Excedidas
-	r.Get("/horasExcedidas", horasHandler.HorasExcedidasListar)
-	r.Post("/horasExcedidas", horasHandler.HorasExcedidasAtualizar)
-	r.Post("/horasExcedidas/ajuste", horasHandler.HorasExcedidasAjustar)
-	r.Delete("/horasExcedidas", horasHandler.HorasExcedidasExcluir)
+		r.Get("/horasExcedidas", horasHandler.HorasExcedidasListar)
+		r.Post("/horasExcedidas", horasHandler.HorasExcedidasAtualizar)
+		r.Post("/horasExcedidas/ajuste", horasHandler.HorasExcedidasAjustar)
+		r.Delete("/horasExcedidas", horasHandler.HorasExcedidasExcluir)
 
 		// Ponto Eletronico
 		r.Get("/pontoLancamentos", pontoHandler.PontoLancamentosListar)
@@ -491,6 +492,13 @@ carregar();
 		r.Post("/pontoExcedentes", pontoHandler.PontoExcedentesSalvar)
 		r.Delete("/pontoExcedentes", pontoHandler.PontoExcedentesExcluir)
 		r.Get("/pontoDashboard", pontoHandler.PontoDashboard)
+
+		// Ponto Eletronico - App mobile (marcacao pelo proprio usuario)
+		r.Get("/pontoApp/perfil", pontoHandler.PontoAppPerfil)
+		r.Put("/pontoApp/perfil", pontoHandler.PontoAppPerfilAtualizar)
+		r.Get("/pontoApp/status", pontoHandler.PontoAppStatus)
+		r.Get("/pontoApp/lancamentos", pontoHandler.PontoAppLancamentos)
+		r.Post("/pontoApp/ponto", pontoHandler.PontoAppPonto)
 
 		// Relatorio IA (consultas em linguagem natural - somente leitura)
 		r.Post("/relatorio-ia/consulta", relatorioIA.Consulta)

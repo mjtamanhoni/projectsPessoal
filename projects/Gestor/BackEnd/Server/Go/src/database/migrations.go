@@ -2125,6 +2125,20 @@ var Migracoes = []Migracao{
 				ALTER COLUMN ajuste_manual TYPE NUMERIC(12, 6);
 		`,
 	},
+	{
+		Nome: "049_ponto_app_usuario",
+		SQLUp: `
+			ALTER TABLE public.usuario
+				ADD COLUMN IF NOT EXISTS cpf VARCHAR(14),
+				ADD COLUMN IF NOT EXISTS celular VARCHAR(20),
+				ADD COLUMN IF NOT EXISTS endereco VARCHAR(200),
+				ADD COLUMN IF NOT EXISTS foto_rosto TEXT;
+
+			CREATE UNIQUE INDEX IF NOT EXISTS usuario_cpf_unique
+				ON public.usuario (empresa_id, cpf)
+				WHERE cpf IS NOT NULL AND cpf <> '';
+		`,
+	},
 }
 
 func InitMigracoes(pool *pgxpool.Pool) error {
