@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { cadastroApi, extrairErro } from '../api';
 import { getUltimoCnpj, salvarUltimoCnpj, useAuth } from '../auth';
 import { apenasDigitos, mascaraCelular, mascaraCpf, mascaraCpfCnpj } from '../format';
-import { capturarFoto } from '../camera';
+import { capturarFotoPerfil } from '../camera';
 import {
   ArrowLeftIcon,
   CameraIcon,
@@ -24,7 +24,8 @@ export function Cadastro() {
   const [senha, setSenha] = useState('');
   const [confirmar, setConfirmar] = useState('');
   const [endereco, setEndereco] = useState('');
-  const [foto, setFoto] = useState('');
+  const [fotoRosto, setFotoRosto] = useState('');
+  const [fotoPerfil, setFotoPerfil] = useState('');
   const [erro, setErro] = useState('');
   const [loading, setLoading] = useState(false);
   const [capturando, setCapturando] = useState(false);
@@ -35,8 +36,9 @@ export function Cadastro() {
     setErro('');
     setCapturando(true);
     try {
-      const dataUrl = await capturarFoto();
-      setFoto(dataUrl);
+      const captura = await capturarFotoPerfil();
+      setFotoRosto(captura.fotoRosto);
+      setFotoPerfil(captura.fotoPerfil);
     } catch (e) {
       if (String((e as Error)?.message) !== 'CAPTURA_CANCELADA') {
         setErro(extrairErro(e));
@@ -57,7 +59,7 @@ export function Cadastro() {
     if (senha.length < 4) return setErro('A senha deve ter pelo menos 4 caracteres.');
     if (senha !== confirmar) return setErro('As senhas não conferem.');
     if (!endereco.trim()) return setErro('Informe seu endereço.');
-    if (!foto) return setErro('Tire a foto do seu rosto para o cadastro.');
+    if (!fotoRosto) return setErro('Tire a foto do seu rosto para o cadastro.');
 
     setLoading(true);
     try {
@@ -69,7 +71,8 @@ export function Cadastro() {
         email: email.trim(),
         senha,
         endereco: endereco.trim(),
-        foto_rosto: foto,
+        foto_rosto: fotoRosto,
+        foto_perfil: fotoPerfil,
       });
       salvarUltimoCnpj(empresa);
       aplicarSessao(data);
@@ -229,8 +232,8 @@ export function Cadastro() {
           </div>
 
           <div className="photo-capture">
-            {foto ? (
-              <img src={foto} alt="Foto do rosto" className="photo-preview" />
+            {fotoPerfil ? (
+              <img src={fotoPerfil} alt="Foto do rosto" className="photo-preview" />
             ) : (
               <div className="photo-placeholder">
                 <CameraIcon size={30} />
@@ -244,7 +247,7 @@ export function Cadastro() {
               disabled={capturando}
             >
               <CameraIcon size={18} />
-              {capturando ? 'Abrindo câmera...' : foto ? 'Tirar outra foto' : 'Tirar foto'}
+                  {capturando ? 'Abrindo câmera...' : fotoPerfil ? 'Tirar outra foto' : 'Tirar foto'}
             </button>
           </div>
         </section>

@@ -95,6 +95,7 @@ export interface CadastroInput {
   senha: string;
   endereco: string;
   foto_rosto: string;
+  foto_perfil?: string;
 }
 
 export interface RegistrarPontoInput {
@@ -342,6 +343,8 @@ export async function atualizarPerfil(body: {
   celular?: string;
   endereco?: string;
   foto_rosto?: string;
+  foto_perfil?: string;
+  senha?: string;
 }): Promise<PerfilAtualizacao> {
   const res = await request('/pontoApp/perfil', { method: 'PUT', body: JSON.stringify(body) });
   return (await parseResponse(res)) as PerfilAtualizacao;

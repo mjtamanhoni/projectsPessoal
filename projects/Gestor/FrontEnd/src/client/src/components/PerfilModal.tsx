@@ -204,7 +204,7 @@ export function PerfilModal({ isOpen, onClose }: PerfilModalProps) {
       return;
     }
 
-    if (mudouDados && !senhaAtual.trim()) {
+    if ((mudouDados || mudouFoto) && !senhaAtual.trim()) {
       setErro(`Informe ${perfil.tem_senha ? 'sua senha atual' : 'seu PIN atual'} para confirmar as alterações`);
       return;
     }
@@ -225,10 +225,16 @@ export function PerfilModal({ isOpen, onClose }: PerfilModalProps) {
 
       let avatar: string | null | undefined;
       if (fotoNova !== null) {
-        const { data } = await api.post<{ avatar?: string }>('/perfil/avatar', { avatar: fotoNova });
+        const { data } = await api.post<{ avatar?: string }>('/perfil/avatar', {
+          avatar: fotoNova,
+          senha: senhaAtual,
+        });
         avatar = data?.avatar ?? '';
       } else if (removerFoto) {
-        const { data } = await api.post<{ avatar?: string }>('/perfil/avatar', { avatar: '' });
+        const { data } = await api.post<{ avatar?: string }>('/perfil/avatar', {
+          avatar: '',
+          senha: senhaAtual,
+        });
         avatar = data?.avatar ?? '';
       }
 

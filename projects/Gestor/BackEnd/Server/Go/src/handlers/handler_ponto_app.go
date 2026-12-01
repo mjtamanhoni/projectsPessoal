@@ -160,14 +160,15 @@ func apagarAvatarRelativo(relativo string) {
 
 func (h *PontoHandler) PontoAppCadastro(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Empresa   string `json:"empresa"`
-		CPF       string `json:"cpf"`
-		Nome      string `json:"nome"`
-		Celular   string `json:"celular"`
-		Email     string `json:"email"`
-		Senha     string `json:"senha"`
-		Endereco  string `json:"endereco"`
-		FotoRosto string `json:"foto_rosto"`
+		Empresa    string `json:"empresa"`
+		CPF        string `json:"cpf"`
+		Nome       string `json:"nome"`
+		Celular    string `json:"celular"`
+		Email      string `json:"email"`
+		Senha      string `json:"senha"`
+		Endereco   string `json:"endereco"`
+		FotoRosto  string `json:"foto_rosto"`
+		FotoPerfil string `json:"foto_perfil"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		jsonError(w, "JSON invalido", http.StatusBadRequest)
@@ -218,6 +219,23 @@ func (h *PontoHandler) PontoAppCadastro(w http.ResponseWriter, r *http.Request) 
 	if len(fotoBytes) > 1024*1024 {
 		jsonError(w, "Foto do rosto muito grande (maximo 1 MB)", http.StatusBadRequest)
 		return
+	}
+
+	// A foto de perfil (avatar) pode vir em qualidade maior que a foto usada na
+	// conferencia do ponto; quando presente, ela e gravada no disco no lugar da
+	// imagem reduzida, deixando os avatares mais nitidos.
+	avatarBytes, avatarExt := fotoBytes, fotoExt
+	if strings.TrimSpace(body.FotoPerfil) != "" {
+		_, perfilBytes, perfilExt, pErr := normalizarFotoBase64(body.FotoPerfil)
+		if pErr != nil {
+			jsonError(w, "Foto de perfil: "+pErr.Error(), http.StatusBadRequest)
+			return
+		}
+		if len(perfilBytes) > 2*1024*1024 {
+			jsonError(w, "Foto de perfil muito grande (maximo 2 MB)", http.StatusBadRequest)
+			return
+		}
+		avatarBytes, avatarExt = perfilBytes, perfilExt
 	}
 
 	documento := normalizarDocumento(body.Empresa)
@@ -297,7 +315,7 @@ func (h *PontoHandler) PontoAppCadastro(w http.ResponseWriter, r *http.Request) 
 			SELECT COALESCE(avatar, '') FROM public.usuario
 			WHERE empresa_id = $1 AND id = $2`, empresaID, usuarioID).Scan(&avatarAntigo)
 
-		avatarRel, avatarPath, aErr := h.salvarAvatarPonto(empresaID, usuarioID, fotoBytes, fotoExt)
+		avatarRel, avatarPath, aErr := h.salvarAvatarPonto(empresaID, usuarioID, avatarBytes, avatarExt)
 		if aErr != nil {
 			jsonError(w, "Erro ao salvar foto do sistema", http.StatusInternalServerError)
 			return
@@ -337,7 +355,7 @@ func (h *PontoHandler) PontoAppCadastro(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 
-		avatarRel, avatarPath, aErr := h.salvarAvatarPonto(empresaID, usuarioID, fotoBytes, fotoExt)
+		avatarRel, avatarPath, aErr := h.salvarAvatarPonto(empresaID, usuarioID, avatarBytes, avatarExt)
 		if aErr != nil {
 			jsonError(w, "Erro ao salvar foto do sistema", http.StatusInternalServerError)
 			return
@@ -424,9 +442,11 @@ func (h *PontoHandler) PontoAppPerfilAtualizar(w http.ResponseWriter, r *http.Re
 	}
 
 	var body struct {
-		Celular   *string `json:"celular"`
-		Endereco  *string `json:"endereco"`
-		FotoRosto string  `json:"foto_rosto"`
+		Celular    *string `json:"celular"`
+		Endereco   *string `json:"endereco"`
+		FotoRosto  string  `json:"foto_rosto"`
+		FotoPerfil string  `json:"foto_perfil"`
+		Senha      string  `json:"senha"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		jsonError(w, "JSON invalido", http.StatusBadRequest)
@@ -455,27 +475,73 @@ func (h *PontoHandler) PontoAppPerfilAtualizar(w http.ResponseWriter, r *http.Re
 		}
 	}
 
+	novaFoto := strings.TrimSpace(body.FotoRosto) != "" || strings.TrimSpace(body.FotoPerfil) != ""
+
 	foto := u.FotoRosto
 	avatar := u.Avatar
 	avatarPathNovo := ""
-	if strings.TrimSpace(body.FotoRosto) != "" {
-		fotoURL, fotoBytes, fotoExt, err := normalizarFotoBase64(body.FotoRosto)
-		if err != nil {
-			jsonError(w, "Foto do rosto: "+err.Error(), http.StatusBadRequest)
+	if novaFoto {
+		// Trocar a foto de perfil e uma acao sensivel: confirma a senha atual
+		// (ou o PIN, quando a conta usa PIN) antes de gravar qualquer coisa.
+		if strings.TrimSpace(body.Senha) == "" {
+			jsonError(w, "Informe a senha atual para trocar a foto de perfil", http.StatusBadRequest)
 			return
 		}
-		if len(fotoBytes) > 1024*1024 {
-			jsonError(w, "Foto do rosto muito grande (maximo 1 MB)", http.StatusBadRequest)
+		var senhaHash, pinHash string
+		if err := h.Pool.QueryRow(r.Context(), `
+			SELECT COALESCE(senha, ''), COALESCE(pin, '')
+			FROM public.usuario WHERE empresa_id = $1 AND id = $2`,
+			u.EmpresaID, u.ID).Scan(&senhaHash, &pinHash); err != nil {
+			jsonError(w, "Erro ao validar senha", http.StatusInternalServerError)
 			return
 		}
-		foto = fotoURL
-		avatarRel, avatarPath, aErr := h.salvarAvatarPonto(u.EmpresaID, u.ID, fotoBytes, fotoExt)
-		if aErr != nil {
-			jsonError(w, "Erro ao salvar foto do sistema", http.StatusInternalServerError)
+		senhaConfere := false
+		if senhaHash != "" {
+			senhaConfere = verificarSenha(body.Senha, senhaHash)
+		} else if pinHash != "" {
+			senhaConfere = verificarSenha(body.Senha, pinHash)
+		}
+		if !senhaConfere {
+			jsonError(w, "Senha atual invalida", http.StatusForbidden)
 			return
 		}
-		avatar = avatarRel
-		avatarPathNovo = avatarPath
+
+		var avatarBytes []byte
+		var avatarExt string
+		if strings.TrimSpace(body.FotoRosto) != "" {
+			fotoURL, fotoBytes, fotoExt, err := normalizarFotoBase64(body.FotoRosto)
+			if err != nil {
+				jsonError(w, "Foto do rosto: "+err.Error(), http.StatusBadRequest)
+				return
+			}
+			if len(fotoBytes) > 1024*1024 {
+				jsonError(w, "Foto do rosto muito grande (maximo 1 MB)", http.StatusBadRequest)
+				return
+			}
+			foto = fotoURL
+			avatarBytes, avatarExt = fotoBytes, fotoExt
+		}
+		if strings.TrimSpace(body.FotoPerfil) != "" {
+			_, perfilBytes, perfilExt, pErr := normalizarFotoBase64(body.FotoPerfil)
+			if pErr != nil {
+				jsonError(w, "Foto de perfil: "+pErr.Error(), http.StatusBadRequest)
+				return
+			}
+			if len(perfilBytes) > 2*1024*1024 {
+				jsonError(w, "Foto de perfil muito grande (maximo 2 MB)", http.StatusBadRequest)
+				return
+			}
+			avatarBytes, avatarExt = perfilBytes, perfilExt
+		}
+		if len(avatarBytes) > 0 {
+			avatarRel, avatarPath, aErr := h.salvarAvatarPonto(u.EmpresaID, u.ID, avatarBytes, avatarExt)
+			if aErr != nil {
+				jsonError(w, "Erro ao salvar foto do sistema", http.StatusInternalServerError)
+				return
+			}
+			avatar = avatarRel
+			avatarPathNovo = avatarPath
+		}
 	}
 
 	if _, err := h.Pool.Exec(r.Context(), `

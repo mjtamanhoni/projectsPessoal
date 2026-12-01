@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { atualizarPerfil, extrairErro, getPerfil, getServerConfig, getUploadsUrl, type Perfil } from '../api';
 import { useAuth } from '../auth';
 import { apenasDigitos, mascaraCelular, mascaraCpf } from '../format';
-import { capturarFoto } from '../camera';
+import { capturarFotoPerfil } from '../camera';
 import { BottomNav } from '../components/BottomNav';
 import { Modal } from '../components/Modal';
 import { ServerConfigForm } from '../components/ServerConfigForm';
@@ -20,7 +20,9 @@ export function Perfil() {
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [celular, setCelular] = useState('');
   const [endereco, setEndereco] = useState('');
-  const [foto, setFoto] = useState('');
+  const [fotoRosto, setFotoRosto] = useState('');
+  const [fotoPerfil, setFotoPerfil] = useState('');
+  const [senhaAtual, setSenhaAtual] = useState('');
   const [temFoto, setTemFoto] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
@@ -39,7 +41,9 @@ export function Perfil() {
       setCelular(data.celular ? mascaraCelular(data.celular) : '');
       setEndereco(data.endereco ?? '');
       setTemFoto(!!data.tem_foto_rosto);
-      setFoto('');
+      setFotoRosto('');
+      setFotoPerfil('');
+      setSenhaAtual('');
     } catch (e) {
       setErro(extrairErro(e));
     } finally {
@@ -55,7 +59,10 @@ export function Perfil() {
     setErro('');
     setCapturando(true);
     try {
-      setFoto(await capturarFoto());
+      const captura = await capturarFotoPerfil();
+      setFotoRosto(captura.fotoRosto);
+      setFotoPerfil(captura.fotoPerfil);
+      setSenhaAtual('');
     } catch (e) {
       if (String((e as Error)?.message) !== 'CAPTURA_CANCELADA') {
         setErro(extrairErro(e));
@@ -73,12 +80,19 @@ export function Perfil() {
       setErro('Informe um celular válido.');
       return;
     }
+    const trocandoFoto = !!fotoRosto || !!fotoPerfil;
+    if (trocandoFoto && !senhaAtual.trim()) {
+      setErro('Informe a senha atual para trocar a foto de perfil.');
+      return;
+    }
     setSalvando(true);
     try {
       const res = await atualizarPerfil({
         celular: celularDigitos,
         endereco: endereco.trim(),
-        foto_rosto: foto || undefined,
+        foto_rosto: fotoRosto || undefined,
+        foto_perfil: fotoPerfil || undefined,
+        senha: trocandoFoto ? senhaAtual.trim() : undefined,
       });
       setPerfil((atual) =>
         atual
@@ -92,7 +106,9 @@ export function Perfil() {
           : atual
       );
       setTemFoto(res.tem_foto_rosto);
-      setFoto('');
+      setFotoRosto('');
+      setFotoPerfil('');
+      setSenhaAtual('');
       setSucesso(res.mensagem || 'Dados atualizados com sucesso.');
     } catch (e) {
       setErro(extrairErro(e));
@@ -110,7 +126,8 @@ export function Perfil() {
     .slice(0, 2)
     .map((parte) => parte[0]?.toUpperCase())
     .join('');
-  const avatarUrl = foto || getUploadsUrl(perfil?.avatar);
+  const temNovaFoto = !!fotoRosto || !!fotoPerfil;
+  const avatarUrl = fotoPerfil || getUploadsUrl(perfil?.avatar);
 
   return (
     <div className="app-shell">
@@ -204,14 +221,14 @@ export function Perfil() {
                   <CameraIcon size={20} />
                 </span>
                 <div>
-                  <h3>Foto do rosto</h3>
-                  <p>Atualize a foto usada na conferência do ponto.</p>
+                  <h3>Foto de perfil</h3>
+                  <p>Também usada na conferência do ponto.</p>
                 </div>
               </div>
 
               <div className="photo-capture">
-                {foto ? (
-                  <img src={foto} alt="Nova foto do rosto" className="photo-preview" />
+                {fotoPerfil ? (
+                  <img src={fotoPerfil} alt="Nova foto do rosto" className="photo-preview" />
                 ) : (
                   <div className="photo-placeholder">
                     <CameraIcon size={30} />
@@ -225,9 +242,22 @@ export function Perfil() {
                   disabled={capturando}
                 >
                   <CameraIcon size={18} />
-                  {capturando ? 'Abrindo câmera...' : foto ? 'Tirar outra foto' : 'Tirar foto'}
+                  {capturando ? 'Abrindo câmera...' : fotoPerfil ? 'Tirar outra foto' : 'Tirar foto'}
                 </button>
               </div>
+
+              {temNovaFoto && (
+                <label className="field">
+                  <span>Senha atual</span>
+                  <input
+                    className="input"
+                    type="password"
+                    placeholder="Confirme sua senha para trocar a foto"
+                    value={senhaAtual}
+                    onChange={(event) => setSenhaAtual(event.target.value)}
+                  />
+                </label>
+              )}
             </section>
 
             <button

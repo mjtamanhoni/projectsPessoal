@@ -288,6 +288,7 @@ func (h *PerfilHandler) Atualizar(w http.ResponseWriter, r *http.Request) {
 func (h *PerfilHandler) SalvarAvatar(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Avatar string `json:"avatar"`
+		Senha  string `json:"senha"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		jsonError(w, "JSON inválido", http.StatusBadRequest)
@@ -297,6 +298,28 @@ func (h *PerfilHandler) SalvarAvatar(w http.ResponseWriter, r *http.Request) {
 	u, err := h.usuarioAtual(r)
 	if err != nil {
 		responderErroPerfil(w, err)
+		return
+	}
+
+	// Alterar (ou remover) a foto de perfil exige confirmar a senha atual
+	// (ou o PIN, para contas que usam PIN).
+	senhaAtual := strings.TrimSpace(body.Senha)
+	if senhaAtual == "" {
+		jsonError(w, "Informe a senha atual (ou o PIN atual) para alterar a foto de perfil", http.StatusBadRequest)
+		return
+	}
+	if u.Senha != "" {
+		if !verificarSenha(senhaAtual, u.Senha) {
+			jsonError(w, "Senha atual inválida", http.StatusForbidden)
+			return
+		}
+	} else if u.Pin != "" {
+		if !verificarSenha(senhaAtual, u.Pin) {
+			jsonError(w, "PIN atual inválido", http.StatusForbidden)
+			return
+		}
+	} else {
+		jsonError(w, "Usuário sem senha ou PIN configurado", http.StatusBadRequest)
 		return
 	}
 
