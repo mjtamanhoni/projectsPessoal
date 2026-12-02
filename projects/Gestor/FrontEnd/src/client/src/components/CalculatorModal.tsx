@@ -1,7 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeftRight, Delete } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
+import { useAuth } from '@/context/AuthContext';
+import { Tecla } from '@/components/calculadora/Tecla';
+import { CientificaPanel } from '@/components/calculadora/CientificaPanel';
+import { ProgramadorPanel } from '@/components/calculadora/ProgramadorPanel';
+import { HistoricoPanel } from '@/components/calculadora/HistoricoPanel';
 import {
   avaliarExpressao,
   CATEGORIAS_CONVERSAO,
@@ -31,6 +36,16 @@ import {
   rotuloCampo,
   type ValorCalculado,
 } from '@/lib/envioCalculadora';
+import {
+  adicionarItem,
+  carregarHistorico,
+  criarItem,
+  removerDia,
+  removerItem,
+  salvarHistorico,
+  type ItemHistorico,
+  type TipoCalculo,
+} from '@/lib/calculadoraHistorico';
 
 interface CalculatorModalProps {
   isOpen: boolean;
@@ -39,43 +54,20 @@ interface CalculatorModalProps {
 
 const ABAS = [
   { id: 'padrao', label: 'Padrão' },
+  { id: 'cientifica', label: 'Científica' },
+  { id: 'programador', label: 'Programador' },
   { id: 'datas', label: 'Datas' },
   { id: 'horas', label: 'Horas' },
   { id: 'conversoes', label: 'Conversões' },
+  { id: 'historico', label: 'Histórico' },
 ] as const;
 
 type AbaId = (typeof ABAS)[number]['id'];
-type VarianteTecla = 'normal' | 'operador' | 'acao';
 
 const MODOS = [
   { id: 'diferenca', label: 'Diferença' },
   { id: 'soma', label: 'Somar / Subtrair' },
 ] as const;
-
-function Tecla({
-  children,
-  onClick,
-  variante = 'normal',
-}: {
-  children: React.ReactNode;
-  onClick: () => void;
-  variante?: VarianteTecla;
-}) {
-  const variantes: Record<VarianteTecla, string> = {
-    normal: 'bg-bg-muted text-text-primary hover:bg-border-subtle',
-    operador: 'bg-accent-light text-accent-primary hover:bg-accent-light/70',
-    acao: 'bg-accent-red/10 text-accent-red hover:bg-accent-red/20',
-  };
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`py-3 rounded-lg font-medium transition-colors select-none ${variantes[variante]}`}
-    >
-      {children}
-    </button>
-  );
-}
 
 function Estatistica({ titulo, valor }: { titulo: string; valor: string }) {
   return (
@@ -116,7 +108,12 @@ function SeletorSegmentado<T extends string>({
 }
 
 export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
+  const { user } = useAuth();
   const [aba, setAba] = useState<AbaId>('padrao');
+  const [historico, setHistorico] = useState<ItemHistorico[]>(() => carregarHistorico(user?.id));
+  const [resultadoCientifica, setResultadoCientifica] = useState<number | null>(null);
+  const [resultadoProgramador, setResultadoProgramador] = useState<number | null>(null);
+  const inputPadraoRef = useRef<HTMLInputElement>(null);
 
   const [expressao, setExpressao] = useState('');
   const [resultado, setResultado] = useState<string | null>(null);
@@ -152,6 +149,52 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
     CATEGORIAS_CONVERSAO.find((c) => c.id === categoriaId) ?? CATEGORIAS_CONVERSAO[0];
 
   useEffect(() => iniciarRastreamentoCampoAlvo(), []);
+
+  useEffect(() => {
+    setHistorico(carregarHistorico(user?.id));
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (isOpen) setAba('padrao');
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || aba !== 'padrao') return;
+    const timer = window.setTimeout(() => inputPadraoRef.current?.focus(), 30);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, aba]);
+
+  const registrar = useCallback(
+    (tipo: TipoCalculo, expressao: string, resultado: string) => {
+      setHistorico((prev) => {
+        const novo = adicionarItem(prev, criarItem(tipo, expressao, resultado));
+        salvarHistorico(novo, user?.id);
+        return novo;
+      });
+    },
+    [user?.id]
+  );
+
+  const removerDoHistorico = (id: string) => {
+    setHistorico((prev) => {
+      const novo = removerItem(prev, id);
+      salvarHistorico(novo, user?.id);
+      return novo;
+    });
+  };
+
+  const limparDiaHistorico = (dia: string) => {
+    setHistorico((prev) => {
+      const novo = removerDia(prev, dia);
+      salvarHistorico(novo, user?.id);
+      return novo;
+    });
+  };
+
+  const limparTudoHistorico = () => {
+    setHistorico([]);
+    salvarHistorico([], user?.id);
+  };
 
   useEffect(() => {
     setErroEnvio(null);
@@ -220,10 +263,12 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
     if (!expressao.trim()) return;
     try {
       const valor = avaliarExpressao(expressao);
-      setResultado(formatarNumero(valor));
+      const texto = formatarNumero(valor);
+      setResultado(texto);
       setResultadoNum(valor);
       setErro(null);
       setResetProximo(true);
+      registrar('padrao', expressao, texto);
     } catch (e) {
       setResultado(null);
       setResultadoNum(null);
@@ -293,6 +338,14 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
           : null;
       case 'conversoes':
         return convertido !== null ? { tipo: 'numero', numero: convertido } : null;
+      case 'cientifica':
+        return resultadoCientifica !== null
+          ? { tipo: 'numero', numero: resultadoCientifica }
+          : null;
+      case 'programador':
+        return resultadoProgramador !== null
+          ? { tipo: 'numero', numero: resultadoProgramador }
+          : null;
       default:
         return null;
     }
@@ -320,16 +373,56 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
     setTimeout(() => focarCampoAlvo(alvo), 0);
   };
 
+  const registrarAbaAtual = () => {
+    if (!valorEnviar) return;
+    switch (aba) {
+      case 'datas':
+        if (modoDatas === 'diferenca' && resDatas) {
+          registrar('datas', `${dataInicio} a ${dataFim}`, `${formatarNumero(resDatas.dias, 0)} dias`);
+        } else if (resDataSoma) {
+          registrar(
+            'datas',
+            `${dataBase} ${opData === 'somar' ? '+' : '−'} ${qtdData} ${unidadeData}`,
+            formatarDataBR(resDataSoma)
+          );
+        }
+        break;
+      case 'horas':
+        if (modoHoras === 'diferenca' && resHoras) {
+          registrar('horas', `${horaInicio} a ${horaFim}`, resHoras.real);
+        } else if (totalHoraSoma !== null) {
+          registrar(
+            'horas',
+            `${horaBase} ${opHora === 'somar' ? '+' : '−'} ${qtdHora} ${unidadeHora}`,
+            formatarHora(totalHoraSoma)
+          );
+        }
+        break;
+      case 'conversoes':
+        if (convertido !== null && unidadeDestino) {
+          const origem = categoria.unidades.find((u) => u.id === origemId);
+          registrar(
+            'conversoes',
+            `${valorConversao} ${origem?.simbolo ?? origemId} → ${unidadeDestino.simbolo}`,
+            `${formatarNumero(convertido)} ${unidadeDestino.simbolo}`
+          );
+        }
+        break;
+      default:
+        break;
+    }
+  };
+
   return createPortal(
     <Modal isOpen={isOpen} onClose={onClose} title="Calculadora" maxWidth="max-w-2xl">
       <div data-calculadora>
-        <div className="flex gap-1 p-1 bg-bg-muted rounded-lg mb-4">
+        <div className="flex gap-1 p-1 bg-bg-muted rounded-lg mb-4 overflow-x-auto">
           {ABAS.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setAba(item.id)}
-            className={`flex-1 py-2 rounded-md text-sm font-medium transition-colors ${
+            className={`shrink-0 px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
               aba === item.id
                 ? 'bg-bg-card text-accent-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary'
@@ -344,6 +437,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
         <div className="space-y-3">
           <div className="bg-bg-muted rounded-lg p-4 text-right">
             <input
+              ref={inputPadraoRef}
               value={expressao}
               onChange={(e) => {
                 setExpressao(e.target.value);
@@ -394,8 +488,42 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
             <Tecla variante="operador" onClick={() => inserir('+')}>+</Tecla>
           </div>
 
-          <button type="button" onClick={calcular} className="btn-primary w-full text-lg">=</button>
+          <button
+            type="button"
+            onClick={calcular}
+            onMouseDown={(e) => e.preventDefault()}
+            className="btn-primary w-full text-lg"
+          >
+            =
+          </button>
         </div>
+      )}
+
+      {aba === 'cientifica' && (
+        <CientificaPanel
+          onResultado={setResultadoCientifica}
+          onRegistrar={(expressaoCalculada, resultadoCalculado) =>
+            registrar('cientifica', expressaoCalculada, resultadoCalculado)
+          }
+        />
+      )}
+
+      {aba === 'programador' && (
+        <ProgramadorPanel
+          onResultado={setResultadoProgramador}
+          onRegistrar={(expressaoCalculada, resultadoCalculado) =>
+            registrar('programador', expressaoCalculada, resultadoCalculado)
+          }
+        />
+      )}
+
+      {aba === 'historico' && (
+        <HistoricoPanel
+          itens={historico}
+          onRemover={removerDoHistorico}
+          onLimparDia={limparDiaHistorico}
+          onLimparTudo={limparTudoHistorico}
+        />
       )}
 
       {aba === 'datas' && (
@@ -699,6 +827,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
         </div>
       )}
 
+        {aba !== 'historico' && (
         <div className="mt-4 pt-4 border-t border-border-subtle flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             {campoAlvo ? (
@@ -713,16 +842,28 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
             )}
             {erroEnvio && <p className="text-xs text-accent-red mt-1">{erroEnvio}</p>}
           </div>
-          <button
-            type="button"
-            onClick={enviarResultado}
-            disabled={!valorEnviar}
-            className="btn-primary shrink-0"
-            title="Enviar resultado para o campo selecionado"
-          >
-            Enviar
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {['datas', 'horas', 'conversoes'].includes(aba) && valorEnviar && (
+              <button
+                type="button"
+                onClick={registrarAbaAtual}
+                className="text-sm px-3 py-2 rounded-lg border border-border-subtle text-text-secondary hover:bg-bg-muted transition-colors"
+              >
+                Salvar no histórico
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={enviarResultado}
+              disabled={!valorEnviar}
+              className="btn-primary"
+              title="Enviar resultado para o campo selecionado"
+            >
+              Enviar
+            </button>
+          </div>
         </div>
+        )}
       </div>
     </Modal>,
     document.body

@@ -426,3 +426,243 @@ export function converterValor(
   if (!origem || !destino) return null;
   return (valor * origem.fator) / destino.fator;
 }
+
+export type ModoAngulo = 'grau' | 'rad';
+
+function fatorialCientifico(n: number): number {
+  if (!Number.isInteger(n) || n < 0) throw new Error('Fatorial inválido');
+  if (n > 170) throw new Error('Fatorial muito grande');
+  let resultado = 1;
+  for (let i = 2; i <= n; i += 1) resultado *= i;
+  return resultado;
+}
+
+type TokenCientifico =
+  | { tipo: 'numero'; valor: number }
+  | { tipo: 'ident'; valor: string }
+  | { tipo: 'operador'; valor: string }
+  | { tipo: 'parentese'; valor: '(' | ')' };
+
+function tokenizarCientifica(entrada: string): TokenCientifico[] {
+  const texto = entrada
+    .replace(/,/g, '.')
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/π/g, 'pi');
+  const tokens: TokenCientifico[] = [];
+  let i = 0;
+  while (i < texto.length) {
+    const caractere = texto[i];
+    if (caractere === ' ') {
+      i += 1;
+      continue;
+    }
+    if (caractere === '(' || caractere === ')') {
+      tokens.push({ tipo: 'parentese', valor: caractere });
+      i += 1;
+      continue;
+    }
+    if ('+-*/^!%'.includes(caractere)) {
+      tokens.push({ tipo: 'operador', valor: caractere });
+      i += 1;
+      continue;
+    }
+    if (/[0-9.]/.test(caractere)) {
+      let numero = '';
+      while (i < texto.length && /[0-9.]/.test(texto[i])) {
+        numero += texto[i];
+        i += 1;
+      }
+      if (numero === '.' || (numero.match(/\./g) ?? []).length > 1) {
+        throw new Error('Número inválido');
+      }
+      tokens.push({ tipo: 'numero', valor: Number(numero) });
+      continue;
+    }
+    if (/[a-zA-Z]/.test(caractere)) {
+      let identificador = '';
+      while (i < texto.length && /[a-zA-Z]/.test(texto[i])) {
+        identificador += texto[i];
+        i += 1;
+      }
+      tokens.push({ tipo: 'ident', valor: identificador.toLowerCase() });
+      continue;
+    }
+    throw new Error('Caractere inválido');
+  }
+  return tokens;
+}
+
+export function avaliarExpressaoCientifica(
+  expressao: string,
+  modoAngulo: ModoAngulo = 'grau'
+): number {
+  const tokens = tokenizarCientifica(expressao);
+  if (tokens.length === 0) throw new Error('Expressão vazia');
+
+  let pos = 0;
+  const atual = (): TokenCientifico | undefined => tokens[pos];
+  const consumir = (): TokenCientifico => tokens[pos++];
+
+  const paraRad = (valor: number) => (modoAngulo === 'grau' ? (valor * Math.PI) / 180 : valor);
+  const deRad = (valor: number) => (modoAngulo === 'grau' ? (valor * 180) / Math.PI : valor);
+
+  const funcoes: Record<string, (valor: number) => number> = {
+    sin: (x) => Math.sin(paraRad(x)),
+    cos: (x) => Math.cos(paraRad(x)),
+    tan: (x) => Math.tan(paraRad(x)),
+    asin: (x) => deRad(Math.asin(x)),
+    acos: (x) => deRad(Math.acos(x)),
+    atan: (x) => deRad(Math.atan(x)),
+    log: (x) => Math.log10(x),
+    ln: (x) => Math.log(x),
+    sqrt: (x) => Math.sqrt(x),
+    raiz: (x) => Math.sqrt(x),
+    cbrt: (x) => Math.cbrt(x),
+    abs: (x) => Math.abs(x),
+    exp: (x) => Math.exp(x),
+  };
+
+  const parseUnario = (): number => {
+    const token = atual();
+    if (token && token.tipo === 'operador' && token.valor === '-') {
+      consumir();
+      return -parseUnario();
+    }
+    if (token && token.tipo === 'operador' && token.valor === '+') {
+      consumir();
+      return parseUnario();
+    }
+    return parseFator();
+  };
+
+  const parseFator = (): number => {
+    let base = parsePosfixo();
+    const token = atual();
+    if (token && token.tipo === 'operador' && token.valor === '^') {
+      consumir();
+      const expoente = parseUnario();
+      base = Math.pow(base, expoente);
+    }
+    return base;
+  };
+
+  const parsePosfixo = (): number => {
+    let valor = parsePrimario();
+    while (true) {
+      const token = atual();
+      if (!token || token.tipo !== 'operador') break;
+      if (token.valor === '!') {
+        consumir();
+        valor = fatorialCientifico(valor);
+      } else if (token.valor === '%') {
+        consumir();
+        valor /= 100;
+      } else {
+        break;
+      }
+    }
+    return valor;
+  };
+
+  const parsePrimario = (): number => {
+    const token = atual();
+    if (!token) throw new Error('Expressão incompleta');
+    if (token.tipo === 'numero') {
+      consumir();
+      return token.valor;
+    }
+    if (token.tipo === 'parentese' && token.valor === '(') {
+      consumir();
+      const valor = parseSoma();
+      const fecha = atual();
+      if (!fecha || fecha.tipo !== 'parentese' || fecha.valor !== ')') {
+        throw new Error('Parênteses não fechados');
+      }
+      consumir();
+      return valor;
+    }
+    if (token.tipo === 'ident') {
+      const nome = token.valor;
+      if (nome === 'pi') {
+        consumir();
+        return Math.PI;
+      }
+      if (nome === 'e') {
+        consumir();
+        return Math.E;
+      }
+      const funcao = funcoes[nome];
+      if (funcao) {
+        consumir();
+        const abre = atual();
+        if (!abre || abre.tipo !== 'parentese' || abre.valor !== '(') {
+          throw new Error(`Use ${nome}(...)`);
+        }
+        consumir();
+        const argumento = parseSoma();
+        const fecha = atual();
+        if (!fecha || fecha.tipo !== 'parentese' || fecha.valor !== ')') {
+          throw new Error('Parênteses não fechados');
+        }
+        consumir();
+        return funcao(argumento);
+      }
+      throw new Error(`Função desconhecida: ${nome}`);
+    }
+    throw new Error('Expressão inválida');
+  };
+
+  const parseProduto = (): number => {
+    let valor = parseUnario();
+    while (true) {
+      const token = atual();
+      if (!token) break;
+      if (token.tipo === 'operador' && (token.valor === '*' || token.valor === '/')) {
+        consumir();
+        const direita = parseUnario();
+        if (token.valor === '/') {
+          if (direita === 0) throw new Error('Divisão por zero');
+          valor /= direita;
+        } else {
+          valor *= direita;
+        }
+        continue;
+      }
+      if (token.tipo === 'ident' || (token.tipo === 'parentese' && token.valor === '(')) {
+        valor *= parseUnario();
+        continue;
+      }
+      break;
+    }
+    return valor;
+  };
+
+  const parseSoma = (): number => {
+    let valor = parseProduto();
+    while (true) {
+      const token = atual();
+      if (!token || token.tipo !== 'operador') break;
+      if (token.valor !== '+' && token.valor !== '-') break;
+      consumir();
+      const direita = parseProduto();
+      valor = token.valor === '+' ? valor + direita : valor - direita;
+    }
+    return valor;
+  };
+
+  const resultado = parseSoma();
+  if (pos < tokens.length) throw new Error('Expressão inválida');
+  if (!Number.isFinite(resultado)) throw new Error('Resultado inválido');
+  return resultado;
+}
+
+export function formatarNumeroCientifico(valor: number): string {
+  if (!Number.isFinite(valor)) return 'Erro';
+  if (valor === 0) return '0';
+  const absoluto = Math.abs(valor);
+  if (absoluto >= 1e12 || absoluto < 1e-9) {
+    return valor.toExponential(8).replace('.', ',');
+  }
+  return formatarNumero(valor, 10);
+}
