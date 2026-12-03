@@ -1260,7 +1260,7 @@ func (h *BasicCRUD) UsuarioFormularioListar(w http.ResponseWriter, r *http.Reque
 	query := `SELECT uf.*, f.nome as formulario_nome, u.nome as usuario_nome
 		FROM public.usuario_formulario uf
 		JOIN public.formulario f ON f.id = uf.formulario_id
-		JOIN public.usuario u ON u.id = uf.usuario_id
+		JOIN public.usuario u ON u.id = uf.usuario_id AND u.empresa_id = uf.empresa_id
 		WHERE 1=1`
 	var args []interface{}
 	argN := 1
