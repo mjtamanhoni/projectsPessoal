@@ -2139,6 +2139,28 @@ var Migracoes = []Migracao{
 				WHERE cpf IS NOT NULL AND cpf <> '';
 		`,
 	},
+	{
+		Nome: "050_mensagem_destinatarios",
+		SQLUp: `
+			ALTER TABLE public.usuario
+				ADD COLUMN IF NOT EXISTS ver_todas_mensagens BOOLEAN NOT NULL DEFAULT FALSE;
+
+			CREATE TABLE IF NOT EXISTS public.mensagem_destinatario (
+				mensagem_id INTEGER NOT NULL
+					REFERENCES public.mensagem (id) ON DELETE CASCADE,
+				empresa_id INTEGER NOT NULL,
+				usuario_id INTEGER NOT NULL,
+				criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+				PRIMARY KEY (mensagem_id, empresa_id, usuario_id),
+				CONSTRAINT fk_mensagem_destinatario_usuario
+					FOREIGN KEY (empresa_id, usuario_id)
+					REFERENCES public.usuario (empresa_id, id) ON DELETE CASCADE
+			);
+
+			CREATE INDEX IF NOT EXISTS idx_mensagem_destinatario_usuario
+				ON public.mensagem_destinatario (empresa_id, usuario_id, mensagem_id);
+		`,
+	},
 }
 
 func InitMigracoes(pool *pgxpool.Pool) error {

@@ -129,6 +129,7 @@ export interface Usuario {
   status?: number;
   empresa_id?: number;
   is_superadmin?: boolean;
+  ver_todas_mensagens?: boolean;
 }
 
 export interface User {

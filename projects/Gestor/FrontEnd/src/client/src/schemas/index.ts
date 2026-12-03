@@ -130,6 +130,7 @@ export const usuarioSchema = z.object({
   pin: z.string().length(4, 'PIN deve ter exatamente 4 digitos').optional().or(z.literal('')),
   confirmarPin: z.string().length(4, 'Confirmacao deve ter exatamente 4 digitos').optional().or(z.literal('')),
   empresa_id: z.number().int().positive().optional(),
+  ver_todas_mensagens: z.boolean().optional(),
 }).refine((data) => {
   const isNew = !data.id && !data.codigo;
   if (!isNew) return true;

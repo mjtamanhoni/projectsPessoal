@@ -140,6 +140,23 @@ export function Usuarios() {
       cell: (info) => info.getValue() || '-',
     }),
     columnHelper.display({
+      id: 'sino',
+      header: 'Sino',
+      enableColumnFilter: false,
+      enableSorting: false,
+      cell: ({ row }) => (
+        <span
+          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
+            row.original.ver_todas_mensagens
+              ? 'bg-emerald-500/10 text-emerald-600'
+              : 'bg-bg-muted text-text-muted'
+          }`}
+        >
+          {row.original.ver_todas_mensagens ? 'Todas' : 'Direcionadas'}
+        </span>
+      ),
+    }),
+    columnHelper.display({
       id: 'empresa',
       header: 'Empresa',
       cell: ({ row }) => String(row.original.empresa_id ?? '-'),

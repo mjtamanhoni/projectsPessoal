@@ -26,6 +26,7 @@ export function UsuarioForm({ onSubmit, onCancel, initial }: UsuarioFormProps) {
       nome: initial.nome || '',
       email: initial.email || '',
       empresa_id: initial.empresa_id || (isSuperadmin ? (user?.empresaId || undefined) : undefined),
+      ver_todas_mensagens: initial.ver_todas_mensagens ?? false,
     } : {
       nome: '',
       email: '',
@@ -33,6 +34,7 @@ export function UsuarioForm({ onSubmit, onCancel, initial }: UsuarioFormProps) {
       confirmarSenha: '',
       pin: '',
       confirmarPin: '',
+      ver_todas_mensagens: false,
     },
   });
 
@@ -90,6 +92,26 @@ export function UsuarioForm({ onSubmit, onCancel, initial }: UsuarioFormProps) {
         control={control}
         render={({ field }) => (
           <Input label="Email" type="email" error={errors.email?.message} {...field} />
+        )}
+      />
+      <Controller
+        name="ver_todas_mensagens"
+        control={control}
+        render={({ field }) => (
+          <label className="flex items-start gap-3 rounded-lg border border-border-subtle bg-bg-muted/30 p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={!!field.value}
+              onChange={(e) => field.onChange(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0"
+            />
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-text-primary">Visualizar todas as mensagens (Sino)</span>
+              <span className="block text-xs text-text-muted">
+                Inclui avisos do sistema e mensagens direcionadas a outros usuarios. Sem esta opcao, o usuario ve apenas as mensagens direcionadas a ele.
+              </span>
+            </span>
+          </label>
         )}
       />
       {!isEditing && (

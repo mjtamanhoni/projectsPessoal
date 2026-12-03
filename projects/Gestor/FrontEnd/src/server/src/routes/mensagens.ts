@@ -74,6 +74,25 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       payload.empresa_id = Math.trunc(empresaId);
     }
 
+    if (req.body?.destinatarios !== undefined) {
+      const raw = req.body.destinatarios;
+      if (!Array.isArray(raw)) {
+        res.status(400).json({ error: 'Destinatarios invalidos' });
+        return;
+      }
+      const ids: number[] = [];
+      for (const valor of raw) {
+        const n = Number(valor);
+        if (!Number.isInteger(n) || n <= 0) {
+          res.status(400).json({ error: 'Destinatarios invalidos' });
+          return;
+        }
+        ids.push(n);
+      }
+      const unicos = Array.from(new Set(ids)).slice(0, 500);
+      if (unicos.length > 0) payload.destinatarios = unicos;
+    }
+
     const result = await horseApi.criarMensagem(payload);
     res.json(result);
   } catch (error: unknown) {

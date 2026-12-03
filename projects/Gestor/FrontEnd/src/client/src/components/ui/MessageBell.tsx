@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, CheckCheck, Loader2, Plus, Send, X } from 'lucide-react';
 import api, { getErrorMsg } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
+import type { Usuario } from '@/types';
 
 interface Mensagem {
   id: number;
@@ -61,6 +63,7 @@ function formatarQuando(iso: string): string {
 
 export function MessageBell() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [aberto, setAberto] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [dados, setDados] = useState<RespostaMensagens>({ itens: [], nao_lidas: 0, por_modulo: {}, apps: [] });
@@ -70,6 +73,9 @@ export function MessageBell() {
   const [composer, setComposer] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [form, setForm] = useState({ modulo: 'gestor', tipo: 'info', titulo: '', corpo: '' });
+  const [destinatarios, setDestinatarios] = useState<number[]>([]);
+  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+  const [carregandoUsuarios, setCarregandoUsuarios] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const carregar = useCallback(async () => {
@@ -111,6 +117,36 @@ export function MessageBell() {
     const timer = window.setTimeout(() => setAviso(''), 4000);
     return () => window.clearTimeout(timer);
   }, [aviso]);
+
+  useEffect(() => {
+    if (!composer) return;
+    let cancelado = false;
+    setCarregandoUsuarios(true);
+    api.get<Usuario[]>('/usuarios')
+      .then((r) => {
+        if (cancelado) return;
+        const lista = Array.isArray(r.data) ? r.data : [];
+        setUsuarios(
+          lista.filter((u) => {
+            const uid = u.id ?? u.codigo;
+            if (!uid) return false;
+            if (u.status !== undefined && u.status !== 1) return false;
+            const empresaId = user?.empresaId;
+            if (!empresaId || empresaId <= 0) return false;
+            return u.empresa_id === empresaId;
+          }),
+        );
+      })
+      .catch(() => {
+        if (!cancelado) setUsuarios([]);
+      })
+      .finally(() => {
+        if (!cancelado) setCarregandoUsuarios(false);
+      });
+    return () => {
+      cancelado = true;
+    };
+  }, [composer, user?.empresaId]);
 
   const apps = useMemo(() => {
     const conjunto = new Set(dados.apps);
@@ -177,6 +213,12 @@ export function MessageBell() {
     }
   };
 
+  const alternarDestinatario = (id: number) => {
+    setDestinatarios((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
   const enviar = async () => {
     if (!form.modulo) {
       setErro('Nenhum app de mensagens disponível para esta empresa.');
@@ -194,8 +236,10 @@ export function MessageBell() {
         tipo: form.tipo,
         titulo,
         corpo: form.corpo.trim(),
+        destinatarios,
       });
       setForm({ modulo: form.modulo, tipo: 'info', titulo: '', corpo: '' });
+      setDestinatarios([]);
       setComposer(false);
       setErro('');
       setAviso('Mensagem enviada.');
@@ -228,7 +272,7 @@ export function MessageBell() {
       </button>
 
       {aberto && (
-        <div className="absolute right-0 top-full mt-2 w-[390px] max-w-[calc(100vw-2rem)] rounded-xl border border-border-primary bg-bg-card shadow-2xl z-50 overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 w-[390px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-6rem)] rounded-xl border border-border-primary bg-bg-card shadow-2xl z-50 overflow-y-auto">
           <div className="flex items-center gap-2 px-4 py-3 border-b border-border-subtle">
             <Bell size={16} className="text-accent-primary" />
             <h3 className="text-sm font-semibold text-text-primary flex-1">Mensagens</h3>
@@ -243,7 +287,10 @@ export function MessageBell() {
             {appsDisponiveis.length > 0 && (
               <button
                 type="button"
-                onClick={() => setComposer((prev) => !prev)}
+                onClick={() => {
+                  setComposer((prev) => !prev);
+                  setDestinatarios([]);
+                }}
                 className="p-1.5 rounded-lg hover:bg-background-hover transition-colors"
                 title={composer ? 'Fechar formulário' : 'Nova mensagem'}
               >
@@ -280,6 +327,54 @@ export function MessageBell() {
                 value={form.titulo}
                 onChange={(e) => setForm((prev) => ({ ...prev, titulo: e.target.value }))}
               />
+              <div className="rounded-lg border border-border-primary bg-background-input">
+                <div className="flex items-center justify-between px-2 py-1.5">
+                  <span className="text-[11px] font-medium text-text-secondary">Destinatários</span>
+                  <button
+                    type="button"
+                    onClick={() => setDestinatarios([])}
+                    className={`text-[10px] px-1.5 py-0.5 rounded transition-colors ${
+                      destinatarios.length === 0
+                        ? 'bg-accent-primary/15 text-accent-primary font-medium'
+                        : 'text-text-muted hover:bg-background-hover'
+                    }`}
+                  >
+                    Todos (broadcast)
+                  </button>
+                </div>
+                <div className="max-h-28 overflow-y-auto border-t border-border-subtle">
+                  {carregandoUsuarios ? (
+                    <div className="flex items-center gap-1 px-2 py-2 text-[11px] text-text-muted">
+                      <Loader2 size={12} className="animate-spin" /> Carregando...
+                    </div>
+                  ) : usuarios.length === 0 ? (
+                    <div className="px-2 py-2 text-[11px] text-text-muted">Nenhum usuário encontrado.</div>
+                  ) : (
+                    usuarios.map((u) => {
+                      const uid = (u.id ?? u.codigo) as number;
+                      return (
+                        <label
+                          key={uid}
+                          className="flex items-center gap-2 px-2 py-1 text-[11px] text-text-primary cursor-pointer hover:bg-background-hover"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={destinatarios.includes(uid)}
+                            onChange={() => alternarDestinatario(uid)}
+                            className="h-3.5 w-3.5 shrink-0"
+                          />
+                          <span className="truncate">{u.nome}</span>
+                        </label>
+                      );
+                    })
+                  )}
+                </div>
+                <div className="px-2 py-1 border-t border-border-subtle text-[10px] text-text-muted">
+                  {destinatarios.length === 0
+                    ? 'Visível para todos os usuários'
+                    : `${destinatarios.length} usuário(s) selecionado(s)`}
+                </div>
+              </div>
               <textarea
                 className="w-full px-2 py-1.5 bg-background-input border border-border-primary rounded-lg text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-blue resize-none"
                 rows={3}
@@ -290,7 +385,10 @@ export function MessageBell() {
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setComposer(false)}
+                  onClick={() => {
+                    setComposer(false);
+                    setDestinatarios([]);
+                  }}
                   className="px-3 py-1.5 rounded-lg text-xs text-text-secondary hover:bg-background-hover transition-colors"
                 >
                   Cancelar

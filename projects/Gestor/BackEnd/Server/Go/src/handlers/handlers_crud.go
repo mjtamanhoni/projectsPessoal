@@ -352,7 +352,7 @@ func (h *BasicCRUD) UsuarioListar(w http.ResponseWriter, r *http.Request) {
 	nome := r.URL.Query().Get("nome")
 	email := r.URL.Query().Get("email")
 
-	query := `SELECT id, empresa_id, nome, email, is_superadmin FROM usuario WHERE (empresa_id = $1 OR $1 = 0)`
+	query := `SELECT id, empresa_id, nome, email, status, is_superadmin, ver_todas_mensagens FROM usuario WHERE (empresa_id = $1 OR $1 = 0)`
 	var args []interface{}
 	argN := 2
 	if !isSuperadmin {
@@ -406,6 +406,11 @@ func (h *BasicCRUD) UsuarioAtualizar(w http.ResponseWriter, r *http.Request) {
 		isSuperadmin := false
 		if v, ok := item["is_superadmin"]; ok {
 			isSuperadmin, _ = v.(bool)
+		}
+
+		verTodasMensagens := false
+		if v, ok := item["ver_todas_mensagens"]; ok {
+			verTodasMensagens, _ = v.(bool)
 		}
 
 		if !isSuperadminRequester && isSuperadmin {
@@ -473,6 +478,11 @@ func (h *BasicCRUD) UsuarioAtualizar(w http.ResponseWriter, r *http.Request) {
 			phs = append(phs, fmt.Sprintf("$%d", paramIdx))
 			paramIdx++
 
+			cols = append(cols, "ver_todas_mensagens")
+			vals = append(vals, verTodasMensagens)
+			phs = append(phs, fmt.Sprintf("$%d", paramIdx))
+			paramIdx++
+
 			err = tx.QueryRow(r.Context(),
 				fmt.Sprintf("INSERT INTO usuario (%s) VALUES (%s) RETURNING id",
 					strings.Join(cols, ", "), strings.Join(phs, ", ")), vals...).Scan(&id)
@@ -504,6 +514,14 @@ func (h *BasicCRUD) UsuarioAtualizar(w http.ResponseWriter, r *http.Request) {
 				setClauses = append(setClauses, fmt.Sprintf("is_superadmin = $%d", paramIdx))
 				vals = append(vals, isSuperadmin)
 				paramIdx++
+			}
+
+			if v, ok := item["ver_todas_mensagens"]; ok {
+				if b, okb := v.(bool); okb {
+					setClauses = append(setClauses, fmt.Sprintf("ver_todas_mensagens = $%d", paramIdx))
+					vals = append(vals, b)
+					paramIdx++
+				}
 			}
 
 			vals = append(vals, id, empresaItem)
