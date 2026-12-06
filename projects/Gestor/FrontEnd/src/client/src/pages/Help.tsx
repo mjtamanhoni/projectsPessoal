@@ -2,17 +2,16 @@ import { useState, useCallback } from 'react';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Layout } from '@/components/ui/Layout';
-import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { HelpContent, HelpItem, HelpNote, HelpSection } from '@/components/ui/HelpContent';
 import { viewPDF, downloadPDF } from '@/lib/pdf';
 import { useModule } from '@/context/ModuleContext';
 import { useAppMode } from '@/context/AppModeContext';
-import { getModuleIcon } from '@/lib/moduleIcons';
+import { getModuleIcon, getModuleImage } from '@/lib/moduleIcons';
 import { helpModules } from '@/lib/helpContent';
 import {
-  ChevronDown, ChevronRight, BookOpen, HelpCircle, ListOrdered,
-  ShieldOff, FileDown,
+  ChevronDown, ChevronRight, HelpCircle, ListOrdered, ShieldOff, FileDown, ClipboardList,
 } from 'lucide-react';
 
 function normalizeKey(s: string) {
@@ -160,33 +159,32 @@ export function Help() {
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto py-6 px-4">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${mi.bgGradient} flex items-center justify-center`}>
-              <BookOpen size={22} style={{ color: mi.color }} />
+      <div className="mx-auto max-w-4xl px-4 py-6">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-border-subtle bg-bg-card shadow-sm">
+              <img src={getModuleImage(module.name, mi.color)} alt="" className="h-full w-full" />
             </div>
             <div>
               <h1 className="text-xl font-heading font-bold text-text-primary">Ajuda</h1>
-              <p className="text-sm text-text-muted">Guia de uso dos modulos do sistema</p>
+              <p className="text-sm text-text-secondary">Guia de uso dos modulos do sistema</p>
             </div>
           </div>
-          <Button onClick={handleExport} variant="secondary">
+          <Button onClick={handleExport} variant="secondary" className="self-start sm:self-auto">
             <FileDown size={16} /> Exportar PDF
           </Button>
         </div>
 
-        <div className="flex gap-1 mb-6 overflow-x-auto pb-1">
+        <div className="mb-6 flex gap-1 overflow-x-auto pb-1">
           {helpModules.map((m, i) => {
             const active = i === tab;
             const mi2 = getModuleIcon(m.name);
-            const MIcon = mi2.icon;
             const permitted = hasModuleAccess(m.name);
             return (
               <button
                 key={m.name}
                 onClick={() => { setTab(i); setExpandedForm(null); }}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   active
                     ? 'bg-accent-primary text-text-inverse'
                     : permitted
@@ -194,7 +192,13 @@ export function Help() {
                       : 'bg-bg-muted text-text-muted/50 hover:bg-border-subtle'
                 }`}
               >
-                <MIcon size={16} />
+                <span
+                  className={`h-6 w-6 shrink-0 overflow-hidden rounded-md border bg-bg-card ${
+                    active ? 'border-text-inverse/40' : 'border-border-subtle'
+                  } ${!permitted ? 'opacity-60' : ''}`}
+                >
+                  <img src={getModuleImage(m.name, mi2.color)} alt="" className="h-full w-full" />
+                </span>
                 {m.name}
                 {!permitted && <ShieldOff size={12} className="opacity-50" />}
               </button>
@@ -203,137 +207,114 @@ export function Help() {
         </div>
 
         {!hasAccess && (
-          <div className="mb-6 flex items-center gap-2 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
+          <div className="mb-6 flex items-center gap-2 rounded-xl border border-accent-red/30 bg-accent-red/10 px-4 py-3 text-sm text-accent-red">
             <ShieldOff size={16} className="shrink-0" />
             Sua empresa nao possui acesso ao modulo <strong>{module.name}</strong>. Consulte o administrador do sistema para liberar o acesso.
           </div>
         )}
 
-        <div className="space-y-6">
-          <Card>
-            <div className="p-5 space-y-4">
-              <div className="flex items-start gap-3">
-                <HelpCircle size={20} className="text-accent-primary shrink-0 mt-0.5" />
-                <div>
-                  <h2 className="text-base font-semibold text-text-primary">Sobre o Modulo</h2>
-                  <p className="text-sm text-text-secondary mt-1">{module.description}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <ListOrdered size={20} className="text-accent-primary shrink-0 mt-0.5" />
-                <div>
-                  <h2 className="text-base font-semibold text-text-primary">Objetivo</h2>
-                  <p className="text-sm text-text-secondary mt-1">{module.objective}</p>
-                </div>
-              </div>
-            </div>
-          </Card>
+        <HelpContent>
+          <HelpSection title="Sobre o módulo" icon={<HelpCircle size={18} />}>
+            <HelpItem term="Descrição">{module.description}</HelpItem>
+            <HelpItem term="Objetivo">{module.objective}</HelpItem>
+          </HelpSection>
 
           {module.workflow && (
-            <Card>
-              <div className="p-5">
-                <h2 className="text-base font-semibold text-text-primary mb-3 flex items-center gap-2">
-                  <ListOrdered size={18} className="text-accent-primary" />
-                  Fluxo de Trabalho
-                </h2>
-                <div className="space-y-3">
-                  {module.workflow.map((step, i) => (
-                    <div key={i} className="flex gap-3">
-                      <div className="flex flex-col items-center">
-                        <div className="w-7 h-7 rounded-full bg-accent-primary text-text-inverse text-xs font-bold flex items-center justify-center shrink-0">
-                          {i + 1}
-                        </div>
-                        {i < module.workflow!.length - 1 && (
-                          <div className="w-px flex-1 bg-border-subtle my-1" />
-                        )}
+            <HelpSection title="Fluxo de trabalho" icon={<ListOrdered size={18} />}>
+              <div className="space-y-3">
+                {module.workflow.map((step, i) => (
+                  <div key={i} className="flex gap-3">
+                    <div className="flex flex-col items-center">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-primary text-xs font-bold text-text-inverse">
+                        {i + 1}
                       </div>
-                      <div className="pb-3">
-                        <h3 className="text-sm font-medium text-text-primary">{step.title}</h3>
-                        <p className="text-xs text-text-secondary mt-0.5">{step.text}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Card>
-          )}
-
-          <Card>
-            <div className="p-5">
-              <h2 className="text-base font-semibold text-text-primary mb-3">Formularios do Modulo</h2>
-              <div className="space-y-2">
-                {module.forms.map((form, i) => {
-                  const fi = getModuleIcon(form.name);
-                  const FIcon = fi.icon;
-                  const open = expandedForm === i;
-
-                  return (
-                    <div key={i} className="border border-border-subtle rounded-lg overflow-hidden">
-                      <button
-                        onClick={() => setExpandedForm(open ? null : i)}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-bg-muted/50 transition-colors"
-                      >
-                        <div className={`w-7 h-7 rounded-lg bg-gradient-to-br ${fi.bgGradient} flex items-center justify-center shrink-0`}>
-                          <FIcon size={14} style={{ color: fi.color }} />
-                        </div>
-                        <span className="text-sm font-medium text-text-primary flex-1">{form.name}</span>
-                        {open ? (
-                          <ChevronDown size={16} className="text-text-muted" />
-                        ) : (
-                          <ChevronRight size={16} className="text-text-muted" />
-                        )}
-                      </button>
-
-                      {open && (
-                        <div className="px-4 pb-4 space-y-3 border-t border-border-subtle">
-                          <div className="pt-3">
-                            <p className="text-xs text-text-muted uppercase tracking-wider font-medium mb-1">Objetivo</p>
-                            <p className="text-sm text-text-secondary">{form.purpose}</p>
-                          </div>
-
-                          {form.howTo && (
-                            <div>
-                              <p className="text-xs text-text-muted uppercase tracking-wider font-medium mb-1">Como usar</p>
-                              <p className="text-sm text-text-secondary">{form.howTo}</p>
-                            </div>
-                          )}
-
-                          {form.fields && (
-                            <div>
-                              <p className="text-xs text-text-muted uppercase tracking-wider font-medium mb-1.5">Campos</p>
-                              <div className="space-y-1">
-                                {form.fields.map((field, j) => (
-                                  <div key={j} className="flex items-start gap-2 text-sm">
-                                    <span className="text-accent-primary font-medium shrink-0 w-28">{field.label}:</span>
-                                    <span className="text-text-secondary">{field.desc}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {form.tips && (
-                            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                              <p className="text-xs text-amber-700 uppercase tracking-wider font-medium mb-1">Dicas</p>
-                              <ul className="space-y-1">
-                                {form.tips.map((tip, j) => (
-                                  <li key={j} className="text-sm text-amber-800 flex items-start gap-1.5">
-                                    <span className="text-amber-500 mt-0.5">*</span>
-                                    {tip}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
+                      {i < module.workflow!.length - 1 && (
+                        <div className="my-1 w-px flex-1 bg-border-subtle" />
                       )}
                     </div>
-                  );
-                })}
+                    <div className="pb-3">
+                      <h3 className="text-sm font-medium text-text-primary">{step.title}</h3>
+                      <p className="mt-0.5 text-sm text-text-secondary">{step.text}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
+            </HelpSection>
+          )}
+
+          <HelpSection title="Formulários do módulo" icon={<ClipboardList size={18} />}>
+            <div className="space-y-2">
+              {module.forms.map((form, i) => {
+                const fi = getModuleIcon(form.name);
+                const FIcon = fi.icon;
+                const open = expandedForm === i;
+
+                return (
+                  <div key={i} className="overflow-hidden rounded-lg border border-border-subtle">
+                    <button
+                      onClick={() => setExpandedForm(open ? null : i)}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent-light/50"
+                    >
+                      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${fi.bgGradient}`}>
+                        <FIcon size={14} style={{ color: fi.color }} />
+                      </div>
+                      <span className="flex-1 text-sm font-medium text-text-primary">{form.name}</span>
+                      {open ? (
+                        <ChevronDown size={16} className="text-text-muted" />
+                      ) : (
+                        <ChevronRight size={16} className="text-text-muted" />
+                      )}
+                    </button>
+
+                    {open && (
+                      <div className="space-y-3 border-t border-border-subtle px-4 pb-4">
+                        <div className="pt-3">
+                          <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-accent-primary">Objetivo</p>
+                          <p className="text-sm text-text-secondary">{form.purpose}</p>
+                        </div>
+
+                        {form.howTo && (
+                          <div>
+                            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-accent-primary">Como usar</p>
+                            <p className="text-sm text-text-secondary">{form.howTo}</p>
+                          </div>
+                        )}
+
+                        {form.fields && (
+                          <div>
+                            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-accent-primary">Campos</p>
+                            <div className="space-y-1">
+                              {form.fields.map((field, j) => (
+                                <div key={j} className="flex items-start gap-2 text-sm">
+                                  <span className="w-28 shrink-0 font-medium text-accent-primary">{field.label}:</span>
+                                  <span className="text-text-secondary">{field.desc}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {form.tips && (
+                          <HelpNote>
+                            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-accent-primary">Dicas</p>
+                            <ul className="space-y-1">
+                              {form.tips.map((tip, j) => (
+                                <li key={j} className="flex items-start gap-1.5 text-sm text-foreground-primary">
+                                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent-primary" />
+                                  {tip}
+                                </li>
+                              ))}
+                            </ul>
+                          </HelpNote>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          </Card>
-        </div>
+          </HelpSection>
+        </HelpContent>
       </div>
 
       <ConfirmDialog
