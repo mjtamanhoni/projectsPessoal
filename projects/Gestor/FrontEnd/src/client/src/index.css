@@ -92,6 +92,134 @@
   .status-badge.cancelado {
     @apply bg-gray-100 text-gray-700;
   }
+
+  .help-content {
+    @apply font-body text-[15px] leading-6 text-text-secondary;
+  }
+
+  .help-content strong {
+    @apply font-semibold text-foreground-primary;
+  }
+
+  .help-content code:not(.help-term) {
+    @apply rounded bg-accent-light px-1 py-0.5 font-mono text-[0.9em] font-medium text-accent-primary;
+  }
+
+  .help-hero {
+    @apply flex flex-col gap-3 rounded-xl border border-accent-primary/30 bg-accent-light/70 p-4 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .help-hero-icon {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-primary text-text-inverse shadow-sm;
+  }
+
+  .help-hero-title {
+    @apply font-body text-sm font-semibold text-foreground-primary;
+  }
+
+  .help-hero-text {
+    @apply mt-1 text-sm leading-6 text-text-secondary;
+  }
+
+  .help-card {
+    @apply rounded-xl border border-border-subtle bg-bg-card p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-primary/30 hover:shadow-lg;
+  }
+
+  .help-card-header {
+    @apply mb-3 flex items-start gap-3;
+  }
+
+  .help-card-icon {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset;
+  }
+
+  .help-card-icon--accent {
+    @apply bg-accent-light text-accent-primary ring-accent-primary/10;
+  }
+
+  .help-card-icon--neutral {
+    @apply bg-surface-secondary/40 text-foreground-primary ring-foreground-primary/10;
+  }
+
+  .help-card-icon--danger {
+    @apply bg-accent-red/10 text-accent-red ring-accent-red/20;
+  }
+
+  .help-card-title {
+    @apply font-body text-base font-semibold text-foreground-primary;
+  }
+
+  .help-card-desc {
+    @apply mt-0.5 text-sm leading-6 text-text-secondary;
+  }
+
+  .help-body {
+    @apply space-y-3;
+  }
+
+  .help-item {
+    @apply flex flex-col gap-1.5 rounded-lg px-2.5 py-2 transition-colors duration-150 hover:bg-accent-light/40 sm:flex-row sm:items-start sm:gap-3;
+  }
+
+  .help-term {
+    @apply inline-block w-fit max-w-full whitespace-normal break-words rounded-md border border-accent-primary/15 bg-accent-light px-2 py-1 font-mono text-[13px] font-semibold leading-5 text-accent-primary sm:w-48;
+  }
+
+  .help-item-text {
+    @apply min-w-0 flex-1;
+  }
+
+  .help-formula {
+    @apply break-words rounded-lg border border-accent-primary/15 border-l-4 border-l-accent-primary/60 bg-accent-light/50 px-3.5 py-2 font-mono text-[13px] leading-5 text-accent-primary;
+  }
+
+  .help-note {
+    @apply flex items-start gap-2.5 rounded-lg border border-accent-primary/20 border-l-4 border-l-accent-primary bg-accent-light/80 px-4 py-3 text-sm leading-6 text-foreground-primary;
+  }
+
+  .help-note code:not(.help-term) {
+    @apply bg-bg-card;
+  }
+
+  .help-note-icon {
+    @apply mt-0.5 shrink-0 text-accent-primary;
+  }
+
+  .help-kbd {
+    @apply inline-block rounded border border-border-subtle bg-bg-card px-1.5 py-0.5 font-mono text-[11px] font-semibold leading-4 text-text-primary shadow-sm;
+  }
+
+  .help-table-wrap {
+    @apply overflow-x-auto rounded-lg border border-border-subtle;
+  }
+
+  .help-table {
+    @apply w-full min-w-[34rem] border-collapse text-sm text-text-secondary;
+  }
+
+  .help-table thead th {
+    @apply border-b border-border-subtle bg-accent-light px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-foreground-primary;
+  }
+
+  .help-table tbody td {
+    @apply border-b border-border-subtle/60 px-3 py-2 align-top;
+  }
+
+  .help-table tbody td:first-child {
+    @apply font-sans font-medium text-text-primary;
+  }
+
+  .help-table tbody tr:nth-child(even) {
+    @apply bg-bg-primary/60;
+  }
+
+  .help-table tbody tr:hover {
+    @apply bg-accent-light/50;
+  }
+
+  .help-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
 }
 
 @keyframes slide-in {

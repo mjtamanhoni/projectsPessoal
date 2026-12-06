@@ -461,7 +461,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
       isOpen={isOpen}
       onClose={ajudaAberta ? () => setAjudaAberta(false) : onClose}
       title={ajudaAberta ? 'Ajuda da Calculadora' : 'Calculadora'}
-      maxWidth="max-w-2xl"
+      maxWidth={ajudaAberta ? 'max-w-3xl' : 'max-w-2xl'}
       headerActions={
         !ajudaAberta ? (
           <button

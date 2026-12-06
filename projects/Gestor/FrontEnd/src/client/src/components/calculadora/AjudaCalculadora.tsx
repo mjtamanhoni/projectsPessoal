@@ -1,267 +1,360 @@
-import type { ReactNode } from 'react';
+import {
+  BookOpen,
+  Calculator,
+  CalendarDays,
+  Cpu,
+  Keyboard,
+  Percent,
+  Sigma,
+} from 'lucide-react';
+import {
+  HelpContent,
+  HelpFormula,
+  HelpItem,
+  HelpKey,
+  HelpNote,
+  HelpSection,
+  HelpTable,
+} from '@/components/ui/HelpContent';
 
 interface AjudaCalculadoraProps {
   onVoltar: () => void;
 }
 
-function Secao({
-  titulo,
-  descricao,
-  children,
-}: {
-  titulo: string;
-  descricao?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="rounded-lg border border-border-subtle bg-bg-card p-4">
-      <h3 className="mb-1 text-sm font-semibold text-accent-primary">{titulo}</h3>
-      {descricao && <p className="mb-3 text-xs leading-relaxed text-text-muted">{descricao}</p>}
-      <div className="space-y-2 text-sm text-text-secondary">{children}</div>
-    </section>
-  );
-}
-
-function Item({ termo, children }: { termo: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-      <code className="shrink-0 font-mono text-xs font-semibold text-text-primary sm:w-32">
-        {termo}
-      </code>
-      <span className="text-xs leading-relaxed">{children}</span>
-    </div>
-  );
-}
-
-function Formula({ children }: { children: ReactNode }) {
-  return (
-    <div className="rounded bg-bg-muted px-2 py-1 font-mono text-xs text-text-primary">
-      {children}
-    </div>
-  );
-}
-
-function Destaque({ children }: { children: ReactNode }) {
-  return (
-    <div className="rounded-md border border-accent-primary/40 bg-accent-light px-3 py-2 text-xs leading-relaxed text-accent-primary">
-      {children}
-    </div>
-  );
-}
-
 export function AjudaCalculadora({ onVoltar }: AjudaCalculadoraProps) {
   return (
-    <div className="space-y-5 text-sm text-text-secondary">
-      <div className="flex flex-col gap-2 rounded-lg border border-accent-primary/40 bg-accent-light px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs leading-relaxed text-accent-primary">
-          <strong>Teclado:</strong> <code>Enter</code> ou <code>=</code> calcula ·{' '}
-          <code>Backspace</code> apaga o último caractere · <code>C</code> limpa ·{' '}
-          <code>Esc</code> fecha a ajuda/calculadora.
-        </p>
-        <button type="button" onClick={onVoltar} className="btn-primary shrink-0 px-3 py-1.5 text-xs">
+    <HelpContent>
+      <div className="help-hero">
+        <div className="flex items-start gap-3">
+          <span className="help-hero-icon" aria-hidden="true">
+            <Keyboard size={20} />
+          </span>
+          <div className="min-w-0">
+            <h3 className="help-hero-title">Atalhos de teclado</h3>
+            <p className="help-hero-text">
+              <HelpKey>Enter</HelpKey> ou <HelpKey>=</HelpKey> calcula · <HelpKey>Backspace</HelpKey> apaga o
+              último caractere · <HelpKey>C</HelpKey> limpa · <HelpKey>Esc</HelpKey> fecha a ajuda/calculadora.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onVoltar}
+          className="btn-primary shrink-0 self-start px-4 py-2 text-sm sm:self-center"
+        >
           Voltar
         </button>
       </div>
 
-      <Secao titulo="Visão geral das abas">
-        <Item termo="Padrão">As quatro operações, parênteses, decimais e sinal. É a calculadora do dia a dia.</Item>
-        <Item termo="Científica">
+      <HelpSection
+        title="Visão geral das abas"
+        description="Cada aba resolve um tipo de cálculo. O histórico é compartilhado e pode ser impresso em PDF."
+        icon={<BookOpen size={18} />}
+      >
+        <HelpItem term="Padrão">
+          As quatro operações, parênteses, decimais e sinal. É a calculadora do dia a dia.
+        </HelpItem>
+        <HelpItem term="Científica">
           Expressões com funções (seno, log, raiz...), potência, fatorial, constantes e ângulo em DEG ou RAD.
-        </Item>
-        <Item termo="Programador">
-          Contas com inteiros em HEX, DEC, OCT e BIN, em 8/16/32/64 bits, além de operações bit a bit (AND, OR, XOR, NOT e deslocamentos).
-        </Item>
-        <Item termo="Datas">
-          Diferença entre duas datas (em dias, meses, anos e anos/meses/dias reais) ou soma/subtração de dias, meses ou anos.
-        </Item>
-        <Item termo="Horas">
+        </HelpItem>
+        <HelpItem term="Programador">
+          Contas com inteiros em HEX, DEC, OCT e BIN, em 8/16/32/64 bits, além de operações bit a bit (AND, OR,
+          XOR, NOT e deslocamentos).
+        </HelpItem>
+        <HelpItem term="Datas">
+          Diferença entre duas datas (em dias, meses, anos e anos/meses/dias reais) ou soma/subtração de dias,
+          meses ou anos.
+        </HelpItem>
+        <HelpItem term="Horas">
           Diferença entre dois horários ou soma/subtração de horas, minutos e segundos, com virada de dia.
-        </Item>
-        <Item termo="Conversões">
+        </HelpItem>
+        <HelpItem term="Conversões">
           Converte comprimento, massa, volume, área, tempo, dados e temperatura.
-        </Item>
-        <Item termo="Histórico">
+        </HelpItem>
+        <HelpItem term="Histórico">
           Lista dos cálculos salvos, com remoção por item/dia e impressão em PDF.
-        </Item>
-      </Secao>
+        </HelpItem>
+      </HelpSection>
 
-      <Secao
-        titulo="Calculadora Padrão"
-        descricao="Aceita + − × ÷, parênteses e vírgula decimal. A multiplicação e a divisão são resolvidas antes da soma e da subtração."
+      <HelpSection
+        title="Calculadora Padrão"
+        description="Aceita + − × ÷, parênteses e vírgula decimal. A multiplicação e a divisão são resolvidas antes da soma e da subtração."
+        icon={<Calculator size={18} />}
       >
-        <Formula>2 + 3 × 4 = 14 · (2 + 3) × 4 = 20</Formula>
-        <Item termo="C">Limpa todo o visor e o resultado. Também funciona pela tecla física C.</Item>
-        <Item termo="⌫ (Backspace)">
-          Apaga o último caractere digitado.
-        </Item>
-        <Item termo="±">Troca o sinal do número/expressão atual.</Item>
-        <Item termo="=">
-          Calcula. Pressionar <strong>=</strong> de novo usa o resultado anterior como base de um novo cálculo; operadores continuam a conta e números começam uma conta nova.
-        </Item>
-        <Item termo="Enviar">
+        <HelpFormula>2 + 3 × 4 = 14 · (2 + 3) × 4 = 20</HelpFormula>
+        <HelpItem term="C">Limpa todo o visor e o resultado. Também funciona pela tecla física C.</HelpItem>
+        <HelpItem term="⌫ (Backspace)">Apaga o último caractere digitado.</HelpItem>
+        <HelpItem term="±">Troca o sinal do número/expressão atual.</HelpItem>
+        <HelpItem term="=">
+          Calcula. Pressionar <strong>=</strong> de novo usa o resultado anterior como base de um novo cálculo;
+          operadores continuam a conta e números começam uma conta nova.
+        </HelpItem>
+        <HelpItem term="Enviar">
           Leva o resultado para o campo do formulário que estava selecionado antes de abrir a calculadora.
-        </Item>
-      </Secao>
+        </HelpItem>
+      </HelpSection>
 
-      <Secao
-        titulo="Calculadora Científica"
-        descricao="Use DEG/RAD para escolher a unidade dos ângulos. A vírgula vale como separador decimal e a multiplicação implícita é aceita: 2π, 2(3+4), 2sin(30)."
+      <HelpSection
+        title="Calculadora Científica"
+        description="Use DEG/RAD para escolher a unidade dos ângulos. A vírgula vale como separador decimal e a multiplicação implícita é aceita: 2π, 2(3+4), 2sin(30)."
+        icon={<Sigma size={18} />}
       >
-        <Item termo="sin(x), cos(x), tan(x)">
-          Seno, cosseno e tangente. O resultado respeita o modo DEG/RAD.
-        </Item>
-        <Item termo="asin(x), acos(x), atan(x)">
-          Funções inversas. O resultado sai em DEG ou RAD. asin/acos só aceitam valores entre −1 e 1.
-        </Item>
-        <Item termo="log(x)">Logaritmo na base 10 (x &gt; 0). Ex.: log(100) = 2.</Item>
-        <Item termo="ln(x)">Logaritmo natural, base e (x &gt; 0).</Item>
-        <Item termo="sqrt(x) / raiz(x) / √">
-          Raiz quadrada (x ≥ 0). O botão √ insere sqrt(.
-        </Item>
-        <Item termo="cbrt(x)">Raiz cúbica.</Item>
-        <Item termo="abs(x)">Valor absoluto (módulo).</Item>
-        <Item termo="exp(x)">e elevado a x.</Item>
-        <Item termo="x^y">Potência. É associativa à direita: 2^3^2 = 2^(3^2) = 512.</Item>
-        <Item termo="x!">Fatorial de inteiros de 0 a 170. Ex.: 5! = 120.</Item>
-        <Item termo="π e e">Constantes pi (3,14159...) e número de Euler (2,71828...).</Item>
-        <Item termo="x%">
-          Operador pós-fixo: divide o número imediatamente anterior por 100. Veja a seção de percentual.
-        </Item>
-        <Destaque>
-          A tecla C do teclado físico limpa todo o cálculo do visor. Para inserir funções, use os botões
-          (sin, cos, tan, log, ln, √, x^y, x!, π, e, %).
-        </Destaque>
-      </Secao>
+        <HelpItem term="sin(x)">
+          <strong>Seno:</strong> razão entre o cateto oposto ao ângulo e a hipotenusa (<code>sin θ = oposto / hipotenusa</code>),
+          avaliada em graus (DEG) ou radianos (RAD). No círculo unitário, corresponde à coordenada <code>y</code>{' '}
+          do ponto na circunferência e permanece sempre no intervalo <code>[−1, 1]</code>.
+        </HelpItem>
+        <HelpItem term="cos(x)">
+          <strong>Cosseno:</strong> razão entre o cateto adjacente ao ângulo e a hipotenusa
+          (<code>cos θ = adjacente / hipotenusa</code>), respeitando o modo DEG ou RAD. No círculo unitário,
+          corresponde à coordenada <code>x</code> e assume valores apenas entre <code>[−1, 1]</code>.
+        </HelpItem>
+        <HelpItem term="tan(x)">
+          <strong>Tangente:</strong> razão entre o cateto oposto e o cateto adjacente
+          (<code>tan θ = oposto / adjacente = sin θ / cos θ</code>) no modo DEG ou RAD. Pode assumir qualquer
+          número real, mas gera erro matemático quando <code>cos θ = 0</code> (como <code>90°</code> e{' '}
+          <code>270°</code> em DEG, ou <code>π/2</code> e <code>3π/2</code> em RAD).
+        </HelpItem>
+        <HelpItem term="asin(x)">
+          <strong>Arco seno:</strong> função inversa do seno que retorna o ângulo em DEG ou RAD cujo seno é igual
+          a <code>x</code> (<code>arcsin(x) = θ ⇔ sin θ = x</code>). Exige <code>x ∈ [−1, 1]</code> e devolve
+          ângulos no intervalo <code>[−90°, 90°]</code> em DEG ou <code>[−π/2, π/2]</code> em RAD.
+        </HelpItem>
+        <HelpItem term="acos(x)">
+          <strong>Arco cosseno:</strong> função inversa do cosseno que retorna o ângulo em DEG ou RAD cujo cosseno
+          é igual a <code>x</code> (<code>arccos(x) = θ ⇔ cos θ = x</code>). Aceita apenas <code>x ∈ [−1, 1]</code>{' '}
+          e retorna ângulos em <code>[0°, 180°]</code> em DEG ou <code>[0, π]</code> em RAD.
+        </HelpItem>
+        <HelpItem term="atan(x)">
+          <strong>Arco tangente:</strong> função inversa da tangente que retorna o ângulo em DEG ou RAD cuja
+          tangente é igual a <code>x</code> (<code>arctan(x) = θ ⇔ tan θ = x</code>). Aceita qualquer número real{' '}
+          <code>x</code> e retorna ângulos em <code>(−90°, 90°)</code> em DEG ou <code>(−π/2, π/2)</code> em RAD.
+        </HelpItem>
+        <HelpItem term="log(x)">
+          <strong>Logaritmo decimal:</strong> logaritmo na base 10 (<code>log₁₀(x) = y ⇔ 10^y = x</code>),
+          definido apenas para <code>x &gt; 0</code>. Ex.: <code>log(100) = 2</code>, enquanto zero ou valores
+          negativos geram erro de domínio.
+        </HelpItem>
+        <HelpItem term="ln(x)">
+          <strong>Logaritmo natural:</strong> logaritmo na base <code>e ≈ 2,71828</code>
+          (<code>ln(x) = y ⇔ e^y = x</code>), válido apenas para <code>x &gt; 0</code>. Indica a qual potência o
+          número de Euler deve ser elevado para resultar em <code>x</code>, com <code>ln(1) = 0</code> e{' '}
+          <code>ln(e) = 1</code>.
+        </HelpItem>
+        <HelpItem term="sqrt(x) / raiz(x) / √">
+          <strong>Raiz quadrada:</strong> calcula o valor não negativo que, multiplicado por si mesmo, resulta em{' '}
+          <code>x</code> (<code>√x ≥ 0</code>), exigindo <code>x ≥ 0</code> nos números reais. Pressionar a tecla{' '}
+          <code>√</code> insere <code>sqrt(</code>, e números negativos geram erro matemático.
+        </HelpItem>
+        <HelpItem term="cbrt(x)">
+          <strong>Raiz cúbica:</strong> calcula o número real cujo cubo é igual a <code>x</code>
+          (<code>∛x = y ⇔ y^3 = x</code>). Diferente da raiz quadrada, aceita números positivos, zero e negativos
+          (ex.: <code>cbrt(−8) = −2</code>).
+        </HelpItem>
+        <HelpItem term="abs(x)">
+          <strong>Valor absoluto / módulo:</strong> retorna a magnitude de <code>x</code> sem sinal
+          (<code>|x|</code>), mantendo valores não negativos e invertendo o sinal de valores negativos (ex.:{' '}
+          <code>|−7,5| = 7,5</code>). Corresponde à distância de <code>x</code> até a origem zero na reta
+          numérica.
+        </HelpItem>
+        <HelpItem term="exp(x)">
+          <strong>Exponencial natural:</strong> calcula o número de Euler elevado a <code>x</code>
+          (<code>e^x</code>, onde <code>e ≈ 2,718281828</code>). Cresce rapidamente para valores positivos de{' '}
+          <code>x</code> e tende a zero (sem nunca tocar zero) quando <code>x</code> assume valores negativos
+          muito grandes.
+        </HelpItem>
+        <HelpItem term="x^y">
+          <strong>Potenciação:</strong> eleva a base <code>x</code> ao expoente <code>y</code> (<code>x^y</code>).
+          A expressão é associativa à direita, o que significa que <code>2^3^2</code> é avaliado de cima para
+          baixo como <code>2^(3^2) = 2^9 = 512</code>, e não <code>(2^3)^2 = 64</code>.
+        </HelpItem>
+        <HelpItem term="x!">
+          <strong>Fatorial:</strong> multiplica todos os inteiros positivos de 1 até <code>x</code>
+          (<code>n! = n × (n − 1) × … × 1</code>), com definição padrão <code>0! = 1</code>. Funciona para
+          inteiros de 0 a 170 (ex.: <code>5! = 120</code>); valores acima de 170 excedem o limite numérico padrão
+          e causam estouro (overflow).
+        </HelpItem>
+        <HelpItem term="π · e">
+          <strong>Constantes matemáticas:</strong> representam o número irracional <code>π ≈ 3,14159265…</code>{' '}
+          (razão entre o perímetro e o diâmetro de uma circunferência) e a constante de Euler{' '}
+          <code>e ≈ 2,71828182…</code> (base dos logaritmos naturais e crescimento contínuo). Podem entrar
+          diretamente em multiplicações implícitas como <code>2π</code>.
+        </HelpItem>
+        <HelpItem term="x%">
+          <strong>Percentual pós-fixo:</strong> operador que divide por 100 o número imediatamente anterior na
+          expressão (<code>x/100</code>). Ex.: <code>50%</code> equivale a <code>0,5</code>, permitindo aplicar
+          frações centesimais diretamente no fluxo da conta.
+        </HelpItem>
+        <HelpNote>
+          A tecla C do teclado físico limpa todo o cálculo do visor. Use os botões para inserir as funções
+          (sin, cos, tan, asin, acos, atan, log, ln, √, ∛, abs, exp, x^y, x!, π, e, %).
+        </HelpNote>
+      </HelpSection>
 
-      <Secao
-        titulo="Calculadora Programador"
-        descricao="Trabalha com números inteiros dentro do tamanho escolhido. Ao estourar o tamanho, o valor dá a volta (complemento de dois)."
+      <HelpSection
+        title="Calculadora Programador"
+        description="Trabalha com números inteiros dentro do tamanho escolhido. Ao estourar o tamanho, o valor dá a volta (complemento de dois)."
+        icon={<Cpu size={18} />}
+        tone="neutral"
       >
-        <Item termo="HEX · DEC · OCT · BIN">
-          Bases 16, 10, 8 e 2. Clique na base para ver o mesmo valor nas quatro.
-        </Item>
-        <Item termo="QWORD · DWORD · WORD · BYTE">
-          64, 32, 16 e 8 bits. Em DEC o valor aparece com sinal (complemento de dois); nas demais bases aparecem os bits mascarados.
-        </Item>
-        <Item termo="AND (&)">
-          E bit a bit: o bit só é 1 quando os dois operandos têm 1. Ex.: 10 AND 12 = 8.
-        </Item>
-        <Item termo="OR (|)">
-          OU bit a bit: o bit é 1 quando pelo menos um operando tem 1. Ex.: 10 OR 12 = 14.
-        </Item>
-        <Item termo="XOR (^)">
-          OU exclusivo: o bit é 1 quando os operandos são diferentes. Ex.: 10 XOR 12 = 6.
-        </Item>
-        <Item termo="NOT (~)">
-          Inverte todos os bits dentro do tamanho escolhido (operador de um só operando).
-        </Item>
-        <Item termo="LSH (<<)">
-          Desloca os bits para a esquerda, preenchendo com zero. O deslocamento é limitado ao tamanho da palavra.
-        </Item>
-        <Item termo="RSH (>>)">
-          Desloca os bits para a direita, preenchendo com zero. O deslocamento é limitado ao tamanho da palavra.
-        </Item>
-        <Item termo="+ − × ÷">
-          Também funcionam, com arredondamento/estouro dentro do tamanho escolhido.
-        </Item>
-        <Destaque>
+        <p>
+          A tabela de conversão da calculadora ilustra como o mesmo padrão de bits muda de leitura entre binário,
+          hexadecimal, decimal sem sinal e decimal em complemento de dois quando o bit mais significativo passa
+          a indicar sinal negativo.
+        </p>
+        <HelpItem term="HEX · DEC · OCT · BIN">
+          <strong>Bases numéricas:</strong> alternam e exibem o mesmo número inteiro nas bases 16 (hexadecimal,
+          dígitos 0–9 e A–F), 10 (decimal), 8 (octal, dígitos 0–7) e 2 (binário, dígitos 0 e 1). Selecionar uma
+          base permite visualizar ou digitar o valor naquela representação mantendo a equivalência numérica.
+        </HelpItem>
+        <HelpItem term="QWORD · DWORD · WORD · BYTE">
+          <strong>Largura em bits:</strong> fixam o tamanho do registrador inteiro em 64 bits (QWORD), 32 bits
+          (DWORD), 16 bits (WORD) ou 8 bits (BYTE). Em DEC, o valor é interpretado com sinal em complemento de
+          dois; em HEX, OCT e BIN, os bits são mascarados dentro da largura escolhida e qualquer estouro dá a
+          volta pelo complemento de dois.
+        </HelpItem>
+        <HelpItem term="AND (&)">
+          <strong>E bit a bit:</strong> compara cada posição binária de dois operandos e produz <code>1</code>{' '}
+          apenas quando ambos os bits são <code>1</code> (caso contrário, produz <code>0</code>). Ex.:{' '}
+          <code>10 AND 12 = 8</code> (<code>1010</code> em binário com <code>1100</code> resulta em{' '}
+          <code>1000</code>).
+        </HelpItem>
+        <HelpItem term="OR (|)">
+          <strong>OU bit a bit:</strong> compara dois operandos posição por posição e produz <code>1</code>{' '}
+          sempre que pelo menos um dos bits for <code>1</code> (produzindo <code>0</code> apenas quando ambos
+          são <code>0</code>). Ex.: <code>10 OR 12 = 14</code> (<code>1010</code> com <code>1100</code> resulta
+          em <code>1110</code>).
+        </HelpItem>
+        <HelpItem term="XOR (^)">
+          <strong>OU exclusivo:</strong> resulta em <code>1</code> quando os bits correspondentes dos dois
+          operandos são diferentes, e em <code>0</code> quando são iguais. Ex.: <code>10 XOR 12 = 6</code>
+          (<code>1010</code> com <code>1100</code> resulta em <code>0110</code>).
+        </HelpItem>
+        <HelpItem term="NOT (~)">
+          <strong>Inversão:</strong> operador unário que inverte cada bit do operando dentro da largura de bits
+          ativa (<code>0</code> vira <code>1</code> e <code>1</code> vira <code>0</code>). Em complemento de
+          dois, inverter todos os bits e somar <code>1</code> equivale a negar o sinal; isoladamente,{' '}
+          <code>~x</code> altera todos os bits visíveis no tamanho escolhido (BYTE, WORD, DWORD ou QWORD).
+        </HelpItem>
+        <HelpItem term="LSH (<<)">
+          <strong>Deslocamento à esquerda:</strong> move todos os bits de um valor para a esquerda por um número
+          de posições especificado e preenche os bits vagos à direita com <code>0</code>. O deslocamento é
+          limitado ao tamanho da palavra escolhida e cada passo à esquerda equivale a multiplicar por{' '}
+          <code>2</code> até ocorrer estouro de bits.
+        </HelpItem>
+        <HelpItem term="RSH (>>)">
+          <strong>Deslocamento à direita:</strong> move todos os bits de um valor para a direita por um número de
+          posições especificado e preenche os bits vagos à esquerda com <code>0</code>. O deslocamento é limitado
+          ao tamanho da palavra e cada passo à direita equivale a uma divisão inteira por <code>2</code> para
+          valores não negativos.
+        </HelpItem>
+        <HelpItem term="+ − × ÷">
+          <strong>Aritmética:</strong> também funciona, com arredondamento/estouro dentro do tamanho escolhido.
+        </HelpItem>
+        <HelpNote>
           A tecla C do teclado físico sempre limpa o visor. Para digitar o dígito hexadecimal C, use o botão C
           da tela quando a base HEX estiver ativa. Os demais dígitos seguem a base escolhida.
-        </Destaque>
-      </Secao>
+        </HelpNote>
+      </HelpSection>
 
-      <Secao titulo="Datas e Horas">
-        <Item termo="Datas · Diferença">
-          Informe a data inicial e a final. O resultado traz dias totais, meses totais, anos e a forma real em anos/meses/dias.
-        </Item>
-        <Item termo="Datas · Somar/Subtrair">
-          Informe a data base, a operação, a unidade (dias, meses ou anos) e a quantidade. O resultado mostra a data final e o dia da semana.
-        </Item>
-        <Item termo="Horas · Diferença">
-          Informe hora inicial e final no formato hh:mm:ss. O resultado traz o total em horas, minutos e segundos e no formato hh:mm:ss.
-        </Item>
-        <Item termo="Horas · Somar/Subtrair">
-          Informe a hora base, a operação, a unidade (horas, minutos ou segundos) e a quantidade. Se passar de 24h, o resultado mostra a virada de dias.
-        </Item>
-        <Item termo="Salvar no histórico">
-          Datas, horas e conversões só entram no histórico quando você clica em Salvar no histórico.
-        </Item>
-      </Secao>
-
-      <Secao
-        titulo="Percentual (%) — como funciona"
-        descricao="Esta é a parte que mais gera confusão. O símbolo % é um operador pós-fixo: ele apenas divide o número anterior por 100. Ele não sabe qual é o 'valor base' sozinho."
+      <HelpSection
+        title="Datas e Horas"
+        description="Compare datas e horários ou some/subtraia dias, meses, anos, horas, minutos e segundos, com virada de dia."
+        icon={<CalendarDays size={18} />}
       >
-        <p className="text-xs leading-relaxed">
-          Na calculadora, <code>%</code> transforma o número imediatamente antes dele em uma fração:
-          <code> 5% = 5/100 = 0,05</code>. Por isso os resultados dependem de onde o <code>%</code> aparece:
+        <HelpItem term="Datas · Diferença">
+          Informe a data inicial e a final. O resultado traz dias totais, meses totais, anos e a forma real em
+          anos/meses/dias.
+        </HelpItem>
+        <HelpItem term="Datas · Somar/Subtrair">
+          Informe a data base, a operação, a unidade (dias, meses ou anos) e a quantidade. O resultado mostra a
+          data final e o dia da semana.
+        </HelpItem>
+        <HelpItem term="Horas · Diferença">
+          Informe hora inicial e final no formato hh:mm:ss. O resultado traz o total em horas, minutos e
+          segundos e no formato hh:mm:ss.
+        </HelpItem>
+        <HelpItem term="Horas · Somar/Subtrair">
+          Informe a hora base, a operação, a unidade (horas, minutos ou segundos) e a quantidade. Se passar de
+          24h, o resultado mostra a virada de dias.
+        </HelpItem>
+        <HelpItem term="Salvar no histórico">
+          Datas, horas e conversões só entram no histórico quando você clica em Salvar no histórico.
+        </HelpItem>
+      </HelpSection>
+
+      <HelpSection
+        title="Percentual (%) — como funciona"
+        description="Esta é a parte que mais gera confusão. O símbolo % é um operador pós-fixo: ele apenas divide o número anterior por 100. Ele não sabe qual é o 'valor base' sozinho."
+        icon={<Percent size={18} />}
+        tone="danger"
+      >
+        <p>
+          Na calculadora, <code>%</code> transforma o número imediatamente antes dele em uma fração:{' '}
+          <code>5% = 5/100 = 0,05</code>. Por isso os resultados dependem de onde o <code>%</code> aparece:
         </p>
-        <Formula>10 × 5% = 10 × 0,05 = 0,50</Formula>
-        <Formula>10 + 5% = 10 + 0,05 = 10,05</Formula>
-        <Formula>10 − 5% = 10 − 0,05 = 9,95</Formula>
-        <p className="text-xs leading-relaxed">
+        <HelpFormula>10 × 5% = 10 × 0,05 = 0,50</HelpFormula>
+        <HelpFormula>10 + 5% = 10 + 0,05 = 10,05</HelpFormula>
+        <HelpFormula>10 − 5% = 10 − 0,05 = 9,95</HelpFormula>
+        <p>
           <strong>Por que 10 + 5% dá 10,05 e não 10,50?</strong> Porque em <code>10 × 5%</code> o 10 é a base
           do percentual (5% de 10 = 0,50). Já em <code>10 + 5%</code> não existe multiplicação: o 5% vira
           simplesmente 0,05 e é somado a 10. O <code>%</code> não "pega 5% de 10" quando está depois de um
           sinal de mais ou de menos.
         </p>
 
-        <div className="mt-2 overflow-x-auto">
-          <table className="w-full min-w-[34rem] border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-border-subtle text-left text-text-muted">
-                <th className="py-1.5 pr-3 font-semibold">Objetivo</th>
-                <th className="py-1.5 pr-3 font-semibold">Fórmula correta</th>
-                <th className="py-1.5 pr-3 font-semibold">Exemplo (10 e 5%)</th>
-                <th className="py-1.5 font-semibold">Resultado</th>
-              </tr>
-            </thead>
-            <tbody className="font-mono">
-              <tr className="border-b border-border-subtle/60">
-                <td className="py-1.5 pr-3 font-sans">Valor do percentual</td>
-                <td className="py-1.5 pr-3">valor × taxa / 100</td>
-                <td className="py-1.5 pr-3">10 × 5 / 100</td>
-                <td className="py-1.5">0,50</td>
-              </tr>
-              <tr className="border-b border-border-subtle/60">
-                <td className="py-1.5 pr-3 font-sans">Percentual acrescido (aumento)</td>
-                <td className="py-1.5 pr-3">valor × (1 + taxa/100)</td>
-                <td className="py-1.5 pr-3">10 × (1 + 5/100)</td>
-                <td className="py-1.5">10,50</td>
-              </tr>
-              <tr>
-                <td className="py-1.5 pr-3 font-sans">Percentual subtraído (desconto)</td>
-                <td className="py-1.5 pr-3">valor × (1 − taxa/100)</td>
-                <td className="py-1.5 pr-3">10 × (1 − 5/100)</td>
-                <td className="py-1.5">9,50</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <HelpTable>
+          <thead>
+            <tr>
+              <th scope="col">Objetivo</th>
+              <th scope="col">Fórmula correta</th>
+              <th scope="col">Exemplo (10 e 5%)</th>
+              <th scope="col">Resultado</th>
+            </tr>
+          </thead>
+          <tbody className="font-mono">
+            <tr>
+              <td>Valor do percentual</td>
+              <td>valor × taxa / 100</td>
+              <td>10 × 5 / 100</td>
+              <td>0,50</td>
+            </tr>
+            <tr>
+              <td>Percentual acrescido (aumento)</td>
+              <td>valor × (1 + taxa/100)</td>
+              <td>10 × (1 + 5/100)</td>
+              <td>10,50</td>
+            </tr>
+            <tr>
+              <td>Percentual subtraído (desconto)</td>
+              <td>valor × (1 − taxa/100)</td>
+              <td>10 × (1 − 5/100)</td>
+              <td>9,50</td>
+            </tr>
+          </tbody>
+        </HelpTable>
 
-        <p className="text-xs leading-relaxed">
-          Equivalentes que dão o mesmo resultado e podem ser digitados na calculadora científica:
-        </p>
-        <Formula>10 × (1 + 5/100) = 10 × 1,05 = 10,50</Formula>
-        <Formula>10 + 10 × 5/100 = 10 + 0,50 = 10,50</Formula>
-        <Formula>10 × (1 − 5/100) = 10 × 0,95 = 9,50</Formula>
-        <Formula>10 − 10 × 5/100 = 10 − 0,50 = 9,50</Formula>
+        <p>Equivalentes que dão o mesmo resultado e podem ser digitados na calculadora científica:</p>
+        <HelpFormula>10 × (1 + 5/100) = 10 × 1,05 = 10,50</HelpFormula>
+        <HelpFormula>10 + 10 × 5/100 = 10 + 0,50 = 10,50</HelpFormula>
+        <HelpFormula>10 × (1 − 5/100) = 10 × 0,95 = 9,50</HelpFormula>
+        <HelpFormula>10 − 10 × 5/100 = 10 − 0,50 = 9,50</HelpFormula>
 
-        <Destaque>
+        <HelpNote>
           <strong>Regra prática para financeiro/contabilidade:</strong> sempre parta do valor base e aplique a
           taxa explicitamente. Para aumento use <code>base × (1 + taxa/100)</code>; para desconto use{' '}
           <code>base × (1 − taxa/100)</code>. Evite a notação ambígua <code>base + taxa%</code>, porque
           calculadoras diferentes a interpretam de formas diferentes (científicas costumam tratar % como /100;
           calculadoras comerciais costumam calcular a taxa sobre a base).
-        </Destaque>
+        </HelpNote>
 
-        <p className="mt-1 text-xs leading-relaxed">
+        <p>
           <strong>Margem × markup:</strong> em contabilidade, margem costuma ser calculada sobre o preço de
           venda: <code>margem% = (preço − custo) / preço × 100</code>. Markup é calculado sobre o custo:{' '}
           <code>markup% = (preço − custo) / custo × 100</code>. São conceitos diferentes de simplesmente
           somar um percentual ao valor.
         </p>
-      </Secao>
-    </div>
+      </HelpSection>
+    </HelpContent>
   );
 }

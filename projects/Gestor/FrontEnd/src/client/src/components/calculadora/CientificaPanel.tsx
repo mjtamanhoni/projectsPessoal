@@ -19,9 +19,15 @@ const FUNCOES_SINTAXE = [
   { id: 'sin', rotulo: 'sin(x)' },
   { id: 'cos', rotulo: 'cos(x)' },
   { id: 'tan', rotulo: 'tan(x)' },
+  { id: 'asin', rotulo: 'asin(x)' },
+  { id: 'acos', rotulo: 'acos(x)' },
+  { id: 'atan', rotulo: 'atan(x)' },
   { id: 'log', rotulo: 'log(x)' },
   { id: 'ln', rotulo: 'ln(x)' },
   { id: 'sqrt', rotulo: '√(x)' },
+  { id: 'cbrt', rotulo: '∛(x)' },
+  { id: 'abs', rotulo: 'abs(x)' },
+  { id: 'exp', rotulo: 'exp(x)' },
   { id: 'pot', rotulo: 'x^y' },
   { id: 'fat', rotulo: 'x!' },
   { id: 'pi', rotulo: 'π' },
@@ -33,9 +39,15 @@ const SINTAXE_POR_TOKEN: Record<string, string> = {
   'sin(': 'sin',
   'cos(': 'cos',
   'tan(': 'tan',
+  'asin(': 'asin',
+  'acos(': 'acos',
+  'atan(': 'atan',
   'log(': 'log',
   'ln(': 'ln',
   'sqrt(': 'sqrt',
+  'cbrt(': 'cbrt',
+  'abs(': 'abs',
+  'exp(': 'exp',
   '^': 'pot',
   '!': 'fat',
   'π': 'pi',
@@ -232,16 +244,24 @@ export function CientificaPanel({ onResultado, onRegistrar, limparSignal }: Cien
         </p>
       </div>
 
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-4 gap-2">
         <Tecla variante="funcao" onClick={() => inserir('sin(')}>sin</Tecla>
         <Tecla variante="funcao" onClick={() => inserir('cos(')}>cos</Tecla>
         <Tecla variante="funcao" onClick={() => inserir('tan(')}>tan</Tecla>
+        <Tecla variante="funcao" onClick={() => inserir('asin(')}>asin</Tecla>
+
+        <Tecla variante="funcao" onClick={() => inserir('acos(')}>acos</Tecla>
+        <Tecla variante="funcao" onClick={() => inserir('atan(')}>atan</Tecla>
         <Tecla variante="funcao" onClick={() => inserir('log(')}>log</Tecla>
         <Tecla variante="funcao" onClick={() => inserir('ln(')}>ln</Tecla>
 
         <Tecla variante="funcao" onClick={() => inserir('sqrt(')}>√</Tecla>
+        <Tecla variante="funcao" onClick={() => inserir('cbrt(')}>∛</Tecla>
         <Tecla variante="funcao" onClick={() => inserir('^')}>x^y</Tecla>
         <Tecla variante="funcao" onClick={() => inserir('!')}>x!</Tecla>
+
+        <Tecla variante="funcao" onClick={() => inserir('abs(')}>abs</Tecla>
+        <Tecla variante="funcao" onClick={() => inserir('exp(')}>exp</Tecla>
         <Tecla variante="funcao" onClick={() => inserir('π')}>π</Tecla>
         <Tecla variante="funcao" onClick={() => inserir('e')}>e</Tecla>
       </div>
