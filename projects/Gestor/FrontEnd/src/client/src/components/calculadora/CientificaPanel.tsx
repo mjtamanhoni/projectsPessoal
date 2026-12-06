@@ -176,7 +176,24 @@ export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelPro
             setResetProximo(false);
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') calcular();
+            if (e.key === 'Enter') {
+              calcular();
+              return;
+            }
+            if (
+              (e.key === 'c' || e.key === 'C') &&
+              !e.ctrlKey &&
+              !e.metaKey &&
+              !e.altKey
+            ) {
+              const inicio = e.currentTarget.selectionStart ?? expressao.length;
+              const antes = expressao.slice(0, inicio);
+              const digitandoFuncao = /[a-zA-Z]$/.test(antes);
+              if (!digitandoFuncao && expressao.trim() !== '') {
+                e.preventDefault();
+                limpar();
+              }
+            }
           }}
           placeholder="0"
           className="w-full bg-transparent text-right text-2xl font-mono text-text-primary focus:outline-none"

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeftRight, Delete } from 'lucide-react';
+import { ArrowLeftRight, Delete, HelpCircle } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/context/AuthContext';
 import { Tecla } from '@/components/calculadora/Tecla';
@@ -8,6 +8,7 @@ import { CientificaPanel } from '@/components/calculadora/CientificaPanel';
 import { ProgramadorPanel } from '@/components/calculadora/ProgramadorPanel';
 import { HistoricoPanel } from '@/components/calculadora/HistoricoPanel';
 import { MemoHistorico } from '@/components/calculadora/MemoHistorico';
+import { AjudaCalculadora } from '@/components/calculadora/AjudaCalculadora';
 import {
   avaliarExpressao,
   CATEGORIAS_CONVERSAO,
@@ -115,6 +116,7 @@ function SeletorSegmentado<T extends string>({
 export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
   const { user } = useAuth();
   const [aba, setAba] = useState<AbaId>('padrao');
+  const [ajudaAberta, setAjudaAberta] = useState(false);
   const [historico, setHistorico] = useState<ItemHistorico[]>(() => carregarHistorico(user?.id));
   const [resultadoCientifica, setResultadoCientifica] = useState<number | null>(null);
   const [resultadoProgramador, setResultadoProgramador] = useState<number | null>(null);
@@ -160,7 +162,10 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
   }, [user?.id]);
 
   useEffect(() => {
-    if (isOpen) setAba('padrao');
+    if (isOpen) {
+      setAba('padrao');
+      setAjudaAberta(false);
+    }
   }, [isOpen]);
 
   useEffect(() => {
@@ -219,11 +224,14 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (ajudaAberta) setAjudaAberta(false);
+        else onClose();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, ajudaAberta]);
 
   const limpar = () => {
     setExpressao('');
@@ -436,8 +444,26 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
   };
 
   return createPortal(
-    <Modal isOpen={isOpen} onClose={onClose} title="Calculadora" maxWidth="max-w-4xl">
-      <div data-calculadora>
+    <Modal
+      isOpen={isOpen}
+      onClose={ajudaAberta ? () => setAjudaAberta(false) : onClose}
+      title={ajudaAberta ? 'Ajuda da Calculadora' : 'Calculadora'}
+      maxWidth="max-w-4xl"
+      headerActions={
+        !ajudaAberta ? (
+          <button
+            type="button"
+            onClick={() => setAjudaAberta(true)}
+            title="Ajuda da calculadora"
+            aria-label="Ajuda da calculadora"
+            className="p-1 rounded-lg hover:bg-bg-muted transition-colors text-text-secondary"
+          >
+            <HelpCircle size={20} />
+          </button>
+        ) : undefined
+      }
+    >
+      <div data-calculadora className={ajudaAberta ? 'hidden' : undefined}>
         <div className="flex gap-1 p-1 bg-bg-muted rounded-lg mb-4 overflow-x-auto">
           {ABAS.map((item) => (
             <button
@@ -480,7 +506,17 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
                 setResetProximo(false);
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') calcular();
+                if (e.key === 'Enter') {
+                  calcular();
+                } else if (
+                  (e.key === 'c' || e.key === 'C') &&
+                  !e.ctrlKey &&
+                  !e.metaKey &&
+                  !e.altKey
+                ) {
+                  e.preventDefault();
+                  limpar();
+                }
               }}
               placeholder="0"
               className="w-full bg-transparent text-right text-2xl font-mono text-text-primary focus:outline-none"
@@ -905,6 +941,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
         </div>
         )}
       </div>
+      {ajudaAberta && <AjudaCalculadora onVoltar={() => setAjudaAberta(false)} />}
     </Modal>,
     document.body
   );

@@ -161,6 +161,18 @@ export function ProgramadorPanel({ onResultado, onRegistrar }: ProgramadorPanelP
     }
     if (tecla === 'Escape') return;
 
+    if (
+      (tecla === 'c' || tecla === 'C') &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      base !== 16
+    ) {
+      e.preventDefault();
+      limpar();
+      return;
+    }
+
     const maiuscula = tecla.toUpperCase();
     if (digitoValido(maiuscula, base)) {
       e.preventDefault();

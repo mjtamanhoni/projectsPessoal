@@ -7,9 +7,17 @@ interface ModalProps {
   title: string;
   children: ReactNode;
   maxWidth?: string;
+  headerActions?: ReactNode;
 }
 
-export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' }: ModalProps) {
+export function Modal({
+  isOpen,
+  onClose,
+  title,
+  children,
+  maxWidth = 'max-w-lg',
+  headerActions,
+}: ModalProps) {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -26,9 +34,16 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' 
       <div className={`modal-content ${maxWidth}`} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-bg-muted transition-colors">
-            <X size={20} />
-          </button>
+          <div className="flex items-center gap-1">
+            {headerActions}
+            <button
+              onClick={onClose}
+              aria-label="Fechar"
+              className="p-1 rounded-lg hover:bg-bg-muted transition-colors"
+            >
+              <X size={20} />
+            </button>
+          </div>
         </div>
         {children}
       </div>

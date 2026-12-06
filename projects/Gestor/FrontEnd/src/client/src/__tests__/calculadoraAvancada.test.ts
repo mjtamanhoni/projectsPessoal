@@ -46,6 +46,15 @@ describe('avaliarExpressaoCientifica', () => {
     expect(avaliarExpressaoCientifica('5!')).toBe(120);
   });
 
+  it('deve tratar % como divisão por 100 e aceitar o cálculo explícito', () => {
+    expect(avaliarExpressaoCientifica('10*5%')).toBeCloseTo(0.5);
+    expect(avaliarExpressaoCientifica('10+5%')).toBeCloseTo(10.05);
+    expect(avaliarExpressaoCientifica('10-5%')).toBeCloseTo(9.95);
+    expect(avaliarExpressaoCientifica('10*(1+5/100)')).toBeCloseTo(10.5);
+    expect(avaliarExpressaoCientifica('10*(1-5/100)')).toBeCloseTo(9.5);
+    expect(avaliarExpressaoCientifica('10+10*5/100')).toBeCloseTo(10.5);
+  });
+
   it('deve aceitar constantes e multiplicação implícita', () => {
     expect(avaliarExpressaoCientifica('pi')).toBeCloseTo(Math.PI);
     expect(avaliarExpressaoCientifica('2pi')).toBeCloseTo(2 * Math.PI);
