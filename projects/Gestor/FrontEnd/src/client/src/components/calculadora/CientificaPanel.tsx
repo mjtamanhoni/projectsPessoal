@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Delete } from 'lucide-react';
+import { Delete, Info } from 'lucide-react';
 import { Tecla } from './Tecla';
 import {
   avaliarExpressaoCientifica,
   formatarNumeroCientifico,
+  numeroParaEntrada,
+  sanitizarEntradaCientifica,
   type ModoAngulo,
 } from '@/lib/calculadora';
 
@@ -12,6 +14,34 @@ interface CientificaPanelProps {
   onRegistrar: (expressao: string, resultado: string) => void;
 }
 
+const FUNCOES_SINTAXE = [
+  { id: 'sin', rotulo: 'sin(x)' },
+  { id: 'cos', rotulo: 'cos(x)' },
+  { id: 'tan', rotulo: 'tan(x)' },
+  { id: 'log', rotulo: 'log(x)' },
+  { id: 'ln', rotulo: 'ln(x)' },
+  { id: 'sqrt', rotulo: '√(x)' },
+  { id: 'pot', rotulo: 'x^y' },
+  { id: 'fat', rotulo: 'x!' },
+  { id: 'pi', rotulo: 'π' },
+  { id: 'e', rotulo: 'e' },
+  { id: 'pct', rotulo: 'x%' },
+] as const;
+
+const SINTAXE_POR_TOKEN: Record<string, string> = {
+  'sin(': 'sin',
+  'cos(': 'cos',
+  'tan(': 'tan',
+  'log(': 'log',
+  'ln(': 'ln',
+  'sqrt(': 'sqrt',
+  '^': 'pot',
+  '!': 'fat',
+  'π': 'pi',
+  e: 'e',
+  '%': 'pct',
+};
+
 export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelProps) {
   const [expressao, setExpressao] = useState('');
   const [resultado, setResultado] = useState<string | null>(null);
@@ -19,6 +49,7 @@ export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelPro
   const [erro, setErro] = useState<string | null>(null);
   const [angulo, setAngulo] = useState<ModoAngulo>('grau');
   const [resetProximo, setResetProximo] = useState(false);
+  const [sintaxeAtiva, setSintaxeAtiva] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -54,14 +85,16 @@ export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelPro
 
   const inserir = (token: string) => {
     setErro(null);
+    const sintaxe = SINTAXE_POR_TOKEN[token];
+    if (sintaxe) setSintaxeAtiva(sintaxe);
     if (resetProximo) {
-      const continua = ['+', '-', '×', '÷', '^', '!', '%'].includes(token);
+      const continua = ['+', '-', '×', '÷', '*', '/', '^', '!', '%', '(', ')'].includes(token);
       if (continua) {
-        const texto = String(resultadoNum ?? 0).replace('.', ',');
-        const base = (resultadoNum ?? 0) < 0 ? `(${texto})` : texto;
-        setExpressao(`${base}${token}`);
+        const base = numeroParaEntrada(resultadoNum ?? 0);
+        const prefixo = base.startsWith('-') ? `(${base})` : base;
+        setExpressao(`${prefixo}${token}`);
       } else {
-        setExpressao(token);
+        setExpressao(token === ',' || token === '.' ? '0,' : token);
       }
       setResetProximo(false);
       setResultado(null);
@@ -89,6 +122,12 @@ export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelPro
   };
 
   const calcular = () => {
+    if (resetProximo && resultadoNum !== null) {
+      setExpressao(numeroParaEntrada(resultadoNum));
+      setResultado(null);
+      setErro(null);
+      return;
+    }
     if (!expressao.trim()) return;
     try {
       const valor = avaliarExpressaoCientifica(expressao, angulo);
@@ -130,7 +169,7 @@ export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelPro
           ref={inputRef}
           value={expressao}
           onChange={(e) => {
-            setExpressao(e.target.value);
+            setExpressao(sanitizarEntradaCientifica(e.target.value));
             setResultado(null);
             setResultadoNum(null);
             setErro(null);
@@ -149,6 +188,31 @@ export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelPro
         >
           {erro ?? (resultado !== null ? `= ${resultado}` : '\u00A0')}
         </div>
+      </div>
+
+      <div className="rounded-lg border border-accent-primary/40 bg-accent-light px-3 py-2">
+        <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-accent-primary">
+          <Info size={13} /> Sintaxe das funções
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {FUNCOES_SINTAXE.map((item) => (
+            <span
+              key={item.id}
+              className={`rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors ${
+                sintaxeAtiva === item.id
+                  ? 'bg-accent-primary text-text-inverse'
+                  : 'border border-border-subtle bg-bg-card text-text-secondary'
+              }`}
+            >
+              {item.rotulo}
+            </span>
+          ))}
+        </div>
+        <p className="mt-1 text-[10px] text-text-secondary">
+          Ex.: <span className="font-mono">sin(30)</span>,{' '}
+          <span className="font-mono">log(100)</span>,{' '}
+          <span className="font-mono">√(9)</span>, <span className="font-mono">5!</span>
+        </p>
       </div>
 
       <div className="grid grid-cols-5 gap-2">

@@ -7,6 +7,7 @@ import { Tecla } from '@/components/calculadora/Tecla';
 import { CientificaPanel } from '@/components/calculadora/CientificaPanel';
 import { ProgramadorPanel } from '@/components/calculadora/ProgramadorPanel';
 import { HistoricoPanel } from '@/components/calculadora/HistoricoPanel';
+import { MemoHistorico } from '@/components/calculadora/MemoHistorico';
 import {
   avaliarExpressao,
   CATEGORIAS_CONVERSAO,
@@ -19,15 +20,18 @@ import {
   formatarNumero,
   mascaraData,
   mascaraHora,
+  numeroParaEntrada,
   parseDataBR,
   parseHora,
   parseNumero,
+  sanitizarEntradaPadrao,
   somarData,
   somarHora,
   type Operacao,
   type UnidadeData,
   type UnidadeHora,
 } from '@/lib/calculadora';
+import { imprimirHistorico } from '@/lib/calculadoraHistoricoPdf';
 import {
   enviarParaCampo,
   focarCampoAlvo,
@@ -42,6 +46,7 @@ import {
   criarItem,
   removerDia,
   removerItem,
+  rotuloTipo,
   salvarHistorico,
   type ItemHistorico,
   type TipoCalculo,
@@ -196,6 +201,10 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
     salvarHistorico([], user?.id);
   };
 
+  const imprimirHistoricoCompleto = () => {
+    imprimirHistorico(historico, 'Histórico da Calculadora');
+  };
+
   useEffect(() => {
     setErroEnvio(null);
   }, [isOpen, aba, modoDatas, modoHoras]);
@@ -232,10 +241,17 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
   };
 
   const inserir = (token: string) => {
-    const ehOperador = ['+', '-', '×', '÷', '(', ')'].includes(token);
+    const operadores = ['+', '-', '×', '÷', '*', '/', '(', ')'];
+    const ehOperador = operadores.includes(token);
     setErro(null);
     if (resetProximo) {
-      setExpressao(ehOperador && token !== '(' ? `${resultadoNum ?? 0}${token}` : token);
+      const base = numeroParaEntrada(resultadoNum ?? 0);
+      if (ehOperador) {
+        const prefixo = base.startsWith('-') ? `(${base})` : base;
+        setExpressao(`${prefixo}${token === '(' ? '×(' : token}`);
+      } else {
+        setExpressao(token === ',' || token === '.' ? '0,' : token);
+      }
       setResetProximo(false);
       setResultado(null);
       setResultadoNum(null);
@@ -260,6 +276,12 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
   };
 
   const calcular = () => {
+    if (resetProximo && resultadoNum !== null) {
+      setExpressao(numeroParaEntrada(resultadoNum));
+      setResultado(null);
+      setErro(null);
+      return;
+    }
     if (!expressao.trim()) return;
     try {
       const valor = avaliarExpressao(expressao);
@@ -414,7 +436,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
   };
 
   return createPortal(
-    <Modal isOpen={isOpen} onClose={onClose} title="Calculadora" maxWidth="max-w-2xl">
+    <Modal isOpen={isOpen} onClose={onClose} title="Calculadora" maxWidth="max-w-4xl">
       <div data-calculadora>
         <div className="flex gap-1 p-1 bg-bg-muted rounded-lg mb-4 overflow-x-auto">
           {ABAS.map((item) => (
@@ -433,6 +455,17 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
         ))}
       </div>
 
+      {aba === 'historico' ? (
+        <HistoricoPanel
+          itens={historico}
+          onRemover={removerDoHistorico}
+          onLimparDia={limparDiaHistorico}
+          onLimparTudo={limparTudoHistorico}
+          onImprimir={imprimirHistoricoCompleto}
+        />
+      ) : (
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_15rem]">
+          <div className="min-w-0 space-y-4">
       {aba === 'padrao' && (
         <div className="space-y-3">
           <div className="bg-bg-muted rounded-lg p-4 text-right">
@@ -440,7 +473,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
               ref={inputPadraoRef}
               value={expressao}
               onChange={(e) => {
-                setExpressao(e.target.value);
+                setExpressao(sanitizarEntradaPadrao(e.target.value));
                 setResultado(null);
                 setResultadoNum(null);
                 setErro(null);
@@ -514,15 +547,6 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
           onRegistrar={(expressaoCalculada, resultadoCalculado) =>
             registrar('programador', expressaoCalculada, resultadoCalculado)
           }
-        />
-      )}
-
-      {aba === 'historico' && (
-        <HistoricoPanel
-          itens={historico}
-          onRemover={removerDoHistorico}
-          onLimparDia={limparDiaHistorico}
-          onLimparTudo={limparTudoHistorico}
         />
       )}
 
@@ -824,6 +848,22 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+          </div>
+
+          <MemoHistorico
+            itens={historico}
+            tipo={aba}
+            onImprimir={() =>
+              imprimirHistorico(
+                historico.filter((item) => item.tipo === aba),
+                `Memória - ${rotuloTipo(aba)}`
+              )
+            }
+            onAbrirCompleto={() => setAba('historico')}
+          />
         </div>
       )}
 

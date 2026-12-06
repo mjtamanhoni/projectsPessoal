@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Trash2, X } from 'lucide-react';
+import { Printer, Trash2, X } from 'lucide-react';
 import {
   agruparPorDia,
   horaLocal,
@@ -12,6 +12,7 @@ interface HistoricoPanelProps {
   onRemover: (id: string) => void;
   onLimparDia: (dia: string) => void;
   onLimparTudo: () => void;
+  onImprimir: () => void;
 }
 
 export function HistoricoPanel({
@@ -19,6 +20,7 @@ export function HistoricoPanel({
   onRemover,
   onLimparDia,
   onLimparTudo,
+  onImprimir,
 }: HistoricoPanelProps) {
   const [confirmarTudo, setConfirmarTudo] = useState(false);
 
@@ -38,36 +40,46 @@ export function HistoricoPanel({
         <span className="text-xs text-text-muted">
           {itens.length} cálculo{itens.length > 1 ? 's' : ''} salvo{itens.length > 1 ? 's' : ''}
         </span>
-        {confirmarTudo ? (
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-accent-red">Limpar tudo?</span>
-            <button
-              type="button"
-              className="text-xs font-medium text-accent-red hover:underline"
-              onClick={() => {
-                onLimparTudo();
-                setConfirmarTudo(false);
-              }}
-            >
-              Sim
-            </button>
-            <button
-              type="button"
-              className="text-xs text-text-secondary hover:underline"
-              onClick={() => setConfirmarTudo(false)}
-            >
-              Não
-            </button>
-          </div>
-        ) : (
+        <div className="flex items-center gap-3">
           <button
             type="button"
-            className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-accent-red"
-            onClick={() => setConfirmarTudo(true)}
+            className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-accent-primary"
+            onClick={onImprimir}
+            title="Imprimir histórico"
           >
-            <Trash2 size={14} /> Limpar tudo
+            <Printer size={14} /> Imprimir
           </button>
-        )}
+          {confirmarTudo ? (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-accent-red">Limpar tudo?</span>
+              <button
+                type="button"
+                className="text-xs font-medium text-accent-red hover:underline"
+                onClick={() => {
+                  onLimparTudo();
+                  setConfirmarTudo(false);
+                }}
+              >
+                Sim
+              </button>
+              <button
+                type="button"
+                className="text-xs text-text-secondary hover:underline"
+                onClick={() => setConfirmarTudo(false)}
+              >
+                Não
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-accent-red"
+              onClick={() => setConfirmarTudo(true)}
+            >
+              <Trash2 size={14} /> Limpar tudo
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="space-y-4 max-h-[55vh] overflow-y-auto pr-1">

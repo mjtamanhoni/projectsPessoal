@@ -19,6 +19,34 @@ export function formatarNumero(valor: number, maxFrac = 10): string {
   }).format(precisao);
 }
 
+/**
+ * Converte um número para o formato aceito nos campos de expressão da
+ * calculadora (sem separador de milhar e com vírgula decimal), permitindo
+ * reutilizar o resultado anterior como base de um novo cálculo.
+ */
+export function numeroParaEntrada(valor: number): string {
+  if (!Number.isFinite(valor)) return '0';
+  let texto = Number(valor.toPrecision(12)).toString();
+  if (texto.includes('e') || texto.includes('E')) {
+    texto = valor.toFixed(10);
+  }
+  if (texto.includes('.')) {
+    texto = texto.replace(/0+$/, '').replace(/\.$/, '');
+  }
+  if (!texto || texto === '-') return '0';
+  return texto.replace('.', ',');
+}
+
+/** Remove caracteres inválidos digitados na calculadora padrão. */
+export function sanitizarEntradaPadrao(texto: string): string {
+  return texto.replace(/[^0-9+\-*/×÷(),.\s]/g, '');
+}
+
+/** Remove caracteres inválidos digitados na calculadora científica. */
+export function sanitizarEntradaCientifica(texto: string): string {
+  return texto.replace(/[^0-9A-Za-z+\-*/^!%(),.\s×÷π]/g, '');
+}
+
 function criarDataUTC(ano: number, mes: number, dia: number): Date {
   const data = new Date(0);
   data.setUTCHours(0, 0, 0, 0);

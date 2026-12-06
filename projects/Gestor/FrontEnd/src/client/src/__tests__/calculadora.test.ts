@@ -7,9 +7,12 @@ import {
   formatarDataBR,
   formatarNumero,
   mascaraData,
+  numeroParaEntrada,
   parseDataBR,
   parseHora,
   parseNumero,
+  sanitizarEntradaCientifica,
+  sanitizarEntradaPadrao,
   somarData,
   somarHora,
 } from '@/lib/calculadora';
@@ -45,6 +48,25 @@ describe('formatarNumero', () => {
 
   it('deve usar separador de milhar pt-BR', () => {
     expect(formatarNumero(12677, 0)).toBe('12.677');
+  });
+});
+
+describe('numeroParaEntrada', () => {
+  it('deve usar vírgula decimal e remover zeros à direita', () => {
+    expect(numeroParaEntrada(3.5)).toBe('3,5');
+    expect(numeroParaEntrada(10)).toBe('10');
+    expect(numeroParaEntrada(0.1 + 0.2)).toBe('0,3');
+    expect(numeroParaEntrada(-4.25)).toBe('-4,25');
+  });
+});
+
+describe('sanitizar entradas', () => {
+  it('deve ignorar caracteres inválidos na calculadora padrão', () => {
+    expect(sanitizarEntradaPadrao('1+2 abc#@')).toBe('1+2 ');
+  });
+
+  it('deve manter letras (funções) e ignorar símbolos na científica', () => {
+    expect(sanitizarEntradaCientifica('sin(30)@#')).toBe('sin(30)');
   });
 });
 
