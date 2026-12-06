@@ -94,7 +94,7 @@
   }
 
   .help-content {
-    @apply font-body text-[15px] leading-6 text-text-secondary;
+    @apply space-y-6 font-body text-[15px] leading-6 text-text-secondary;
   }
 
   .help-content strong {
