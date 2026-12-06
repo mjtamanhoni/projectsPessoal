@@ -18,9 +18,10 @@ import {
 interface ProgramadorPanelProps {
   onResultado: (valor: number | null) => void;
   onRegistrar: (expressao: string, resultado: string) => void;
+  limparSignal?: number;
 }
 
-export function ProgramadorPanel({ onResultado, onRegistrar }: ProgramadorPanelProps) {
+export function ProgramadorPanel({ onResultado, onRegistrar, limparSignal }: ProgramadorPanelProps) {
   const [base, setBase] = useState<BaseProgramador>(10);
   const [bits, setBits] = useState(64);
   const [entrada, setEntrada] = useState('0');
@@ -29,6 +30,7 @@ export function ProgramadorPanel({ onResultado, onRegistrar }: ProgramadorPanelP
   const [mostrandoResultado, setMostrandoResultado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const sinalLimparRef = useRef(limparSignal);
 
   const valorEntrada = parseNaBase(entrada, base) ?? 0n;
   const valorDisplay = entrada !== '' ? valorEntrada : (acumulado ?? 0n);
@@ -124,6 +126,14 @@ export function ProgramadorPanel({ onResultado, onRegistrar }: ProgramadorPanelP
     setErro(null);
   };
 
+  useEffect(() => {
+    if (limparSignal === undefined) return;
+    if (sinalLimparRef.current === limparSignal) return;
+    sinalLimparRef.current = limparSignal;
+    limpar();
+    inputRef.current?.focus();
+  }, [limparSignal]);
+
   const apagar = () => {
     setErro(null);
     if (mostrandoResultado) {
@@ -165,8 +175,7 @@ export function ProgramadorPanel({ onResultado, onRegistrar }: ProgramadorPanelP
       (tecla === 'c' || tecla === 'C') &&
       !e.ctrlKey &&
       !e.metaKey &&
-      !e.altKey &&
-      base !== 16
+      !e.altKey
     ) {
       e.preventDefault();
       limpar();

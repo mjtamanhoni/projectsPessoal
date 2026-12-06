@@ -128,8 +128,8 @@ export function AjudaCalculadora({ onVoltar }: AjudaCalculadoraProps) {
           Operador pós-fixo: divide o número imediatamente anterior por 100. Veja a seção de percentual.
         </Item>
         <Destaque>
-          As funções podem ser digitadas ou inseridas pelos botões. Como a tecla C limpa o visor, ao digitar
-          nomes de função a letra C é preservada quando você está no meio de um nome (ex.: cbrt, acos).
+          A tecla C do teclado físico limpa todo o cálculo do visor. Para inserir funções, use os botões
+          (sin, cos, tan, log, ln, √, x^y, x!, π, e, %).
         </Destaque>
       </Secao>
 
@@ -165,8 +165,8 @@ export function AjudaCalculadora({ onVoltar }: AjudaCalculadoraProps) {
           Também funcionam, com arredondamento/estouro dentro do tamanho escolhido.
         </Item>
         <Destaque>
-          Pelo teclado, os dígitos válidos dependem da base. Na base HEX, a tecla C insere o dígito hexadecimal C;
-          nas outras bases, a tecla C limpa o visor (como o botão C). O botão C da tela sempre limpa.
+          A tecla C do teclado físico sempre limpa o visor. Para digitar o dígito hexadecimal C, use o botão C
+          da tela quando a base HEX estiver ativa. Os demais dígitos seguem a base escolhida.
         </Destaque>
       </Secao>
 

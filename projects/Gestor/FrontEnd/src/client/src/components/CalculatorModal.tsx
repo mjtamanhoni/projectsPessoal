@@ -117,6 +117,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
   const { user } = useAuth();
   const [aba, setAba] = useState<AbaId>('padrao');
   const [ajudaAberta, setAjudaAberta] = useState(false);
+  const [limparSignal, setLimparSignal] = useState(0);
   const [historico, setHistorico] = useState<ItemHistorico[]>(() => carregarHistorico(user?.id));
   const [resultadoCientifica, setResultadoCientifica] = useState<number | null>(null);
   const [resultadoProgramador, setResultadoProgramador] = useState<number | null>(null);
@@ -221,18 +222,6 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
     setDestinoId(selecionada.unidades[1]?.id ?? selecionada.unidades[0].id);
   }, [categoriaId]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (ajudaAberta) setAjudaAberta(false);
-        else onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose, ajudaAberta]);
-
   const limpar = () => {
     setExpressao('');
     setResultado(null);
@@ -240,6 +229,30 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
     setErro(null);
     setResetProximo(false);
   };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (ajudaAberta) setAjudaAberta(false);
+        else onClose();
+        return;
+      }
+      if (ajudaAberta) return;
+      if (e.key !== 'c' && e.key !== 'C') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (aba === 'padrao') {
+        e.preventDefault();
+        limpar();
+        inputPadraoRef.current?.focus();
+      } else if (aba === 'cientifica' || aba === 'programador') {
+        e.preventDefault();
+        setLimparSignal((s) => s + 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose, aba, ajudaAberta]);
 
   const apagar = () => {
     setExpressao((p) => p.slice(0, -1));
@@ -448,7 +461,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
       isOpen={isOpen}
       onClose={ajudaAberta ? () => setAjudaAberta(false) : onClose}
       title={ajudaAberta ? 'Ajuda da Calculadora' : 'Calculadora'}
-      maxWidth="max-w-4xl"
+      maxWidth="max-w-2xl"
       headerActions={
         !ajudaAberta ? (
           <button
@@ -456,9 +469,9 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
             onClick={() => setAjudaAberta(true)}
             title="Ajuda da calculadora"
             aria-label="Ajuda da calculadora"
-            className="p-1 rounded-lg hover:bg-bg-muted transition-colors text-text-secondary"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle px-2.5 py-1 text-sm font-medium text-text-secondary transition-colors hover:bg-bg-muted hover:text-accent-primary"
           >
-            <HelpCircle size={20} />
+            <HelpCircle size={16} /> Ajuda
           </button>
         ) : undefined
       }
@@ -490,7 +503,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
           onImprimir={imprimirHistoricoCompleto}
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_15rem]">
+        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_12rem]">
           <div className="min-w-0 space-y-4">
       {aba === 'padrao' && (
         <div className="space-y-3">
@@ -570,6 +583,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
 
       {aba === 'cientifica' && (
         <CientificaPanel
+          limparSignal={limparSignal}
           onResultado={setResultadoCientifica}
           onRegistrar={(expressaoCalculada, resultadoCalculado) =>
             registrar('cientifica', expressaoCalculada, resultadoCalculado)
@@ -579,6 +593,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
 
       {aba === 'programador' && (
         <ProgramadorPanel
+          limparSignal={limparSignal}
           onResultado={setResultadoProgramador}
           onRegistrar={(expressaoCalculada, resultadoCalculado) =>
             registrar('programador', expressaoCalculada, resultadoCalculado)

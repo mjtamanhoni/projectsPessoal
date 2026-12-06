@@ -12,6 +12,7 @@ import {
 interface CientificaPanelProps {
   onResultado: (valor: number | null) => void;
   onRegistrar: (expressao: string, resultado: string) => void;
+  limparSignal?: number;
 }
 
 const FUNCOES_SINTAXE = [
@@ -42,7 +43,7 @@ const SINTAXE_POR_TOKEN: Record<string, string> = {
   '%': 'pct',
 };
 
-export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelProps) {
+export function CientificaPanel({ onResultado, onRegistrar, limparSignal }: CientificaPanelProps) {
   const [expressao, setExpressao] = useState('');
   const [resultado, setResultado] = useState<string | null>(null);
   const [resultadoNum, setResultadoNum] = useState<number | null>(null);
@@ -51,6 +52,7 @@ export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelPro
   const [resetProximo, setResetProximo] = useState(false);
   const [sintaxeAtiva, setSintaxeAtiva] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const sinalLimparRef = useRef(limparSignal);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -75,6 +77,14 @@ export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelPro
     setErro(null);
     setResetProximo(false);
   };
+
+  useEffect(() => {
+    if (limparSignal === undefined) return;
+    if (sinalLimparRef.current === limparSignal) return;
+    sinalLimparRef.current = limparSignal;
+    limpar();
+    inputRef.current?.focus();
+  }, [limparSignal]);
 
   const apagar = () => {
     setExpressao((p) => p.slice(0, -1));
@@ -180,19 +190,9 @@ export function CientificaPanel({ onResultado, onRegistrar }: CientificaPanelPro
               calcular();
               return;
             }
-            if (
-              (e.key === 'c' || e.key === 'C') &&
-              !e.ctrlKey &&
-              !e.metaKey &&
-              !e.altKey
-            ) {
-              const inicio = e.currentTarget.selectionStart ?? expressao.length;
-              const antes = expressao.slice(0, inicio);
-              const digitandoFuncao = /[a-zA-Z]$/.test(antes);
-              if (!digitandoFuncao && expressao.trim() !== '') {
-                e.preventDefault();
-                limpar();
-              }
+            if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+              e.preventDefault();
+              limpar();
             }
           }}
           placeholder="0"
