@@ -27,6 +27,7 @@ var TabelasEmpresa = []string{
 	"produto_classificacao", "lancamento_automatico_config",
 	"forma_pagamento", "condicao_pagamento", "bandeira_cartao",
 	"titulos_pagar", "pagamentos_efetuados", "empresa_regiao_entrega",
+	"agendamento", "agendamento_comentario",
 }
 
 // TabelasGlobais: tabelas com id global (empresa_id = 0).
