@@ -2167,7 +2167,7 @@ var Migracoes = []Migracao{
 			-- ==================================================
 			-- Agendamentos por empresa e usuario (agenda pessoal)
 			-- ==================================================
-			CREATE TABLE IF NOT EXISTS gestor.agendamento (
+			CREATE TABLE IF NOT EXISTS public.agendamento (
 				empresa_id                INTEGER NOT NULL,
 				id                        INTEGER NOT NULL,
 				usuario_id                INTEGER NOT NULL,
@@ -2188,37 +2188,37 @@ var Migracoes = []Migracao{
 				created_at                TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 				updated_at                TIMESTAMPTZ
 			);
-			ALTER TABLE ONLY gestor.agendamento ADD CONSTRAINT agendamento_pk PRIMARY KEY (empresa_id, id);
-			ALTER TABLE ONLY gestor.agendamento ADD CONSTRAINT agendamento_situacao_ck CHECK (situacao IN (0, 1, 2));
-			ALTER TABLE ONLY gestor.agendamento ADD CONSTRAINT agendamento_periodo_ck CHECK (fim IS NULL OR fim >= inicio);
+			ALTER TABLE ONLY public.agendamento ADD CONSTRAINT agendamento_pk PRIMARY KEY (empresa_id, id);
+			ALTER TABLE ONLY public.agendamento ADD CONSTRAINT agendamento_situacao_ck CHECK (situacao IN (0, 1, 2));
+			ALTER TABLE ONLY public.agendamento ADD CONSTRAINT agendamento_periodo_ck CHECK (fim IS NULL OR fim >= inicio);
 
-			ALTER TABLE ONLY gestor.agendamento ADD CONSTRAINT fk_agendamento_empresa
+			ALTER TABLE ONLY public.agendamento ADD CONSTRAINT fk_agendamento_empresa
 				FOREIGN KEY (empresa_id) REFERENCES public.empresa(id);
-			ALTER TABLE ONLY gestor.agendamento ADD CONSTRAINT fk_agendamento_usuario
+			ALTER TABLE ONLY public.agendamento ADD CONSTRAINT fk_agendamento_usuario
 				FOREIGN KEY (empresa_id, usuario_id) REFERENCES public.usuario(empresa_id, id);
-			ALTER TABLE ONLY gestor.agendamento ADD CONSTRAINT fk_agendamento_criador
+			ALTER TABLE ONLY public.agendamento ADD CONSTRAINT fk_agendamento_criador
 				FOREIGN KEY (empresa_id, criado_por_usuario_id) REFERENCES public.usuario(empresa_id, id);
-			ALTER TABLE ONLY gestor.agendamento ADD CONSTRAINT fk_agendamento_concluido_por
+			ALTER TABLE ONLY public.agendamento ADD CONSTRAINT fk_agendamento_concluido_por
 				FOREIGN KEY (empresa_id, concluido_por_usuario_id) REFERENCES public.usuario(empresa_id, id);
-			ALTER TABLE ONLY gestor.agendamento ADD CONSTRAINT fk_agendamento_cancelado_por
+			ALTER TABLE ONLY public.agendamento ADD CONSTRAINT fk_agendamento_cancelado_por
 				FOREIGN KEY (empresa_id, cancelado_por_usuario_id) REFERENCES public.usuario(empresa_id, id);
 
 			CREATE INDEX IF NOT EXISTS idx_agendamento_calendario
-				ON gestor.agendamento (empresa_id, usuario_id, inicio);
+				ON public.agendamento (empresa_id, usuario_id, inicio);
 			CREATE INDEX IF NOT EXISTS idx_agendamento_criador
-				ON gestor.agendamento (empresa_id, criado_por_usuario_id);
+				ON public.agendamento (empresa_id, criado_por_usuario_id);
 
-			COMMENT ON TABLE gestor.agendamento IS 'Agendamentos por empresa e usuario (agenda pessoal)';
-			COMMENT ON COLUMN gestor.agendamento.usuario_id IS 'Usuario destinatario/dono do agendamento';
-			COMMENT ON COLUMN gestor.agendamento.criado_por_usuario_id IS 'Usuario que criou (pode ser diferente do destinatario)';
-			COMMENT ON COLUMN gestor.agendamento.situacao IS '0-Agendado, 1-Concluido, 2-Cancelado';
-			COMMENT ON COLUMN gestor.agendamento.status IS '0-Inativo, 1-Ativo (soft delete)';
-			COMMENT ON COLUMN gestor.agendamento.dia_todo IS 'TRUE quando o evento ocupa o dia inteiro';
+			COMMENT ON TABLE public.agendamento IS 'Agendamentos por empresa e usuario (agenda pessoal)';
+			COMMENT ON COLUMN public.agendamento.usuario_id IS 'Usuario destinatario/dono do agendamento';
+			COMMENT ON COLUMN public.agendamento.criado_por_usuario_id IS 'Usuario que criou (pode ser diferente do destinatario)';
+			COMMENT ON COLUMN public.agendamento.situacao IS '0-Agendado, 1-Concluido, 2-Cancelado';
+			COMMENT ON COLUMN public.agendamento.status IS '0-Inativo, 1-Ativo (soft delete)';
+			COMMENT ON COLUMN public.agendamento.dia_todo IS 'TRUE quando o evento ocupa o dia inteiro';
 
 			-- --------------------------------------------------
 			-- agendamento_comentario
 			-- --------------------------------------------------
-			CREATE TABLE IF NOT EXISTS gestor.agendamento_comentario (
+			CREATE TABLE IF NOT EXISTS public.agendamento_comentario (
 				empresa_id      INTEGER NOT NULL,
 				id              INTEGER NOT NULL,
 				agendamento_id  INTEGER NOT NULL,
@@ -2227,24 +2227,24 @@ var Migracoes = []Migracao{
 				status          SMALLINT NOT NULL DEFAULT 1,
 				created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 			);
-			ALTER TABLE ONLY gestor.agendamento_comentario ADD CONSTRAINT agendamento_comentario_pk PRIMARY KEY (empresa_id, id);
-			ALTER TABLE ONLY gestor.agendamento_comentario ADD CONSTRAINT fk_agendamento_comentario_empresa
+			ALTER TABLE ONLY public.agendamento_comentario ADD CONSTRAINT agendamento_comentario_pk PRIMARY KEY (empresa_id, id);
+			ALTER TABLE ONLY public.agendamento_comentario ADD CONSTRAINT fk_agendamento_comentario_empresa
 				FOREIGN KEY (empresa_id) REFERENCES public.empresa(id);
-			ALTER TABLE ONLY gestor.agendamento_comentario ADD CONSTRAINT fk_agendamento_comentario_agendamento
-				FOREIGN KEY (empresa_id, agendamento_id) REFERENCES gestor.agendamento(empresa_id, id);
-			ALTER TABLE ONLY gestor.agendamento_comentario ADD CONSTRAINT fk_agendamento_comentario_usuario
+			ALTER TABLE ONLY public.agendamento_comentario ADD CONSTRAINT fk_agendamento_comentario_agendamento
+				FOREIGN KEY (empresa_id, agendamento_id) REFERENCES public.agendamento(empresa_id, id);
+			ALTER TABLE ONLY public.agendamento_comentario ADD CONSTRAINT fk_agendamento_comentario_usuario
 				FOREIGN KEY (empresa_id, usuario_id) REFERENCES public.usuario(empresa_id, id);
 
 			CREATE INDEX IF NOT EXISTS idx_agendamento_comentario_agendamento
-				ON gestor.agendamento_comentario (empresa_id, agendamento_id, created_at);
+				ON public.agendamento_comentario (empresa_id, agendamento_id, created_at);
 
-			COMMENT ON TABLE gestor.agendamento_comentario IS 'Comentarios dos agendamentos';
-			COMMENT ON COLUMN gestor.agendamento_comentario.usuario_id IS 'Autor do comentario';
+			COMMENT ON TABLE public.agendamento_comentario IS 'Comentarios dos agendamentos';
+			COMMENT ON COLUMN public.agendamento_comentario.usuario_id IS 'Autor do comentario';
 
 			-- --------------------------------------------------
 			-- agendamento_log (auditoria)
 			-- --------------------------------------------------
-			CREATE TABLE IF NOT EXISTS gestor.agendamento_log (
+			CREATE TABLE IF NOT EXISTS public.agendamento_log (
 				id              BIGSERIAL NOT NULL,
 				empresa_id      INTEGER NOT NULL,
 				agendamento_id  INTEGER NOT NULL,
@@ -2255,21 +2255,21 @@ var Migracoes = []Migracao{
 				valor_novo      TEXT,
 				created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 			);
-			ALTER TABLE ONLY gestor.agendamento_log ADD CONSTRAINT agendamento_log_pk PRIMARY KEY (id);
-			ALTER TABLE ONLY gestor.agendamento_log ADD CONSTRAINT fk_agendamento_log_empresa
+			ALTER TABLE ONLY public.agendamento_log ADD CONSTRAINT agendamento_log_pk PRIMARY KEY (id);
+			ALTER TABLE ONLY public.agendamento_log ADD CONSTRAINT fk_agendamento_log_empresa
 				FOREIGN KEY (empresa_id) REFERENCES public.empresa(id);
-			ALTER TABLE ONLY gestor.agendamento_log ADD CONSTRAINT fk_agendamento_log_agendamento
-				FOREIGN KEY (empresa_id, agendamento_id) REFERENCES gestor.agendamento(empresa_id, id);
-			ALTER TABLE ONLY gestor.agendamento_log ADD CONSTRAINT fk_agendamento_log_usuario
+			ALTER TABLE ONLY public.agendamento_log ADD CONSTRAINT fk_agendamento_log_agendamento
+				FOREIGN KEY (empresa_id, agendamento_id) REFERENCES public.agendamento(empresa_id, id);
+			ALTER TABLE ONLY public.agendamento_log ADD CONSTRAINT fk_agendamento_log_usuario
 				FOREIGN KEY (empresa_id, usuario_id) REFERENCES public.usuario(empresa_id, id);
 
 			CREATE INDEX IF NOT EXISTS idx_agendamento_log_registro
-				ON gestor.agendamento_log (empresa_id, agendamento_id);
+				ON public.agendamento_log (empresa_id, agendamento_id);
 			CREATE INDEX IF NOT EXISTS idx_agendamento_log_data
-				ON gestor.agendamento_log (created_at);
+				ON public.agendamento_log (created_at);
 
-			COMMENT ON TABLE gestor.agendamento_log IS 'Auditoria de alteracoes em agendamentos (log imutavel)';
-			COMMENT ON COLUMN gestor.agendamento_log.operacao IS 'CRIAR, EDITAR, CONCLUIR, CANCELAR, COMENTAR';
+			COMMENT ON TABLE public.agendamento_log IS 'Auditoria de alteracoes em agendamentos (log imutavel)';
+			COMMENT ON COLUMN public.agendamento_log.operacao IS 'CRIAR, EDITAR, CONCLUIR, CANCELAR, COMENTAR';
 		`,
 	},
 }
