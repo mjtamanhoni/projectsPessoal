@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Layout } from '@/components/ui/Layout';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
@@ -12,6 +12,7 @@ import api, { getErrorMsg } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import type { Usuario } from '@/types';
 import {
+  ArrowLeft,
   CalendarDays,
   Check,
   ChevronLeft,
@@ -150,6 +151,7 @@ export function Agenda() {
   const { user } = useAuth();
   const { addToast } = useToast();
   const meuId = user?.id ?? 0;
+  const navigate = useNavigate();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [mesAtual, setMesAtual] = useState(() => {
@@ -403,9 +405,18 @@ export function Agenda() {
     }
   };
 
+  const voltar = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) navigate(-1);
+    else navigate('/');
+  };
+
   return (
     <Layout>
       <PageHeader title="Agenda" subtitle="Seus agendamentos e compromissos">
+        <Button variant="secondary" onClick={voltar}>
+          <ArrowLeft size={16} className="mr-1" /> Voltar
+        </Button>
         <Button onClick={() => abrirNovo()}>
           <Plus size={16} className="mr-1" /> Novo agendamento
         </Button>
