@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { jsPDF } from 'jspdf';
 import { Layout } from '@/components/ui/Layout';
 import { Button } from '@/components/ui/Button';
@@ -6,7 +7,7 @@ import { viewPDF } from '@/lib/pdf';
 import { useModule } from '@/context/ModuleContext';
 import { getModuleIcon, getModuleImage } from '@/lib/moduleIcons';
 import { helpModules } from '@/lib/helpContent';
-import { BookOpen, FileDown } from 'lucide-react';
+import { ArrowLeft, BookOpen, FileDown } from 'lucide-react';
 
 function normalizeKey(s: string) {
   return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -23,6 +24,7 @@ interface ModuleDescription {
 
 export function Help() {
   const { menuData, menuLoading } = useModule();
+  const navigate = useNavigate();
 
   const modules = useMemo<ModuleDescription[]>(() => {
     return menuData.map((mod) => {
@@ -79,6 +81,12 @@ export function Help() {
     viewPDF(buildPdf());
   }, [buildPdf]);
 
+  const handleBack = useCallback(() => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) navigate(-1);
+    else navigate('/');
+  }, [navigate]);
+
   return (
     <Layout>
       <div className="mx-auto max-w-4xl px-4 py-6">
@@ -92,11 +100,16 @@ export function Help() {
               <p className="text-sm text-text-secondary">Conheça os módulos disponíveis para a sua empresa</p>
             </div>
           </div>
-          {modules.length > 0 && (
-            <Button onClick={handleExport} variant="secondary" className="self-start sm:self-auto">
-              <FileDown size={16} /> Exportar PDF
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Button onClick={handleBack} variant="secondary">
+              <ArrowLeft size={16} /> Voltar
             </Button>
-          )}
+            {modules.length > 0 && (
+              <Button onClick={handleExport} variant="secondary">
+                <FileDown size={16} /> Exportar PDF
+              </Button>
+            )}
+          </div>
         </div>
 
         {menuLoading && modules.length === 0 ? (
