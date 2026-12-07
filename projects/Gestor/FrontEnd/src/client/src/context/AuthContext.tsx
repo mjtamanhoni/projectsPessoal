@@ -187,6 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const temAcesso = useCallback(
     (rota: string): boolean => {
       if (rota === '/') return true;
+      if (rota === '/agenda') return true;
       if (irrestrito) return true;
       if (rotasPermitidas.length === 0) return true;
       return rotasPermitidas.some((r) => rota === r || (rota.startsWith(r) && (rota.length === r.length || rota[r.length] === '/')));

@@ -72,6 +72,7 @@ const ProdutoClassificacoes = lazy(() => import('@/pages/ProdutoClassificacoes')
 const FormasPagamento = lazy(() => import('@/pages/FormasPagamento').then((m) => ({ default: m.FormasPagamento })));
 const CondicoesPagamento = lazy(() => import('@/pages/CondicoesPagamento').then((m) => ({ default: m.CondicoesPagamento })));
 const Help = lazy(() => import('@/pages/Help').then((m) => ({ default: m.Help })));
+const Agenda = lazy(() => import('@/pages/Agenda').then((m) => ({ default: m.Agenda })));
 const ServerConfigPage = lazy(() => import('@/pages/ServerConfig').then((m) => ({ default: m.ServerConfig })));
 const RelatorioIAPage = lazy(() => import('@/pages/RelatorioIA').then((m) => ({ default: m.RelatorioIA })));
 const PadraoRegistros = lazy(() => import('@/pages/padrao/PadraoRegistros').then((m) => ({ default: m.PadraoRegistros })));
@@ -168,6 +169,7 @@ export default function App() {
           {routesFor(SHARED, mode) && <Route path="/modulo-formularios" element={<Private><ModuloFormularios /></Private>} />}
           {routesFor(SHARED, mode) && <Route path="/empresa-modulos" element={<Private><EmpresaModulos /></Private>} />}
           {routesFor(SHARED, mode) && <Route path="/help" element={<Private><Help /></Private>} />}
+          <Route path="/agenda" element={<Private><Agenda /></Private>} />
           {routesFor(SHARED, mode) && <Route path="/relatorio-ia" element={<Private><RelatorioIAPage /></Private>} />}
           {/* cadastros padrao */}
           {routesFor(SHARED, mode) && <Route path="/padrao/marcas" element={<Private><PadraoRegistros tabela="marca" /></Private>} />}

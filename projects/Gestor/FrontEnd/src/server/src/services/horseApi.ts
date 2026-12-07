@@ -1553,6 +1553,78 @@ class HorseApiService {
     }
   }
 
+  async listarAgendamentos(params?: { inicio?: string; fim?: string; escopo?: string }): Promise<unknown> {
+    try {
+      const res = await this.api.get('/agendamentos', { params, headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async criarAgendamento(data: Record<string, unknown>): Promise<unknown> {
+    try {
+      const res = await this.api.post('/agendamentos', data, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async atualizarAgendamento(id: number, data: Record<string, unknown>): Promise<unknown> {
+    try {
+      const res = await this.api.put(`/agendamentos/${id}`, data, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async concluirAgendamento(id: number): Promise<unknown> {
+    try {
+      const res = await this.api.post(`/agendamentos/${id}/concluir`, {}, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async cancelarAgendamento(id: number, motivo: string): Promise<unknown> {
+    try {
+      const res = await this.api.post(`/agendamentos/${id}/cancelar`, { motivo }, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async buscarAgendamento(id: number): Promise<unknown> {
+    try {
+      const res = await this.api.get(`/agendamentos/${id}`, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async listarComentariosAgendamento(id: number): Promise<unknown> {
+    try {
+      const res = await this.api.get(`/agendamentos/${id}/comentarios`, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async criarComentarioAgendamento(id: number, comentario: string): Promise<unknown> {
+    try {
+      const res = await this.api.post(`/agendamentos/${id}/comentarios`, { comentario }, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
   async obterPerfil(): Promise<unknown> {
     try {
       const res = await this.api.get('/perfil', { headers: this.getAuthHeaders() });

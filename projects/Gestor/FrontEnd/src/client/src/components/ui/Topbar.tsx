@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building, Calculator, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Building, Calculator, CalendarDays, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { getLogo } from '@/lib/settings';
@@ -20,6 +20,7 @@ interface TopbarProps {
 export function Topbar({ collapsed, onToggle }: TopbarProps) {
   const { user, empresaNome, empresa, isSuperadmin, logout } = useAuth();
   const { addToast } = useToast();
+  const navigate = useNavigate();
   const [empresas, setEmpresas] = useState<Empresa[]>([]);
   const [trocaPendente, setTrocaPendente] = useState<Empresa | null>(null);
   const [trocando, setTrocando] = useState(false);
@@ -132,6 +133,15 @@ export function Topbar({ collapsed, onToggle }: TopbarProps) {
             ))}
           </select>
         )}
+
+        <button
+          type="button"
+          onClick={() => navigate('/agenda')}
+          className="p-2 rounded-lg hover:bg-bg-muted transition-colors shrink-0"
+          title="Agenda"
+        >
+          <CalendarDays size={20} className="text-text-secondary" />
+        </button>
 
         <button
           type="button"

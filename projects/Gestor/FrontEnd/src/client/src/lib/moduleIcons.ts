@@ -3,7 +3,7 @@ import {
   Building, Link2, ShieldCheck, UserCog, Package, ShoppingCart,
   Factory, DollarSign, TrendingUp, List, Clock, Minus, BarChart3,
   LayoutDashboard, Settings, BookOpen, AlertTriangle, CirclePlus,
-  Cog, Calculator, LayoutGrid, Archive, Trash2, XCircle, Zap,
+  Cog, Calculator, LayoutGrid, Archive, Trash2, XCircle, Zap, CalendarDays,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -86,6 +86,11 @@ const moduleIconMap: Record<string, ModuleIconInfo> = {
     icon: LayoutDashboard,
     color: '#0284c7',
     bgGradient: 'from-sky-600/20 to-sky-700/10',
+  },
+  Agenda: {
+    icon: CalendarDays,
+    color: '#2563eb',
+    bgGradient: 'from-blue-500/20 to-blue-600/10',
   },
   'Contas a Pagar': {
     icon: CreditCard,

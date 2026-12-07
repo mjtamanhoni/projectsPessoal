@@ -36,6 +36,7 @@ import produtoClassificacaoRoutes from './routes/produto-classificacao';
 import migracoesRoutes from './routes/migracoes';
 import licencasRoutes from './routes/licencas';
 import mensagensRoutes from './routes/mensagens';
+import agendamentosRoutes from './routes/agendamentos';
 import perfilRoutes from './routes/perfil';
 import perdasInsumoRoutes from './routes/perdas-insumo';
 import perdasProdutoRoutes from './routes/perdas-produto';
@@ -223,6 +224,7 @@ app.post('/api/licencaTitulosPagar/dispositivos/:acao', async (req, res) => {
 
 app.use('/api/licencaTitulosPagar', licencasRoutes);
 app.use('/api/mensagens', mensagensRoutes);
+app.use('/api/agendamentos', agendamentosRoutes);
 app.use('/api/compras-insumo', comprasInsumoRoutes);
 app.use('/api/produtos-fabricados', produtosFabricadosRoutes);
 app.use('/api/receitas-ingredientes', receitasIngredientesRoutes);

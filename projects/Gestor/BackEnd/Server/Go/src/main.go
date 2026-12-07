@@ -64,6 +64,7 @@ func main() {
 		cfg.LicencaTitulosPagarKeyID,
 	)
 	mensagemHandler := handlers.NewMensagemHandler(pool)
+	agendamentoHandler := handlers.NewAgendamentoHandler(pool)
 	perfilHandler := handlers.NewPerfilHandler(pool)
 	regiaoEntrega := &handlers.RegiaoEntregaHandler{Pool: pool}
 	logStore := gestorLogger.New(filepath.Join(cfg.DataDir, "logs"))
@@ -737,6 +738,16 @@ carregar();
 		r.Post("/mensagens", mensagemHandler.Criar)
 		r.Post("/mensagens/lidas", mensagemHandler.MarcarTodasLidas)
 		r.Post("/mensagens/{id}/lida", mensagemHandler.MarcarLida)
+
+		// Agendamentos (agenda pessoal)
+		r.Get("/agendamentos", agendamentoHandler.Listar)
+		r.Post("/agendamentos", agendamentoHandler.Criar)
+		r.Get("/agendamentos/{id}", agendamentoHandler.Buscar)
+		r.Put("/agendamentos/{id}", agendamentoHandler.Atualizar)
+		r.Post("/agendamentos/{id}/concluir", agendamentoHandler.Concluir)
+		r.Post("/agendamentos/{id}/cancelar", agendamentoHandler.Cancelar)
+		r.Get("/agendamentos/{id}/comentarios", agendamentoHandler.ComentariosListar)
+		r.Post("/agendamentos/{id}/comentarios", agendamentoHandler.ComentarioCriar)
 
 		// Licencas do APK Títulos a Pagar offline
 		r.Get("/licencaTitulosPagar", licencaTitulosPagar.Listar)
