@@ -100,6 +100,16 @@ function formatarDataHora(iso: string | null): string {
   return `${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
 }
 
+function formatarDiaLongo(d: Date): string {
+  const texto = d.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 function rotuloSituacao(situacao: number): string {
   if (situacao === 1) return 'Concluido';
   if (situacao === 2) return 'Cancelado';
@@ -162,6 +172,7 @@ export function Agenda() {
 
   const [cancelando, setCancelando] = useState<Agendamento | null>(null);
   const [motivo, setMotivo] = useState('');
+  const [diaLista, setDiaLista] = useState<Date | null>(null);
 
   useEffect(() => {
     api.get('/usuarios').then((res) => setUsuarios(res.data as Usuario[])).catch(() => {});
@@ -254,6 +265,11 @@ export function Agenda() {
     }
     return mapa;
   }, [itens]);
+
+  const eventosDoDia = useMemo(
+    () => (diaLista ? porDia.get(chaveDia(diaLista)) ?? [] : []),
+    [diaLista, porDia]
+  );
 
   const mesTitulo = useMemo(() => {
     const texto = mesAtual.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
@@ -376,6 +392,17 @@ export function Agenda() {
   const podeComentar = !!detalhe && detalhe.situacao !== 2
     && (detalhe.usuario_id === meuId || detalhe.criado_por_usuario_id === meuId);
 
+  const podeConcluirItem = (item: Agendamento) => item.usuario_id === meuId && item.situacao === 0;
+  const podeCancelarItem = (item: Agendamento) => item.criado_por_usuario_id === meuId && item.situacao === 0;
+
+  const abrirDia = (dia: Date, eventos: Agendamento[]) => {
+    if (eventos.length === 0) {
+      abrirNovo(dia);
+    } else {
+      setDiaLista(dia);
+    }
+  };
+
   return (
     <Layout>
       <PageHeader title="Agenda" subtitle="Seus agendamentos e compromissos">
@@ -473,8 +500,8 @@ export function Agenda() {
                   key={k}
                   role="button"
                   tabIndex={0}
-                  onClick={() => abrirNovo(cel)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') abrirNovo(cel); }}
+                  onClick={() => abrirDia(cel, eventos)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') abrirDia(cel, eventos); }}
                   className={cn(
                     'min-h-[104px] rounded-lg border p-1.5 flex flex-col gap-1 cursor-pointer transition-colors',
                     isHoje
@@ -512,6 +539,71 @@ export function Agenda() {
           </div>
         )}
       </div>
+
+      <Modal
+        isOpen={diaLista !== null}
+        onClose={() => setDiaLista(null)}
+        title={diaLista ? formatarDiaLongo(diaLista) : 'Agendamentos do dia'}
+        maxWidth="max-w-xl"
+      >
+        <div className="space-y-3">
+          {eventosDoDia.length === 0 && (
+            <p className="text-sm text-text-muted">Nenhum agendamento neste dia.</p>
+          )}
+          {eventosDoDia.map((ev) => {
+            const podeC = podeConcluirItem(ev);
+            const podeX = podeCancelarItem(ev);
+            return (
+              <div key={ev.id} className="rounded-lg border border-border-subtle p-3">
+                <button
+                  type="button"
+                  onClick={() => { setDiaLista(null); abrirDetalhe(ev); }}
+                  className="w-full text-left"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={cn('px-2 py-0.5 rounded-full text-[11px] font-medium', classeSituacao(ev.situacao))}>
+                      {rotuloSituacao(ev.situacao)}
+                    </span>
+                    <span className="text-xs text-text-muted">
+                      {ev.dia_todo
+                        ? 'Dia inteiro'
+                        : `${formatarHora(ev.inicio)}${ev.fim ? ` - ${formatarHora(ev.fim)}` : ''}`}
+                    </span>
+                  </div>
+                  <p className="text-sm font-semibold text-text-primary mt-1">{ev.titulo}</p>
+                  {ev.local && <p className="text-xs text-text-muted mt-0.5">{ev.local}</p>}
+                  <p className="text-[11px] text-text-muted mt-0.5">Para: {ev.usuario_nome || '-'}</p>
+                </button>
+                {(podeC || podeX) && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {podeC && (
+                      <Button onClick={() => concluir(ev)} disabled={processando}>
+                        <Check size={14} className="mr-1" /> Concluir
+                      </Button>
+                    )}
+                    {podeX && (
+                      <Button variant="danger" onClick={() => { setMotivo(''); setCancelando(ev); }} disabled={processando}>
+                        <X size={14} className="mr-1" /> Cancelar
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <div className="pt-2">
+            <Button
+              onClick={() => {
+                const dia = diaLista;
+                setDiaLista(null);
+                abrirNovo(dia ?? undefined);
+              }}
+            >
+              <Plus size={16} className="mr-1" /> Novo agendamento
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       <Modal
         isOpen={form !== null}
