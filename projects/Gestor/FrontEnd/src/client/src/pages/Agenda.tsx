@@ -107,9 +107,13 @@ function rotuloSituacao(situacao: number): string {
 }
 
 function classeSituacao(situacao: number): string {
-  if (situacao === 1) return 'bg-green-500/15 text-green-600';
-  if (situacao === 2) return 'bg-bg-muted text-text-muted';
-  return 'bg-accent-primary/15 text-accent-primary';
+  if (situacao === 1) return 'bg-green-500/20 text-green-700';
+  if (situacao === 2) return 'bg-red-500/15 text-red-600';
+  return 'bg-blue-500/15 text-blue-700';
+}
+
+function classeEvento(situacao: number): string {
+  return cn(classeSituacao(situacao), situacao === 2 && 'line-through');
 }
 
 function formInicial(usuarioId: number, dia?: Date): FormState {
@@ -436,6 +440,17 @@ export function Agenda() {
       </div>
 
       <div className="rounded-xl border border-border-subtle bg-bg-card p-3">
+        <div className="flex flex-wrap items-center gap-4 px-2 pb-3 text-[11px] text-text-secondary">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-blue-500" /> Em aberto
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-green-500" /> Concluido
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-red-500" /> Cancelado
+          </span>
+        </div>
         <div className="grid grid-cols-7 gap-1 mb-1">
           {DIAS_SEMANA.map((d) => (
             <div key={d} className="text-center text-xs font-medium text-text-muted py-2">{d}</div>
@@ -480,11 +495,7 @@ export function Agenda() {
                         onClick={(e) => { e.stopPropagation(); abrirDetalhe(ev); }}
                         className={cn(
                           'truncate rounded px-1 py-0.5 text-[10px] font-medium cursor-pointer',
-                          ev.situacao === 1
-                            ? 'bg-green-500/15 text-green-600'
-                            : ev.situacao === 2
-                              ? 'bg-bg-muted text-text-muted line-through'
-                              : 'bg-accent-primary/15 text-accent-primary'
+                          classeEvento(ev.situacao)
                         )}
                         title={ev.titulo}
                       >
