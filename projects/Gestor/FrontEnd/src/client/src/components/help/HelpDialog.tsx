@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { HelpCircle, X } from 'lucide-react';
+import { HelpCircle, Printer, X } from 'lucide-react';
 import { getHelp } from './registry';
 
 interface HelpDialogProps {
@@ -16,12 +16,14 @@ export function HelpDialog({ helpKey, onClose }: HelpDialogProps) {
     if (!aberto) return;
     const anterior = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('help-print-active');
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = anterior;
+      document.body.classList.remove('help-print-active');
       window.removeEventListener('keydown', onKey);
     };
   }, [aberto, onClose]);
@@ -31,7 +33,7 @@ export function HelpDialog({ helpKey, onClose }: HelpDialogProps) {
 
   return createPortal(
     <div
-      className="modal-overlay z-[60]"
+      className="modal-overlay z-[60] help-print-root"
       onClick={(e) => {
         e.stopPropagation();
         onClose();
@@ -45,14 +47,25 @@ export function HelpDialog({ helpKey, onClose }: HelpDialogProps) {
             </span>
             <h2 className="text-xl font-semibold text-text-primary truncate">Ajuda · {entry.title}</h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar ajuda"
-            className="p-1 rounded-lg hover:bg-bg-muted transition-colors shrink-0"
-          >
-            <X size={20} />
-          </button>
+          <div className="flex items-center gap-1 print:hidden">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              aria-label="Imprimir ajuda"
+              title="Imprimir ajuda"
+              className="p-1 rounded-lg hover:bg-bg-muted transition-colors text-text-secondary hover:text-accent-primary"
+            >
+              <Printer size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Fechar ajuda"
+              className="p-1 rounded-lg hover:bg-bg-muted transition-colors shrink-0"
+            >
+              <X size={20} />
+            </button>
+          </div>
         </div>
         <Conteudo />
       </div>
