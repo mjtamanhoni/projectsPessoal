@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Building, Calculator, CalendarDays, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Building, Calculator, CalendarDays, HelpCircle, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { getLogo } from '@/lib/settings';
@@ -11,6 +11,8 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { MessageBell } from './MessageBell';
 import { PerfilModal } from '@/components/PerfilModal';
 import { CalculatorModal } from '@/components/CalculatorModal';
+import { HelpDialog } from '@/components/help/HelpDialog';
+import { hasHelp } from '@/components/help/registry';
 
 interface TopbarProps {
   collapsed: boolean;
@@ -21,6 +23,8 @@ export function Topbar({ collapsed, onToggle }: TopbarProps) {
   const { user, empresaNome, empresa, isSuperadmin, logout } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [ajudaAberta, setAjudaAberta] = useState(false);
   const [empresas, setEmpresas] = useState<Empresa[]>([]);
   const [trocaPendente, setTrocaPendente] = useState<Empresa | null>(null);
   const [trocando, setTrocando] = useState(false);
@@ -49,6 +53,12 @@ export function Topbar({ collapsed, onToggle }: TopbarProps) {
     window.addEventListener('logo:updated', onLogoUpdated);
     return () => window.removeEventListener('logo:updated', onLogoUpdated);
   }, []);
+
+  useEffect(() => {
+    setAjudaAberta(false);
+  }, [location.pathname]);
+
+  const ajudaDisponivel = hasHelp(location.pathname);
 
   const executarTroca = async () => {
     if (!trocaPendente?.id) return;
@@ -175,6 +185,16 @@ export function Topbar({ collapsed, onToggle }: TopbarProps) {
           </button>
           <button
             type="button"
+            onClick={() => setAjudaAberta(true)}
+            disabled={!ajudaDisponivel}
+            className="p-2 rounded-lg hover:bg-background-hover transition-colors shrink-0 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+            title={ajudaDisponivel ? 'Ajuda desta tela' : 'Ajuda ainda não disponível para esta tela'}
+            aria-label="Ajuda desta tela"
+          >
+            <HelpCircle size={18} className="text-text-secondary" />
+          </button>
+          <button
+            type="button"
             onClick={logout}
             className="p-2 rounded-lg hover:bg-background-hover transition-colors shrink-0"
             title="Sair"
@@ -198,6 +218,11 @@ export function Topbar({ collapsed, onToggle }: TopbarProps) {
       <PerfilModal isOpen={perfilAberto} onClose={() => setPerfilAberto(false)} />
 
       <CalculatorModal isOpen={calcAberto} onClose={() => setCalcAberto(false)} />
+
+      <HelpDialog
+        helpKey={ajudaAberta && ajudaDisponivel ? location.pathname : null}
+        onClose={() => setAjudaAberta(false)}
+      />
     </header>
   );
 }

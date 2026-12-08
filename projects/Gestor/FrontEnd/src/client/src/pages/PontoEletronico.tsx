@@ -777,7 +777,12 @@ export function PontoEletronico() {
         </Card>
       </div>
 
-      <Modal isOpen={modalOpen} onClose={handleCloseModal} title={editingId ? 'Editar Marcacao' : 'Nova Marcacao'}>
+      <Modal
+        isOpen={modalOpen}
+        onClose={handleCloseModal}
+        title={editingId ? 'Editar Marcacao' : 'Nova Marcacao'}
+        helpKey="ponto-eletronico:marcacao"
+      >
         <PontoLancamentoForm
           key={`ponto-form-${editingId ?? 'new'}`}
           onSubmit={handleSubmit}

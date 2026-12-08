@@ -1,5 +1,6 @@
-import { ReactNode, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { ReactNode, useEffect, useState } from 'react';
+import { HelpCircle, X } from 'lucide-react';
+import { HelpDialog } from '@/components/help/HelpDialog';
 
 interface ModalProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface ModalProps {
   children: ReactNode;
   maxWidth?: string;
   headerActions?: ReactNode;
+  helpKey?: string;
 }
 
 export function Modal({
@@ -17,14 +19,18 @@ export function Modal({
   children,
   maxWidth = 'max-w-lg',
   headerActions,
+  helpKey,
 }: ModalProps) {
+  const [ajudaAberta, setAjudaAberta] = useState(false);
+
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+    if (!isOpen) {
+      setAjudaAberta(false);
+      return;
     }
-    return () => { document.body.style.overflow = ''; };
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = anterior; };
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -36,6 +42,17 @@ export function Modal({
           <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
           <div className="flex items-center gap-1">
             {headerActions}
+            {helpKey && (
+              <button
+                type="button"
+                onClick={() => setAjudaAberta(true)}
+                aria-label="Ajuda"
+                title="Ajuda"
+                className="p-1 rounded-lg hover:bg-bg-muted transition-colors text-text-secondary hover:text-accent-primary"
+              >
+                <HelpCircle size={20} />
+              </button>
+            )}
             <button
               onClick={onClose}
               aria-label="Fechar"
@@ -47,6 +64,9 @@ export function Modal({
         </div>
         {children}
       </div>
+      {helpKey && (
+        <HelpDialog helpKey={ajudaAberta ? helpKey : null} onClose={() => setAjudaAberta(false)} />
+      )}
     </div>
   );
 }
