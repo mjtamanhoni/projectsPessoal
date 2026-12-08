@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { AlertTriangle, Trash2, RotateCcw, CheckCircle, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, Trash2, RotateCcw, CheckCircle, HelpCircle, X } from 'lucide-react';
+import { HelpDialog } from '@/components/help/HelpDialog';
 import { Button } from './Button';
 
 type ConfirmVariant = 'danger' | 'warning' | 'success';
@@ -13,6 +14,7 @@ interface ConfirmDialogProps {
   variant?: ConfirmVariant;
   confirmLabel?: string;
   loading?: boolean;
+  helpKey?: string;
 }
 
 const config: Record<ConfirmVariant, {
@@ -50,14 +52,18 @@ export function ConfirmDialog({
   variant = 'danger',
   confirmLabel,
   loading = false,
+  helpKey,
 }: ConfirmDialogProps) {
+  const [ajudaAberta, setAjudaAberta] = useState(false);
+
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+    if (!isOpen) {
+      setAjudaAberta(false);
+      return;
     }
-    return () => { document.body.style.overflow = ''; };
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = anterior; };
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -70,7 +76,18 @@ export function ConfirmDialog({
         className="bg-bg-card rounded-xl shadow-xl max-w-sm w-full p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex justify-end -mt-2 -mr-2">
+        <div className="flex justify-end gap-1 -mt-2 -mr-2">
+          {helpKey && (
+            <button
+              type="button"
+              onClick={() => setAjudaAberta(true)}
+              aria-label="Ajuda"
+              title="Ajuda"
+              className="p-1 rounded-lg hover:bg-bg-muted transition-colors text-text-secondary hover:text-accent-primary"
+            >
+              <HelpCircle size={18} />
+            </button>
+          )}
           <button onClick={onClose} className="p-1 rounded-lg hover:bg-bg-muted transition-colors">
             <X size={18} className="text-text-muted" />
           </button>
@@ -103,6 +120,9 @@ export function ConfirmDialog({
           </Button>
         </div>
       </div>
+      {helpKey && (
+        <HelpDialog helpKey={ajudaAberta ? helpKey : null} onClose={() => setAjudaAberta(false)} />
+      )}
     </div>
   );
 }

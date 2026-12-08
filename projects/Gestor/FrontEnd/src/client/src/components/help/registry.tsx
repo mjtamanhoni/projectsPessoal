@@ -2,6 +2,9 @@ import type { ComponentType } from 'react';
 import { PontoEletronicoAjuda } from './pages/PontoEletronicoAjuda';
 import { PontoMarcacaoAjuda } from './pages/PontoMarcacaoAjuda';
 import { PontoDashboardAjuda } from './pages/PontoDashboardAjuda';
+import { PontoHorasExcedidasAjuda } from './pages/PontoHorasExcedidasAjuda';
+import { PontoExcedenteAjuda } from './pages/PontoExcedenteAjuda';
+import { PontoExcedenteRemoverAjuda } from './pages/PontoExcedenteRemoverAjuda';
 
 export interface HelpEntry {
   title: string;
@@ -16,6 +19,18 @@ export const helpRegistry: Record<string, HelpEntry> = {
   '/ponto-eletronico/dashboard': {
     title: 'Ponto Eletrônico – Dashboard',
     Content: PontoDashboardAjuda,
+  },
+  '/ponto-eletronico/horas-excedidas': {
+    title: 'Ponto Eletrônico – Horas Excedidas',
+    Content: PontoHorasExcedidasAjuda,
+  },
+  'ponto-eletronico:horas-excedidas': {
+    title: 'Horas Excedidas – Lançar/Editar',
+    Content: PontoExcedenteAjuda,
+  },
+  'ponto-eletronico:horas-excedidas-remover': {
+    title: 'Horas Excedidas – Remover Ajuste',
+    Content: PontoExcedenteRemoverAjuda,
   },
   'ponto-eletronico:marcacao': {
     title: 'Marcação – Inserir/Editar',

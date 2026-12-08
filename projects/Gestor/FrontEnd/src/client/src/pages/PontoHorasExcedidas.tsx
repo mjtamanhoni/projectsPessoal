@@ -336,6 +336,7 @@ export function PontoHorasExcedidas() {
         isOpen={modalOpen}
         onClose={handleCloseModal}
         title={editingId ? 'Editar Horas Excedidas' : 'Lancar Horas Excedidas'}
+        helpKey="ponto-eletronico:horas-excedidas"
       >
         <PontoExcedenteForm
           key={`ponto-excedente-form-${editingId ?? 'new'}`}
@@ -355,6 +356,7 @@ export function PontoHorasExcedidas() {
         variant="danger"
         confirmLabel="Remover"
         loading={resetting}
+        helpKey="ponto-eletronico:horas-excedidas-remover"
       />
     </Layout>
   );
