@@ -70,6 +70,28 @@ import { RelatorioFornecedoresAjuda } from './pages/RelatorioFornecedoresAjuda';
 import { RelatorioCategoriasAjuda } from './pages/RelatorioCategoriasAjuda';
 import { RelatorioCadastroVisualizarAjuda } from './pages/RelatorioCadastroVisualizarAjuda';
 import { RelatorioIAAjuda } from './pages/RelatorioIAAjuda';
+import { ContasReceberAjuda } from './pages/ContasReceberAjuda';
+import { ContaReceberFormAjuda } from './pages/ContaReceberFormAjuda';
+import { ContaReceberBaixaAjuda } from './pages/ContaReceberBaixaAjuda';
+import { ContaReceberRevisaoAjuda } from './pages/ContaReceberRevisaoAjuda';
+import { ContaReceberExcluirAjuda } from './pages/ContaReceberExcluirAjuda';
+import { ContaReceberEstornarAjuda } from './pages/ContaReceberEstornarAjuda';
+import { ContasPagarAjuda } from './pages/ContasPagarAjuda';
+import { ContaPagarFormAjuda } from './pages/ContaPagarFormAjuda';
+import { ContaPagarBaixaAjuda } from './pages/ContaPagarBaixaAjuda';
+import { ContaPagarRevisaoAjuda } from './pages/ContaPagarRevisaoAjuda';
+import { ContaPagarExcluirAjuda } from './pages/ContaPagarExcluirAjuda';
+import { ContaPagarEstornarAjuda } from './pages/ContaPagarEstornarAjuda';
+import { CategoriasAjuda } from './pages/CategoriasAjuda';
+import { CategoriaFormAjuda } from './pages/CategoriaFormAjuda';
+import { CategoriaExcluirAjuda } from './pages/CategoriaExcluirAjuda';
+import { RelatorioFinanceiroAjuda } from './pages/RelatorioFinanceiroAjuda';
+import { DashboardAjuda } from './pages/DashboardAjuda';
+import { TitulosPagarAjuda } from './pages/TitulosPagarAjuda';
+import { TituloPagarFormAjuda } from './pages/TituloPagarFormAjuda';
+import { PagamentoTituloFormAjuda } from './pages/PagamentoTituloFormAjuda';
+import { TituloPagarExcluirAjuda } from './pages/TituloPagarExcluirAjuda';
+import { PagamentoTituloExcluirAjuda } from './pages/PagamentoTituloExcluirAjuda';
 
 export interface HelpEntry {
   title: string;
@@ -394,6 +416,104 @@ export const helpRegistry: Record<string, HelpEntry> = {
   '/relatorio-ia': {
     title: 'Relatório IA',
     Content: RelatorioIAAjuda,
+  },
+
+  '/dashboard': {
+    title: 'Dashboard',
+    Content: DashboardAjuda,
+  },
+
+  '/contas-receber': {
+    title: 'Contas a Receber',
+    Content: ContasReceberAjuda,
+  },
+  'contas-receber:form': {
+    title: 'Conta a Receber – Inserir/Editar',
+    Content: ContaReceberFormAjuda,
+  },
+  'contas-receber:baixar': {
+    title: 'Conta a Receber – Baixar',
+    Content: ContaReceberBaixaAjuda,
+  },
+  'contas-receber:revisao': {
+    title: 'Conta a Receber – Revisão de Valor',
+    Content: ContaReceberRevisaoAjuda,
+  },
+  'contas-receber:excluir': {
+    title: 'Conta a Receber – Excluir',
+    Content: ContaReceberExcluirAjuda,
+  },
+  'contas-receber:estornar': {
+    title: 'Conta a Receber – Estornar Recebimento',
+    Content: ContaReceberEstornarAjuda,
+  },
+
+  '/contas-pagar': {
+    title: 'Contas a Pagar',
+    Content: ContasPagarAjuda,
+  },
+  'contas-pagar:form': {
+    title: 'Conta a Pagar – Inserir/Editar',
+    Content: ContaPagarFormAjuda,
+  },
+  'contas-pagar:baixar': {
+    title: 'Conta a Pagar – Baixar',
+    Content: ContaPagarBaixaAjuda,
+  },
+  'contas-pagar:revisao': {
+    title: 'Conta a Pagar – Revisão de Valor',
+    Content: ContaPagarRevisaoAjuda,
+  },
+  'contas-pagar:excluir': {
+    title: 'Conta a Pagar – Excluir',
+    Content: ContaPagarExcluirAjuda,
+  },
+  'contas-pagar:estornar': {
+    title: 'Conta a Pagar – Estornar Pagamento',
+    Content: ContaPagarEstornarAjuda,
+  },
+
+  '/categorias': {
+    title: 'Categorias',
+    Content: CategoriasAjuda,
+  },
+  'categorias:form': {
+    title: 'Categoria – Inserir/Editar',
+    Content: CategoriaFormAjuda,
+  },
+  'categorias:excluir': {
+    title: 'Categoria – Excluir',
+    Content: CategoriaExcluirAjuda,
+  },
+
+  '/relatorios/financeiro': {
+    title: 'Relatório Financeiro',
+    Content: RelatorioFinanceiroAjuda,
+  },
+  'relatorio-financeiro:visualizar': {
+    title: 'Relatório Financeiro – Visualizar',
+    Content: RelatorioCadastroVisualizarAjuda,
+  },
+
+  '/titulos-pagar': {
+    title: 'Títulos a Pagar',
+    Content: TitulosPagarAjuda,
+  },
+  'titulos-pagar:form': {
+    title: 'Título a Pagar – Inserir/Editar',
+    Content: TituloPagarFormAjuda,
+  },
+  'titulos-pagar:pagamento': {
+    title: 'Título a Pagar – Informar Pagamento',
+    Content: PagamentoTituloFormAjuda,
+  },
+  'titulos-pagar:excluir': {
+    title: 'Título a Pagar – Excluir',
+    Content: TituloPagarExcluirAjuda,
+  },
+  'titulos-pagar:pagamento-excluir': {
+    title: 'Título a Pagar – Excluir Pagamento',
+    Content: PagamentoTituloExcluirAjuda,
   },
 };
 

@@ -367,7 +367,7 @@ export function ContasReceber() {
         <DataTable columns={columns} data={contas} loading={loading} error={error} emptyMessage="Nenhuma conta encontrada" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Conta a Receber' : 'Nova Conta a Receber'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Conta a Receber' : 'Nova Conta a Receber'} helpKey="contas-receber:form">
         {fetchingOne ? (
           <div className="flex justify-center py-8">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent-primary" />
@@ -384,7 +384,7 @@ export function ContasReceber() {
         )}
       </Modal>
 
-      <Modal isOpen={baixaModalOpen} onClose={() => { setBaixaModalOpen(false); setBaixando(null); }} title="Baixar Conta a Receber">
+      <Modal isOpen={baixaModalOpen} onClose={() => { setBaixaModalOpen(false); setBaixando(null); }} title="Baixar Conta a Receber" helpKey="contas-receber:baixar">
         <BaixaReceberForm
           key={`baixa-receber-${baixando?.id || baixando?.codigo || 'new'}`}
           conta={baixando}
@@ -393,10 +393,10 @@ export function ContasReceber() {
         />
       </Modal>
 
-      <ConfirmDialog isOpen={confirmDelete !== null} onClose={() => setConfirmDelete(null)} onConfirm={handleDelete} title="Excluir Conta" message="Tem certeza que deseja excluir esta conta? Esta ação não pode ser desfeita." variant="danger" confirmLabel="Excluir" loading={actionLoading} />
-      <ConfirmDialog isOpen={confirmEstorno !== null} onClose={() => setConfirmEstorno(null)} onConfirm={handleEstornar} title="Estornar Recebimento" message="Tem certeza que deseja estornar o recebimento desta conta?" variant="warning" confirmLabel="Estornar" loading={actionLoading} />
+      <ConfirmDialog isOpen={confirmDelete !== null} onClose={() => setConfirmDelete(null)} onConfirm={handleDelete} title="Excluir Conta" message="Tem certeza que deseja excluir esta conta? Esta ação não pode ser desfeita." variant="danger" confirmLabel="Excluir" loading={actionLoading} helpKey="contas-receber:excluir" />
+      <ConfirmDialog isOpen={confirmEstorno !== null} onClose={() => setConfirmEstorno(null)} onConfirm={handleEstornar} title="Estornar Recebimento" message="Tem certeza que deseja estornar o recebimento desta conta?" variant="warning" confirmLabel="Estornar" loading={actionLoading} helpKey="contas-receber:estornar" />
 
-      <Modal isOpen={!!reviewInfo} onClose={() => setReviewInfo(null)} title={reviewInfo?.tipo === 'maior' ? 'Valor Maior que o Original' : 'Valor Menor que o Original'}>
+      <Modal isOpen={!!reviewInfo} onClose={() => setReviewInfo(null)} title={reviewInfo?.tipo === 'maior' ? 'Valor Maior que o Original' : 'Valor Menor que o Original'} helpKey="contas-receber:revisao">
         {reviewInfo && (
           <div className="space-y-4">
             <div className={`flex items-center gap-3 p-4 rounded-lg border ${reviewInfo.tipo === 'maior' ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'}`}>

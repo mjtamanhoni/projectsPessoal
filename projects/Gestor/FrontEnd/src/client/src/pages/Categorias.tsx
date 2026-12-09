@@ -237,7 +237,7 @@ export function Categorias() {
         <DataTable columns={columns} data={categoriasFiltradas} loading={loading} error={error} emptyMessage="Nenhuma categoria cadastrada" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Categoria' : 'Nova Categoria'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Categoria' : 'Nova Categoria'} helpKey="categorias:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -254,6 +254,7 @@ export function Categorias() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="categorias:excluir"
       />
     </Layout>
   );

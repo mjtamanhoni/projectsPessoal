@@ -608,6 +608,7 @@ export function TitulosPagar() {
         isOpen={modalOpen}
         onClose={() => { setModalOpen(false); setEditing(null); }}
         title={editing ? 'Editar Título a Pagar' : 'Novo Título a Pagar'}
+        helpKey="titulos-pagar:form"
       >
         <TituloPagarForm
           key={`titulo-pagar-${editing?.id ?? 'new'}`}
@@ -623,6 +624,7 @@ export function TitulosPagar() {
         onClose={fecharPagamento}
         title="Informar Pagamento"
         maxWidth="max-w-2xl"
+        helpKey="titulos-pagar:pagamento"
       >
         {pagamentoTitulo && (
           <PagamentoTituloForm
@@ -644,6 +646,7 @@ export function TitulosPagar() {
         variant="danger"
         confirmLabel="Excluir"
         loading={actionLoading}
+        helpKey="titulos-pagar:excluir"
       />
 
       <ConfirmDialog
@@ -655,6 +658,7 @@ export function TitulosPagar() {
         variant="danger"
         confirmLabel="Excluir"
         loading={actionLoading}
+        helpKey="titulos-pagar:pagamento-excluir"
       />
     </Layout>
   );

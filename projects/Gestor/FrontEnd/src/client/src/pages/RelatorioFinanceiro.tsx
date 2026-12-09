@@ -299,6 +299,7 @@ function ResumoFinanceiro() {
         message="Tem certeza que deseja visualizar o relatório?"
         variant="success"
         confirmLabel="Visualizar"
+        helpKey="relatorio-financeiro:visualizar"
       />
     </div>
   );
@@ -478,6 +479,7 @@ function RelacaoContasReceber() {
         message="Tem certeza que deseja visualizar o relatório?"
         variant="success"
         confirmLabel="Visualizar"
+        helpKey="relatorio-financeiro:visualizar"
       />
     </div>
   );
@@ -657,6 +659,7 @@ function RelacaoContasPagar() {
         message="Tem certeza que deseja visualizar o relatório?"
         variant="success"
         confirmLabel="Visualizar"
+        helpKey="relatorio-financeiro:visualizar"
       />
     </div>
   );
