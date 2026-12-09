@@ -117,6 +117,7 @@ export function RelatorioFornecedores() {
         message="Tem certeza que deseja visualizar o relatório?"
         variant="success"
         confirmLabel="Visualizar"
+        helpKey="relatorio-fornecedores:visualizar"
       />
     </Layout>
   );

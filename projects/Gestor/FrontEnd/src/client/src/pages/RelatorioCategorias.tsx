@@ -164,6 +164,7 @@ export function RelatorioCategorias() {
         message="Tem certeza que deseja visualizar o relatório?"
         variant="success"
         confirmLabel="Visualizar"
+        helpKey="relatorio-categorias:visualizar"
       />
     </Layout>
   );

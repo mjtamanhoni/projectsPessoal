@@ -113,6 +113,7 @@ export function RelatorioUsuarios() {
         message="Tem certeza que deseja visualizar o relatório?"
         variant="success"
         confirmLabel="Visualizar"
+        helpKey="relatorio-usuarios:visualizar"
       />
     </Layout>
   );

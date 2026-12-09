@@ -180,7 +180,7 @@ export function EmpresaModulos() {
         </div>
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title="Gerenciar Vínculos">
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title="Gerenciar Vínculos" helpKey="empresa-modulos:gerenciar">
         <EmpresaModuloForm
           key={`em-form-${editing?.empresaId ?? 'new'}`}
           onSubmit={handleSubmit}
@@ -201,6 +201,7 @@ export function EmpresaModulos() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="empresa-modulos:excluir"
       />
     </Layout>
   );

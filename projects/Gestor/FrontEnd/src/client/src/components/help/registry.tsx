@@ -61,6 +61,15 @@ import { EmpresaRegioesAjuda } from './pages/EmpresaRegioesAjuda';
 import { EmpresaExcluirAjuda } from './pages/EmpresaExcluirAjuda';
 import { RelatorioFormulariosAjuda } from './pages/RelatorioFormulariosAjuda';
 import { RelatorioFormulariosVisualizarAjuda } from './pages/RelatorioFormulariosVisualizarAjuda';
+import { EmpresaModulosAjuda } from './pages/EmpresaModulosAjuda';
+import { EmpresaModuloGerenciarAjuda } from './pages/EmpresaModuloGerenciarAjuda';
+import { EmpresaModuloExcluirAjuda } from './pages/EmpresaModuloExcluirAjuda';
+import { RelatorioUsuariosAjuda } from './pages/RelatorioUsuariosAjuda';
+import { RelatorioClientesAjuda } from './pages/RelatorioClientesAjuda';
+import { RelatorioFornecedoresAjuda } from './pages/RelatorioFornecedoresAjuda';
+import { RelatorioCategoriasAjuda } from './pages/RelatorioCategoriasAjuda';
+import { RelatorioCadastroVisualizarAjuda } from './pages/RelatorioCadastroVisualizarAjuda';
+import { RelatorioIAAjuda } from './pages/RelatorioIAAjuda';
 
 export interface HelpEntry {
   title: string;
@@ -331,6 +340,60 @@ export const helpRegistry: Record<string, HelpEntry> = {
   'relatorio-formularios:visualizar': {
     title: 'Relação de Formulários – Visualizar',
     Content: RelatorioFormulariosVisualizarAjuda,
+  },
+
+  '/empresa-modulos': {
+    title: 'Empresa x Módulo',
+    Content: EmpresaModulosAjuda,
+  },
+  'empresa-modulos:gerenciar': {
+    title: 'Empresa x Módulo – Gerenciar Vínculos',
+    Content: EmpresaModuloGerenciarAjuda,
+  },
+  'empresa-modulos:excluir': {
+    title: 'Empresa x Módulo – Excluir',
+    Content: EmpresaModuloExcluirAjuda,
+  },
+
+  '/relatorios/cadastros/usuarios': {
+    title: 'Relação de Usuários',
+    Content: RelatorioUsuariosAjuda,
+  },
+  'relatorio-usuarios:visualizar': {
+    title: 'Relação de Usuários – Visualizar',
+    Content: RelatorioCadastroVisualizarAjuda,
+  },
+
+  '/relatorios/cadastros/clientes': {
+    title: 'Relação de Clientes',
+    Content: RelatorioClientesAjuda,
+  },
+  'relatorio-clientes:visualizar': {
+    title: 'Relação de Clientes – Visualizar',
+    Content: RelatorioCadastroVisualizarAjuda,
+  },
+
+  '/relatorios/cadastros/fornecedores': {
+    title: 'Relação de Fornecedores',
+    Content: RelatorioFornecedoresAjuda,
+  },
+  'relatorio-fornecedores:visualizar': {
+    title: 'Relação de Fornecedores – Visualizar',
+    Content: RelatorioCadastroVisualizarAjuda,
+  },
+
+  '/relatorios/cadastros/categorias': {
+    title: 'Relação de Categorias',
+    Content: RelatorioCategoriasAjuda,
+  },
+  'relatorio-categorias:visualizar': {
+    title: 'Relação de Categorias – Visualizar',
+    Content: RelatorioCadastroVisualizarAjuda,
+  },
+
+  '/relatorio-ia': {
+    title: 'Relatório IA',
+    Content: RelatorioIAAjuda,
   },
 };
 
