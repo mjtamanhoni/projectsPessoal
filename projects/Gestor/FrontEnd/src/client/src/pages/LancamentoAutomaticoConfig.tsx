@@ -169,7 +169,7 @@ export function LancamentoAutomaticoConfigPage() {
         <DataTable columns={columns} data={configs} loading={loading} error={error} emptyMessage="Nenhuma configuracao cadastrada" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Configuracao' : 'Nova Configuracao'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Configuracao' : 'Nova Configuracao'} helpKey="lancamento-automatico-config:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -193,6 +193,7 @@ export function LancamentoAutomaticoConfigPage() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="lancamento-automatico-config:excluir"
       />
     </Layout>
   );

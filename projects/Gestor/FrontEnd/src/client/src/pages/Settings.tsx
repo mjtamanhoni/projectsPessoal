@@ -1427,6 +1427,7 @@ export function Settings() {
         confirmLabel="Sim, limpar dados"
         variant="danger"
         loading={cleaning}
+        helpKey="settings:limpar"
       />
     </Layout>
   );

@@ -163,6 +163,7 @@ export function PermissoesFormulario() {
         isOpen={modalOpen}
         onClose={() => { setModalOpen(false); setEditingVinculo(null); }}
         title={`Permissões: ${editingVinculo?.usuarioNome || (editingVinculo ? getUsuarioNome(editingVinculo.usuarioId) : '')} → ${editingVinculo?.formularioNome || (editingVinculo ? getFormularioNome(editingVinculo.formularioId) : '')}`}
+        helpKey="permissoes-formulario:gerenciar"
       >
         <div className="space-y-4">
           <p className="text-sm text-text-secondary">

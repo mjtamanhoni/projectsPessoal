@@ -265,7 +265,7 @@ export function Modulos() {
         <DataTable columns={columns} data={modulos} loading={loading} error={error} emptyMessage="Nenhum modulo cadastrado" renderSubComponent={renderSubComponent} />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Modulo' : 'Novo Modulo'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Modulo' : 'Novo Modulo'} helpKey="modulos:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -278,7 +278,7 @@ export function Modulos() {
         )}
       </Modal>
 
-      <Modal isOpen={vfModalOpen} onClose={() => { setVfModalOpen(false); setVfModuloId(null); }} title="Vincular Formularios">
+      <Modal isOpen={vfModalOpen} onClose={() => { setVfModalOpen(false); setVfModuloId(null); }} title="Vincular Formularios" helpKey="modulos:vincular">
         <div className="space-y-4">
           <p className="text-sm text-text-secondary">Selecione os formularios que fazem parte deste modulo:</p>
           <div className="max-h-60 overflow-y-auto border border-border-primary rounded-lg p-3 space-y-1">
@@ -319,6 +319,7 @@ export function Modulos() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="modulos:excluir"
       />
     </Layout>
   );

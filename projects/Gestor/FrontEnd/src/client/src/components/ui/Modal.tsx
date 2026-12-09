@@ -38,9 +38,9 @@ export function Modal({
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className={`modal-content ${maxWidth}`} onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
-          <div className="flex items-center gap-1">
+        <div className="sticky top-0 z-10 -mx-6 -mt-6 mb-6 flex items-center justify-between gap-3 border-b border-border-subtle bg-bg-card px-6 py-4">
+          <h2 className="min-w-0 truncate text-xl font-semibold text-text-primary">{title}</h2>
+          <div className="flex shrink-0 items-center gap-1">
             {headerActions}
             {helpKey && (
               <button

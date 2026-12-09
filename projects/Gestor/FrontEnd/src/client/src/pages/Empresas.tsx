@@ -444,7 +444,7 @@ export function Empresas() {
         <DataTable columns={columns} data={empresasFiltradas} loading={loading} error={error} emptyMessage="Nenhuma empresa cadastrada" renderSubComponent={renderSubComponent} />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Empresa' : 'Nova Empresa'} maxWidth="max-w-xl">
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Empresa' : 'Nova Empresa'} maxWidth="max-w-xl" helpKey="empresas:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -457,7 +457,7 @@ export function Empresas() {
         )}
       </Modal>
 
-      <Modal isOpen={emModalOpen} onClose={() => { setEmModalOpen(false); setEmEmpresaId(null); }} title="Vincular Modulos">
+      <Modal isOpen={emModalOpen} onClose={() => { setEmModalOpen(false); setEmEmpresaId(null); }} title="Vincular Modulos" helpKey="empresas:vincular">
         <div className="space-y-4">
           <p className="text-sm text-text-secondary">Selecione os modulos disponiveis para esta empresa:</p>
           <div className="max-h-60 overflow-y-auto border border-border-primary rounded-lg p-3 space-y-1">
@@ -491,6 +491,7 @@ export function Empresas() {
         onClose={() => { setTokenModal(false); setTokenGerado(null); setTokenEmpresa(null); }}
         title="Token de primeiro acesso"
         maxWidth="max-w-lg"
+        helpKey="empresas:token"
       >
         <div className="space-y-4">
           <p className="text-sm text-text-secondary">
@@ -556,6 +557,7 @@ export function Empresas() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="empresas:excluir"
       />
     </Layout>
   );

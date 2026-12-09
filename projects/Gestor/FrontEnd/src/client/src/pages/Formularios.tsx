@@ -128,7 +128,7 @@ export function Formularios() {
         <DataTable columns={columns} data={formularios} loading={loading} error={error} emptyMessage="Nenhum formulario cadastrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Formulario' : 'Novo Formulario'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Formulario' : 'Novo Formulario'} helpKey="formularios:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -150,6 +150,7 @@ export function Formularios() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="formularios:excluir"
       />
     </Layout>
   );

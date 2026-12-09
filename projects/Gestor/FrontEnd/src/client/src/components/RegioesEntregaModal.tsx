@@ -178,7 +178,7 @@ export function RegioesEntregaModal({ isOpen, onClose, empresaId, empresaNome }:
   }, [selecionados]);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Regiões de entrega" maxWidth="max-w-6xl">
+    <Modal isOpen={isOpen} onClose={onClose} title="Regiões de entrega" maxWidth="max-w-6xl" helpKey="empresas:regioes">
       <div className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">

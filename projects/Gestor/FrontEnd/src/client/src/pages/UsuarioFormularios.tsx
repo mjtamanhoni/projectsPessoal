@@ -143,7 +143,7 @@ export function UsuarioFormularios() {
         <DataTable columns={columns} data={itens} loading={loading} error={error} emptyMessage="Nenhum vinculo cadastrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Vinculo' : 'Novo Vinculo'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Vinculo' : 'Novo Vinculo'} helpKey="usuario-formularios:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -167,6 +167,7 @@ export function UsuarioFormularios() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="usuario-formularios:excluir"
       />
     </Layout>
   );

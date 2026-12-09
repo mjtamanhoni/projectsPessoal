@@ -111,6 +111,7 @@ export function RelatorioFormularios() {
         message="Tem certeza que deseja visualizar o relatório?"
         variant="success"
         confirmLabel="Visualizar"
+        helpKey="relatorio-formularios:visualizar"
       />
     </Layout>
   );

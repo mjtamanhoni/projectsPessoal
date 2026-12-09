@@ -40,7 +40,7 @@ export function HelpDialog({ helpKey, onClose }: HelpDialogProps) {
       }}
     >
       <div className="modal-content max-w-3xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-6">
+        <div className="help-dialog-header sticky top-0 z-10 -mx-6 -mt-6 mb-6 flex items-center justify-between gap-3 border-b border-border-subtle bg-bg-card px-6 py-4">
           <div className="flex items-center gap-3 min-w-0">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-light text-accent-primary">
               <HelpCircle size={20} />

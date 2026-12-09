@@ -149,7 +149,7 @@ export function ModuloFormularios() {
         <DataTable columns={groupedColumns} data={data} loading={loading} error={error} emptyMessage="Nenhum vinculo cadastrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title="Gerenciar Vinculos">
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title="Gerenciar Vinculos" helpKey="modulo-formularios:gerenciar">
         <ModuloFormularioForm
           key={`mf-form-${editing?.moduloId ?? 'new'}`}
           onSubmit={handleSubmit}
@@ -170,6 +170,7 @@ export function ModuloFormularios() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="modulo-formularios:excluir"
       />
     </Layout>
   );

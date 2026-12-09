@@ -33,6 +33,34 @@ import { FormaPagamentoExcluirAjuda } from './pages/FormaPagamentoExcluirAjuda';
 import { CondicoesPagamentoAjuda } from './pages/CondicoesPagamentoAjuda';
 import { CondicaoPagamentoFormAjuda } from './pages/CondicaoPagamentoFormAjuda';
 import { CondicaoPagamentoExcluirAjuda } from './pages/CondicaoPagamentoExcluirAjuda';
+import { SettingsAjuda } from './pages/SettingsAjuda';
+import { SettingsLimparAjuda } from './pages/SettingsLimparAjuda';
+import { LancamentosAutomaticosAjuda } from './pages/LancamentosAutomaticosAjuda';
+import { LancamentoAutomaticoConfigFormAjuda } from './pages/LancamentoAutomaticoConfigFormAjuda';
+import { LancamentoAutomaticoConfigExcluirAjuda } from './pages/LancamentoAutomaticoConfigExcluirAjuda';
+import { PermissoesFormularioAjuda } from './pages/PermissoesFormularioAjuda';
+import { PermissoesFormularioGerenciarAjuda } from './pages/PermissoesFormularioGerenciarAjuda';
+import { UsuarioFormulariosAjuda } from './pages/UsuarioFormulariosAjuda';
+import { UsuarioFormularioFormAjuda } from './pages/UsuarioFormularioFormAjuda';
+import { UsuarioFormularioExcluirAjuda } from './pages/UsuarioFormularioExcluirAjuda';
+import { ModulosAjuda } from './pages/ModulosAjuda';
+import { ModuloFormAjuda } from './pages/ModuloFormAjuda';
+import { ModuloVincularFormulariosAjuda } from './pages/ModuloVincularFormulariosAjuda';
+import { ModuloExcluirAjuda } from './pages/ModuloExcluirAjuda';
+import { FormulariosAjuda } from './pages/FormulariosAjuda';
+import { FormularioFormAjuda } from './pages/FormularioFormAjuda';
+import { FormularioExcluirAjuda } from './pages/FormularioExcluirAjuda';
+import { ModuloFormulariosAjuda } from './pages/ModuloFormulariosAjuda';
+import { ModuloFormulariosGerenciarAjuda } from './pages/ModuloFormulariosGerenciarAjuda';
+import { ModuloFormularioExcluirAjuda } from './pages/ModuloFormularioExcluirAjuda';
+import { EmpresasAjuda } from './pages/EmpresasAjuda';
+import { EmpresaFormAjuda } from './pages/EmpresaFormAjuda';
+import { EmpresaVincularModulosAjuda } from './pages/EmpresaVincularModulosAjuda';
+import { EmpresaTokenAjuda } from './pages/EmpresaTokenAjuda';
+import { EmpresaRegioesAjuda } from './pages/EmpresaRegioesAjuda';
+import { EmpresaExcluirAjuda } from './pages/EmpresaExcluirAjuda';
+import { RelatorioFormulariosAjuda } from './pages/RelatorioFormulariosAjuda';
+import { RelatorioFormulariosVisualizarAjuda } from './pages/RelatorioFormulariosVisualizarAjuda';
 
 export interface HelpEntry {
   title: string;
@@ -182,6 +210,127 @@ export const helpRegistry: Record<string, HelpEntry> = {
   'condicoes-pagamento:excluir': {
     title: 'Condição de Pagamento – Excluir',
     Content: CondicaoPagamentoExcluirAjuda,
+  },
+
+  '/settings': {
+    title: 'Configurações',
+    Content: SettingsAjuda,
+  },
+  'settings:limpar': {
+    title: 'Configurações – Limpar Dados',
+    Content: SettingsLimparAjuda,
+  },
+
+  '/lancamento-automatico-config': {
+    title: 'Lançamentos Automáticos',
+    Content: LancamentosAutomaticosAjuda,
+  },
+  'lancamento-automatico-config:form': {
+    title: 'Lançamento Automático – Inserir/Editar',
+    Content: LancamentoAutomaticoConfigFormAjuda,
+  },
+  'lancamento-automatico-config:excluir': {
+    title: 'Lançamento Automático – Excluir',
+    Content: LancamentoAutomaticoConfigExcluirAjuda,
+  },
+
+  '/permissoes-formulario': {
+    title: 'Permissões por Formulário',
+    Content: PermissoesFormularioAjuda,
+  },
+  'permissoes-formulario:gerenciar': {
+    title: 'Permissões – Gerenciar',
+    Content: PermissoesFormularioGerenciarAjuda,
+  },
+
+  '/usuario-formularios': {
+    title: 'Usuário x Formulário',
+    Content: UsuarioFormulariosAjuda,
+  },
+  'usuario-formularios:form': {
+    title: 'Usuário x Formulário – Inserir/Editar',
+    Content: UsuarioFormularioFormAjuda,
+  },
+  'usuario-formularios:excluir': {
+    title: 'Usuário x Formulário – Excluir',
+    Content: UsuarioFormularioExcluirAjuda,
+  },
+
+  '/modulos': {
+    title: 'Módulos',
+    Content: ModulosAjuda,
+  },
+  'modulos:form': {
+    title: 'Módulo – Inserir/Editar',
+    Content: ModuloFormAjuda,
+  },
+  'modulos:vincular': {
+    title: 'Módulo – Vincular Formulários',
+    Content: ModuloVincularFormulariosAjuda,
+  },
+  'modulos:excluir': {
+    title: 'Módulo – Excluir',
+    Content: ModuloExcluirAjuda,
+  },
+
+  '/formularios': {
+    title: 'Formulários',
+    Content: FormulariosAjuda,
+  },
+  'formularios:form': {
+    title: 'Formulário – Inserir/Editar',
+    Content: FormularioFormAjuda,
+  },
+  'formularios:excluir': {
+    title: 'Formulário – Excluir',
+    Content: FormularioExcluirAjuda,
+  },
+
+  '/modulo-formularios': {
+    title: 'Módulo x Formulário',
+    Content: ModuloFormulariosAjuda,
+  },
+  'modulo-formularios:gerenciar': {
+    title: 'Módulo x Formulário – Gerenciar',
+    Content: ModuloFormulariosGerenciarAjuda,
+  },
+  'modulo-formularios:excluir': {
+    title: 'Módulo x Formulário – Excluir',
+    Content: ModuloFormularioExcluirAjuda,
+  },
+
+  '/empresas': {
+    title: 'Empresas',
+    Content: EmpresasAjuda,
+  },
+  'empresas:form': {
+    title: 'Empresa – Inserir/Editar',
+    Content: EmpresaFormAjuda,
+  },
+  'empresas:vincular': {
+    title: 'Empresa – Vincular Módulos',
+    Content: EmpresaVincularModulosAjuda,
+  },
+  'empresas:token': {
+    title: 'Empresa – Token de Primeiro Acesso',
+    Content: EmpresaTokenAjuda,
+  },
+  'empresas:regioes': {
+    title: 'Empresa – Regiões de Entrega',
+    Content: EmpresaRegioesAjuda,
+  },
+  'empresas:excluir': {
+    title: 'Empresa – Excluir',
+    Content: EmpresaExcluirAjuda,
+  },
+
+  '/relatorios/cadastros/formularios': {
+    title: 'Relação de Formulários',
+    Content: RelatorioFormulariosAjuda,
+  },
+  'relatorio-formularios:visualizar': {
+    title: 'Relação de Formulários – Visualizar',
+    Content: RelatorioFormulariosVisualizarAjuda,
   },
 };
 
