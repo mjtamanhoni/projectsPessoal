@@ -189,7 +189,7 @@ export function Fornecedores() {
         <DataTable columns={columns} data={fornecedoresFiltrados} loading={loading} error={error} emptyMessage="Nenhum fornecedor cadastrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Fornecedor' : 'Novo Fornecedor'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Fornecedor' : 'Novo Fornecedor'} helpKey="fornecedores:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -211,6 +211,7 @@ export function Fornecedores() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="fornecedores:excluir"
       />
     </Layout>
   );

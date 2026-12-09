@@ -184,7 +184,7 @@ export function BandeiraCartaoPage() {
         <DataTable columns={columns} data={bandeirasFiltradas} loading={loading} error={error} emptyMessage="Nenhuma bandeira de cartao cadastrada" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Bandeira de Cartao' : 'Nova Bandeira de Cartao'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Bandeira de Cartao' : 'Nova Bandeira de Cartao'} helpKey="bandeiras-cartao:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -206,6 +206,7 @@ export function BandeiraCartaoPage() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="bandeiras-cartao:excluir"
       />
     </Layout>
   );

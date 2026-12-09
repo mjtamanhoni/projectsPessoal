@@ -211,7 +211,7 @@ export function CondicoesPagamento() {
         <DataTable columns={columns} data={filtrados} loading={loading} error={error} emptyMessage="Nenhuma condicao cadastrada" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Condicao' : 'Nova Condicao'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Condicao' : 'Nova Condicao'} helpKey="condicoes-pagamento:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -233,6 +233,7 @@ export function CondicoesPagamento() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="condicoes-pagamento:excluir"
       />
     </Layout>
   );

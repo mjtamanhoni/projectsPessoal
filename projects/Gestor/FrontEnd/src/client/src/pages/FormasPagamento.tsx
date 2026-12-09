@@ -310,7 +310,7 @@ export function FormasPagamento() {
         />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Forma de Pagamento' : 'Nova Forma de Pagamento'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Forma de Pagamento' : 'Nova Forma de Pagamento'} helpKey="formas-pagamento:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -328,6 +328,7 @@ export function FormasPagamento() {
         isOpen={condicaoModalOpen}
         onClose={() => setCondicaoModalOpen(false)}
         title="Gerenciar Condicoes de Pagamento"
+        helpKey="formas-pagamento:condicoes"
       >
         <div className="space-y-4">
           <p className="text-sm text-text-secondary">
@@ -385,6 +386,7 @@ export function FormasPagamento() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="formas-pagamento:excluir"
       />
     </Layout>
   );

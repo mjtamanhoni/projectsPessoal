@@ -465,7 +465,7 @@ export function Usuarios() {
         <DataTable columns={columns} data={usuariosFiltrados} loading={loading} error={error} emptyMessage="Nenhum usuario cadastrado" renderSubComponent={renderSubComponent} />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Usuario' : 'Novo Usuario'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Usuario' : 'Novo Usuario'} helpKey="usuarios:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -478,7 +478,7 @@ export function Usuarios() {
         )}
       </Modal>
 
-      <Modal isOpen={senhaModalOpen} onClose={() => { setSenhaModalOpen(false); setSelectedUsuario(null); }} title={isSuperadmin ? 'Redefinir Senha' : 'Alterar Senha'}>
+      <Modal isOpen={senhaModalOpen} onClose={() => { setSenhaModalOpen(false); setSelectedUsuario(null); }} title={isSuperadmin ? 'Redefinir Senha' : 'Alterar Senha'} helpKey="usuarios:senha">
         {selectedUsuario && (
           <UsuarioSenhaForm
             onSubmit={handleSenhaSubmit}
@@ -490,7 +490,7 @@ export function Usuarios() {
         )}
       </Modal>
 
-      <Modal isOpen={pinModalOpen} onClose={() => { setPinModalOpen(false); setSelectedUsuario(null); }} title="Alterar PIN">
+      <Modal isOpen={pinModalOpen} onClose={() => { setPinModalOpen(false); setSelectedUsuario(null); }} title="Alterar PIN" helpKey="usuarios:pin">
         {selectedUsuario && (
           <UsuarioPinForm
             onSubmit={handlePinSubmit}
@@ -501,7 +501,7 @@ export function Usuarios() {
         )}
       </Modal>
 
-      <Modal isOpen={ufModalOpen} onClose={() => { setUfModalOpen(false); setUfEditing(null); setUfUsuarioId(null); }} title={ufEditing ? 'Editar Vinculo' : 'Novo Vinculo'}>
+      <Modal isOpen={ufModalOpen} onClose={() => { setUfModalOpen(false); setUfEditing(null); setUfUsuarioId(null); }} title={ufEditing ? 'Editar Vinculo' : 'Novo Vinculo'} helpKey="usuarios:vinculo">
         <UsuarioFormularioForm
           key={`uf-form-${ufEditing?.id ?? ufEditing?.codigo ?? 'new'}`}
           onSubmit={handleUfSubmit}
@@ -521,6 +521,7 @@ export function Usuarios() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="usuarios:excluir"
       />
 
       <ConfirmDialog
@@ -532,6 +533,7 @@ export function Usuarios() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deletingUf}
+        helpKey="usuarios:vinculo-excluir"
       />
 
       <ConfirmDialog
@@ -547,6 +549,7 @@ export function Usuarios() {
         variant="warning"
         confirmLabel="Sim, alterar"
         loading={alterandoCredencial}
+        helpKey="usuarios:credencial"
       />
     </Layout>
   );

@@ -175,7 +175,7 @@ export function Marcas() {
         <DataTable columns={columns} data={marcasFiltradas} loading={loading} error={error} emptyMessage="Nenhuma marca cadastrada" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Marca' : 'Nova Marca'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Marca' : 'Nova Marca'} helpKey="marcas:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -197,6 +197,7 @@ export function Marcas() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="marcas:excluir"
       />
     </Layout>
   );

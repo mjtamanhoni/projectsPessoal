@@ -235,7 +235,7 @@ export function Clientes() {
         <DataTable columns={columns} data={clientesFiltrados} loading={loading} error={error} emptyMessage="Nenhum cliente cadastrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Cliente' : 'Novo Cliente'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Cliente' : 'Novo Cliente'} helpKey="clientes:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -257,6 +257,7 @@ export function Clientes() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="clientes:excluir"
       />
     </Layout>
   );
