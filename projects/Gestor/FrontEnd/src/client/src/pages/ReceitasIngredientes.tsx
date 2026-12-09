@@ -152,7 +152,7 @@ export function ReceitasIngredientes() {
         <DataTable columns={columns} data={ingredientes} loading={loading} error={error} emptyMessage="Nenhum ingrediente cadastrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Ingrediente' : 'Novo Ingrediente'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Ingrediente' : 'Novo Ingrediente'} helpKey="receitas-ingredientes:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -170,6 +170,7 @@ export function ReceitasIngredientes() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Ingrediente"
+        helpKey="receitas-ingredientes:excluir"
         message="Tem certeza que deseja excluir este ingrediente? Esta ação não pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"

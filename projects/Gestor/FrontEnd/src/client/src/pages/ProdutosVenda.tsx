@@ -364,7 +364,7 @@ export function ProdutosVenda() {
         <DataTable columns={columns} data={produtosFiltrados} loading={loading} error={error} emptyMessage="Nenhum produto de venda cadastrado" renderSubComponent={renderSubComponent} />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Produto de Venda' : 'Novo Produto de Venda'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Produto de Venda' : 'Novo Produto de Venda'} helpKey="produtos-venda:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -377,7 +377,7 @@ export function ProdutosVenda() {
         )}
       </Modal>
 
-      <Modal isOpen={piModalOpen} onClose={() => { setPiModalOpen(false); setPiEditing(null); setPiProdutoId(null); }} title={piEditing ? 'Editar Item' : 'Novo Item'}>
+      <Modal isOpen={piModalOpen} onClose={() => { setPiModalOpen(false); setPiEditing(null); setPiProdutoId(null); }} title={piEditing ? 'Editar Item' : 'Novo Item'} helpKey="produtos-venda:item">
         <ProdutoVendaItemForm
           key={`pvi-form-${piEditing?.id ?? piEditing?.codigo ?? 'new'}`}
           onSubmit={handlePiSubmit}
@@ -393,6 +393,7 @@ export function ProdutosVenda() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Produto de Venda"
+        helpKey="produtos-venda:excluir"
         message="Tem certeza que deseja excluir este produto de venda? Os itens vinculados também serão excluídos."
         variant="danger"
         confirmLabel="Excluir"
@@ -404,6 +405,7 @@ export function ProdutosVenda() {
         onClose={() => setConfirmDeletePi(null)}
         onConfirm={handleDeletePi}
         title="Excluir Item"
+        helpKey="produtos-venda:item-excluir"
         message="Tem certeza que deseja excluir este item?"
         variant="danger"
         confirmLabel="Excluir"

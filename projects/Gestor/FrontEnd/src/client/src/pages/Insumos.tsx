@@ -240,7 +240,7 @@ export function Insumos() {
         <DataTable columns={columns} data={insumosFiltrados} loading={loading} error={error} emptyMessage="Nenhum insumo cadastrado" />
       </Card>
 
-      <Modal isOpen={recalcOpen} onClose={() => { setRecalcOpen(false); setRecalcInsumoId(''); }} title="Recalcular Insumos">
+      <Modal isOpen={recalcOpen} onClose={() => { setRecalcOpen(false); setRecalcInsumoId(''); }} title="Recalcular Insumos" helpKey="insumos:recalcular">
         <div className="space-y-4">
           <p className="text-sm text-text-secondary">
             Recalcula o estoque (compras - produções - perdas) e o custo médio com base nos itens das compras.
@@ -272,7 +272,7 @@ export function Insumos() {
         </div>
       </Modal>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Insumo' : 'Novo Insumo'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Insumo' : 'Novo Insumo'} helpKey="insumos:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -290,6 +290,7 @@ export function Insumos() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Insumo"
+        helpKey="insumos:excluir"
         message="Tem certeza que deseja excluir este insumo? Esta ação não pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"

@@ -163,7 +163,7 @@ export function CustosAdicionais() {
         <DataTable columns={columns} data={tiposFiltrados} loading={loading} error={error} emptyMessage="Nenhum tipo de custo cadastrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Tipo de Custo' : 'Novo Tipo de Custo'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Tipo de Custo' : 'Novo Tipo de Custo'} helpKey="custos-adicionais:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -181,6 +181,7 @@ export function CustosAdicionais() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Tipo de Custo"
+        helpKey="custos-adicionais:excluir"
         message="Tem certeza que deseja excluir este tipo de custo? Esta ação não pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"

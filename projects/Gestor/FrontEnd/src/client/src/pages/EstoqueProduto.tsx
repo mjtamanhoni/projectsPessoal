@@ -149,7 +149,7 @@ export function EstoqueProduto() {
         <DataTable columns={columns} data={estoques} loading={loading} error={error} emptyMessage="Nenhum registro de estoque encontrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Estoque' : 'Novo Lançamento'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Estoque' : 'Novo Lançamento'} helpKey="estoque-produto:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -168,6 +168,7 @@ export function EstoqueProduto() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Registro"
+        helpKey="estoque-produto:excluir"
         message="Tem certeza que deseja excluir este registro? Esta ação não pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"

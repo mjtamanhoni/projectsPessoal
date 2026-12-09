@@ -679,7 +679,7 @@ export function Encomendas() {
         />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Encomenda' : 'Nova Encomenda'} maxWidth="max-w-2xl">
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Encomenda' : 'Nova Encomenda'} helpKey="encomendas:form" maxWidth="max-w-2xl">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -697,7 +697,7 @@ export function Encomendas() {
         )}
       </Modal>
 
-      <Modal isOpen={etapa !== null} onClose={() => setEtapa(null)} title="Alterar Etapa da Encomenda" maxWidth="max-w-lg">
+      <Modal isOpen={etapa !== null} onClose={() => setEtapa(null)} title="Alterar Etapa da Encomenda" helpKey="encomendas:etapa" maxWidth="max-w-lg">
         {etapa && (
           <div className="space-y-4">
             <p className="text-sm text-text-secondary">
@@ -755,7 +755,7 @@ export function Encomendas() {
 
       <CupomVendaModal venda={cupomVenda} onClose={() => setCupomVenda(null)} clientes={clientes} />
 
-      <Modal isOpen={viewEncomenda !== null} onClose={() => setViewEncomenda(null)} title="Detalhes da Encomenda" maxWidth="max-w-2xl">
+      <Modal isOpen={viewEncomenda !== null} onClose={() => setViewEncomenda(null)} title="Detalhes da Encomenda" helpKey="encomendas:detalhes" maxWidth="max-w-2xl">
         {viewEncomenda && (
           <div className="p-4 space-y-4">
             {viewLoading && (
@@ -908,6 +908,7 @@ export function Encomendas() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Encomenda"
+        helpKey="encomendas:excluir"
         message="Tem certeza que deseja excluir esta encomenda? Esta acao nao pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"

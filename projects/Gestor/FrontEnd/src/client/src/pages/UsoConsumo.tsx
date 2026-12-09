@@ -165,7 +165,7 @@ export function UsoConsumoPage() {
         <DataTable columns={columns} data={consumosFiltrados} loading={loading} error={error} emptyMessage="Nenhum uso/consumo registrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Uso/Consumo' : 'Novo Uso/Consumo'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Uso/Consumo' : 'Novo Uso/Consumo'} helpKey="uso-consumo:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -183,6 +183,7 @@ export function UsoConsumoPage() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Uso/Consumo"
+        helpKey="uso-consumo:excluir"
         message="Tem certeza que deseja excluir este registro?"
         variant="danger"
         confirmLabel="Excluir"

@@ -165,7 +165,7 @@ export function PerdasProduto() {
         <DataTable columns={columns} data={perdasFiltradas} loading={loading} error={error} emptyMessage="Nenhuma perda registrada" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Perda' : 'Nova Perda'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Perda' : 'Nova Perda'} helpKey="perdas-produto:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -183,6 +183,7 @@ export function PerdasProduto() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Perda"
+        helpKey="perdas-produto:excluir"
         message="Tem certeza que deseja excluir este registro?"
         variant="danger"
         confirmLabel="Excluir"

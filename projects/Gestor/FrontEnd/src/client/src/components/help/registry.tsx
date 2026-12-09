@@ -107,6 +107,76 @@ import { HoraAbatidaExcluirAjuda } from './pages/HoraAbatidaExcluirAjuda';
 import { HorasExcedidasAjuda } from './pages/HorasExcedidasAjuda';
 import { HoraExcedidaAjusteAjuda } from './pages/HoraExcedidaAjusteAjuda';
 import { HoraExcedidaRemoverAjuda } from './pages/HoraExcedidaRemoverAjuda';
+import { ProducaoDashboardAjuda } from './pages/ProducaoDashboardAjuda';
+import { InsumosAjuda } from './pages/InsumosAjuda';
+import { InsumosRecalcularAjuda } from './pages/InsumosRecalcularAjuda';
+import { InsumoFormAjuda } from './pages/InsumoFormAjuda';
+import { InsumoExcluirAjuda } from './pages/InsumoExcluirAjuda';
+import { ProdutoClassificacoesAjuda } from './pages/ProdutoClassificacoesAjuda';
+import { ProdutoClassificacaoFormAjuda } from './pages/ProdutoClassificacaoFormAjuda';
+import { ProdutoClassificacaoExcluirAjuda } from './pages/ProdutoClassificacaoExcluirAjuda';
+import { ComprasInsumoAjuda } from './pages/ComprasInsumoAjuda';
+import { CompraInsumoFormAjuda } from './pages/CompraInsumoFormAjuda';
+import { CompraInsumoExcluirAjuda } from './pages/CompraInsumoExcluirAjuda';
+import { ProdutosFabricadosAjuda } from './pages/ProdutosFabricadosAjuda';
+import { ProdutoFabricadoFormAjuda } from './pages/ProdutoFabricadoFormAjuda';
+import { ProdutoFabricadoIngredienteAjuda } from './pages/ProdutoFabricadoIngredienteAjuda';
+import { ProdutoFabricadoExcluirAjuda } from './pages/ProdutoFabricadoExcluirAjuda';
+import { ProdutoFabricadoIngredienteExcluirAjuda } from './pages/ProdutoFabricadoIngredienteExcluirAjuda';
+import { ReceitasIngredientesAjuda } from './pages/ReceitasIngredientesAjuda';
+import { ReceitaIngredienteFormAjuda } from './pages/ReceitaIngredienteFormAjuda';
+import { ReceitaIngredienteExcluirAjuda } from './pages/ReceitaIngredienteExcluirAjuda';
+import { CustosAdicionaisAjuda } from './pages/CustosAdicionaisAjuda';
+import { CustoAdicionalTipoFormAjuda } from './pages/CustoAdicionalTipoFormAjuda';
+import { CustoAdicionalTipoExcluirAjuda } from './pages/CustoAdicionalTipoExcluirAjuda';
+import { AdicionaisAjuda } from './pages/AdicionaisAjuda';
+import { AdicionalFormAjuda } from './pages/AdicionalFormAjuda';
+import { AdicionalClassificacaoAjuda } from './pages/AdicionalClassificacaoAjuda';
+import { AdicionalExcluirAjuda } from './pages/AdicionalExcluirAjuda';
+import { AdicionalClassificacaoExcluirAjuda } from './pages/AdicionalClassificacaoExcluirAjuda';
+import { ProdutosVendaAjuda } from './pages/ProdutosVendaAjuda';
+import { ProdutoVendaFormAjuda } from './pages/ProdutoVendaFormAjuda';
+import { ProdutoVendaItemFormAjuda } from './pages/ProdutoVendaItemFormAjuda';
+import { ProdutoVendaExcluirAjuda } from './pages/ProdutoVendaExcluirAjuda';
+import { ProdutoVendaItemExcluirAjuda } from './pages/ProdutoVendaItemExcluirAjuda';
+import { FabricacoesAjuda } from './pages/FabricacoesAjuda';
+import { FabricacaoFormAjuda } from './pages/FabricacaoFormAjuda';
+import { FabricacaoCustoAjuda } from './pages/FabricacaoCustoAjuda';
+import { FabricacaoExcluirAjuda } from './pages/FabricacaoExcluirAjuda';
+import { FabricacaoCustoExcluirAjuda } from './pages/FabricacaoCustoExcluirAjuda';
+import { VendasProdutoAjuda } from './pages/VendasProdutoAjuda';
+import { VendaProdutoFormAjuda } from './pages/VendaProdutoFormAjuda';
+import { VendaProdutoReceberAjuda } from './pages/VendaProdutoReceberAjuda';
+import { VendaProdutoRevisaoAjuda } from './pages/VendaProdutoRevisaoAjuda';
+import { VendaProdutoExcluirAjuda } from './pages/VendaProdutoExcluirAjuda';
+import { EncomendasAjuda } from './pages/EncomendasAjuda';
+import { EncomendaFormAjuda } from './pages/EncomendaFormAjuda';
+import { EncomendaEtapaAjuda } from './pages/EncomendaEtapaAjuda';
+import { EncomendaDetalhesAjuda } from './pages/EncomendaDetalhesAjuda';
+import { EncomendaExcluirAjuda } from './pages/EncomendaExcluirAjuda';
+import { AcompanharEncomendasAjuda } from './pages/AcompanharEncomendasAjuda';
+import { AcompanharDetalhesAjuda } from './pages/AcompanharDetalhesAjuda';
+import { AcompanharRelatorioAjuda } from './pages/AcompanharRelatorioAjuda';
+import { EstoqueInsumoAjuda } from './pages/EstoqueInsumoAjuda';
+import { EstoqueInsumoFormAjuda } from './pages/EstoqueInsumoFormAjuda';
+import { EstoqueInsumoExcluirAjuda } from './pages/EstoqueInsumoExcluirAjuda';
+import { EstoqueProdutoAjuda } from './pages/EstoqueProdutoAjuda';
+import { EstoqueProdutoFormAjuda } from './pages/EstoqueProdutoFormAjuda';
+import { EstoqueProdutoExcluirAjuda } from './pages/EstoqueProdutoExcluirAjuda';
+import { PerdasInsumoAjuda } from './pages/PerdasInsumoAjuda';
+import { PerdaInsumoFormAjuda } from './pages/PerdaInsumoFormAjuda';
+import { PerdaInsumoExcluirAjuda } from './pages/PerdaInsumoExcluirAjuda';
+import { PerdasProdutoAjuda } from './pages/PerdasProdutoAjuda';
+import { PerdaProdutoFormAjuda } from './pages/PerdaProdutoFormAjuda';
+import { PerdaProdutoExcluirAjuda } from './pages/PerdaProdutoExcluirAjuda';
+import { UsoConsumoAjuda } from './pages/UsoConsumoAjuda';
+import { UsoConsumoFormAjuda } from './pages/UsoConsumoFormAjuda';
+import { UsoConsumoExcluirAjuda } from './pages/UsoConsumoExcluirAjuda';
+import { RelatorioInsumosAjuda } from './pages/RelatorioInsumosAjuda';
+import { RelatorioProdutosFabricadosAjuda } from './pages/RelatorioProdutosFabricadosAjuda';
+import { RelatorioFabricacoesAjuda } from './pages/RelatorioFabricacoesAjuda';
+import { RelatorioVendasProdutoAjuda } from './pages/RelatorioVendasProdutoAjuda';
+import { RelatorioProducaoVisualizarAjuda } from './pages/RelatorioProducaoVisualizarAjuda';
 
 export interface HelpEntry {
   title: string;
@@ -594,6 +664,317 @@ export const helpRegistry: Record<string, HelpEntry> = {
   'excedidas:remover': {
     title: 'Horas Excedidas – Remover Ajuste',
     Content: HoraExcedidaRemoverAjuda,
+  },
+
+  '/producao-dashboard': {
+    title: 'Dashboard Produção',
+    Content: ProducaoDashboardAjuda,
+  },
+
+  '/insumos': {
+    title: 'Insumos',
+    Content: InsumosAjuda,
+  },
+  'insumos:recalcular': {
+    title: 'Insumos – Recalcular Estoque e Custo Médio',
+    Content: InsumosRecalcularAjuda,
+  },
+  'insumos:form': {
+    title: 'Insumo – Inserir/Editar',
+    Content: InsumoFormAjuda,
+  },
+  'insumos:excluir': {
+    title: 'Insumo – Excluir',
+    Content: InsumoExcluirAjuda,
+  },
+
+  '/produto-classificacao': {
+    title: 'Classificação de Produtos',
+    Content: ProdutoClassificacoesAjuda,
+  },
+  'produto-classificacao:form': {
+    title: 'Classificação de Produto – Inserir/Editar',
+    Content: ProdutoClassificacaoFormAjuda,
+  },
+  'produto-classificacao:excluir': {
+    title: 'Classificação de Produto – Excluir',
+    Content: ProdutoClassificacaoExcluirAjuda,
+  },
+
+  '/compras-insumo': {
+    title: 'Compras de Insumos',
+    Content: ComprasInsumoAjuda,
+  },
+  'compras-insumo:form': {
+    title: 'Compra de Insumo – Inserir/Editar',
+    Content: CompraInsumoFormAjuda,
+  },
+  'compras-insumo:excluir': {
+    title: 'Compra de Insumo – Excluir',
+    Content: CompraInsumoExcluirAjuda,
+  },
+
+  '/produtos-fabricados': {
+    title: 'Produtos Fabricados',
+    Content: ProdutosFabricadosAjuda,
+  },
+  'produtos-fabricados:form': {
+    title: 'Produto Fabricado – Inserir/Editar',
+    Content: ProdutoFabricadoFormAjuda,
+  },
+  'produtos-fabricados:ingrediente': {
+    title: 'Produto Fabricado – Ingrediente Inserir/Editar',
+    Content: ProdutoFabricadoIngredienteAjuda,
+  },
+  'produtos-fabricados:excluir': {
+    title: 'Produto Fabricado – Excluir',
+    Content: ProdutoFabricadoExcluirAjuda,
+  },
+  'produtos-fabricados:ingrediente-excluir': {
+    title: 'Produto Fabricado – Excluir Ingrediente',
+    Content: ProdutoFabricadoIngredienteExcluirAjuda,
+  },
+
+  '/receitas-ingredientes': {
+    title: 'Receitas e Ingredientes',
+    Content: ReceitasIngredientesAjuda,
+  },
+  'receitas-ingredientes:form': {
+    title: 'Receita – Ingrediente Inserir/Editar',
+    Content: ReceitaIngredienteFormAjuda,
+  },
+  'receitas-ingredientes:excluir': {
+    title: 'Receita – Excluir Ingrediente',
+    Content: ReceitaIngredienteExcluirAjuda,
+  },
+
+  '/custos-adicionais': {
+    title: 'Custos Adicionais',
+    Content: CustosAdicionaisAjuda,
+  },
+  'custos-adicionais:form': {
+    title: 'Custo Adicional – Tipo Inserir/Editar',
+    Content: CustoAdicionalTipoFormAjuda,
+  },
+  'custos-adicionais:excluir': {
+    title: 'Custo Adicional – Excluir Tipo',
+    Content: CustoAdicionalTipoExcluirAjuda,
+  },
+
+  '/adicionais': {
+    title: 'Adicionais',
+    Content: AdicionaisAjuda,
+  },
+  'adicionais:form': {
+    title: 'Adicional – Inserir/Editar',
+    Content: AdicionalFormAjuda,
+  },
+  'adicionais:classificacao': {
+    title: 'Adicional – Classificação Inserir/Editar',
+    Content: AdicionalClassificacaoAjuda,
+  },
+  'adicionais:excluir': {
+    title: 'Adicional – Excluir',
+    Content: AdicionalExcluirAjuda,
+  },
+  'adicionais:classificacao-excluir': {
+    title: 'Adicional – Remover Classificação',
+    Content: AdicionalClassificacaoExcluirAjuda,
+  },
+
+  '/produtos-venda': {
+    title: 'Produtos de Venda',
+    Content: ProdutosVendaAjuda,
+  },
+  'produtos-venda:form': {
+    title: 'Produto de Venda – Inserir/Editar',
+    Content: ProdutoVendaFormAjuda,
+  },
+  'produtos-venda:item': {
+    title: 'Produto de Venda – Item Inserir/Editar',
+    Content: ProdutoVendaItemFormAjuda,
+  },
+  'produtos-venda:excluir': {
+    title: 'Produto de Venda – Excluir',
+    Content: ProdutoVendaExcluirAjuda,
+  },
+  'produtos-venda:item-excluir': {
+    title: 'Produto de Venda – Excluir Item',
+    Content: ProdutoVendaItemExcluirAjuda,
+  },
+
+  '/fabricacoes': {
+    title: 'Fabricações',
+    Content: FabricacoesAjuda,
+  },
+  'fabricacoes:form': {
+    title: 'Fabricação – Inserir/Editar',
+    Content: FabricacaoFormAjuda,
+  },
+  'fabricacoes:custo': {
+    title: 'Fabricação – Custo Adicional Inserir/Editar',
+    Content: FabricacaoCustoAjuda,
+  },
+  'fabricacoes:excluir': {
+    title: 'Fabricação – Excluir',
+    Content: FabricacaoExcluirAjuda,
+  },
+  'fabricacoes:custo-excluir': {
+    title: 'Fabricação – Excluir Custo Adicional',
+    Content: FabricacaoCustoExcluirAjuda,
+  },
+
+  '/vendas-produto': {
+    title: 'Vendas de Produtos',
+    Content: VendasProdutoAjuda,
+  },
+  'vendas-produto:form': {
+    title: 'Venda de Produto – Inserir/Editar',
+    Content: VendaProdutoFormAjuda,
+  },
+  'vendas-produto:receber': {
+    title: 'Venda de Produto – Receber',
+    Content: VendaProdutoReceberAjuda,
+  },
+  'vendas-produto:revisao': {
+    title: 'Venda de Produto – Revisão de Valor',
+    Content: VendaProdutoRevisaoAjuda,
+  },
+  'vendas-produto:excluir': {
+    title: 'Venda de Produto – Excluir',
+    Content: VendaProdutoExcluirAjuda,
+  },
+
+  '/encomendas': {
+    title: 'Encomendas',
+    Content: EncomendasAjuda,
+  },
+  'encomendas:form': {
+    title: 'Encomenda – Inserir/Editar',
+    Content: EncomendaFormAjuda,
+  },
+  'encomendas:etapa': {
+    title: 'Encomenda – Alterar Etapa',
+    Content: EncomendaEtapaAjuda,
+  },
+  'encomendas:detalhes': {
+    title: 'Encomenda – Detalhes',
+    Content: EncomendaDetalhesAjuda,
+  },
+  'encomendas:excluir': {
+    title: 'Encomenda – Excluir',
+    Content: EncomendaExcluirAjuda,
+  },
+
+  '/acompanhar-encomendas': {
+    title: 'Acompanhar Encomendas',
+    Content: AcompanharEncomendasAjuda,
+  },
+  'acompanhar-encomendas:detalhes': {
+    title: 'Acompanhar Encomendas – Detalhes',
+    Content: AcompanharDetalhesAjuda,
+  },
+  'acompanhar-encomendas:relatorio': {
+    title: 'Acompanhar Encomendas – Relatório',
+    Content: AcompanharRelatorioAjuda,
+  },
+
+  '/estoque-insumo': {
+    title: 'Estoque de Insumos',
+    Content: EstoqueInsumoAjuda,
+  },
+  'estoque-insumo:form': {
+    title: 'Estoque de Insumo – Lançamento Inserir/Editar',
+    Content: EstoqueInsumoFormAjuda,
+  },
+  'estoque-insumo:excluir': {
+    title: 'Estoque de Insumo – Excluir Registro',
+    Content: EstoqueInsumoExcluirAjuda,
+  },
+
+  '/estoque-produto': {
+    title: 'Estoque de Produtos',
+    Content: EstoqueProdutoAjuda,
+  },
+  'estoque-produto:form': {
+    title: 'Estoque de Produto – Lançamento Inserir/Editar',
+    Content: EstoqueProdutoFormAjuda,
+  },
+  'estoque-produto:excluir': {
+    title: 'Estoque de Produto – Excluir Registro',
+    Content: EstoqueProdutoExcluirAjuda,
+  },
+
+  '/perdas-insumo': {
+    title: 'Perdas de Insumos',
+    Content: PerdasInsumoAjuda,
+  },
+  'perdas-insumo:form': {
+    title: 'Perda de Insumo – Inserir/Editar',
+    Content: PerdaInsumoFormAjuda,
+  },
+  'perdas-insumo:excluir': {
+    title: 'Perda de Insumo – Excluir',
+    Content: PerdaInsumoExcluirAjuda,
+  },
+
+  '/perdas-produto': {
+    title: 'Perdas de Produtos',
+    Content: PerdasProdutoAjuda,
+  },
+  'perdas-produto:form': {
+    title: 'Perda de Produto – Inserir/Editar',
+    Content: PerdaProdutoFormAjuda,
+  },
+  'perdas-produto:excluir': {
+    title: 'Perda de Produto – Excluir',
+    Content: PerdaProdutoExcluirAjuda,
+  },
+
+  '/uso-consumo': {
+    title: 'Uso e Consumo',
+    Content: UsoConsumoAjuda,
+  },
+  'uso-consumo:form': {
+    title: 'Uso e Consumo – Inserir/Editar',
+    Content: UsoConsumoFormAjuda,
+  },
+  'uso-consumo:excluir': {
+    title: 'Uso e Consumo – Excluir',
+    Content: UsoConsumoExcluirAjuda,
+  },
+
+  '/relatorios/producao/insumos': {
+    title: 'Relatório de Insumos',
+    Content: RelatorioInsumosAjuda,
+  },
+  'relatorios-producao-insumos:visualizar': {
+    title: 'Relatório de Insumos – Visualizar',
+    Content: RelatorioProducaoVisualizarAjuda,
+  },
+  '/relatorios/producao/produtos-fabricados': {
+    title: 'Relatório de Produtos Fabricados',
+    Content: RelatorioProdutosFabricadosAjuda,
+  },
+  'relatorios-producao-produtos-fabricados:visualizar': {
+    title: 'Relatório de Produtos Fabricados – Visualizar',
+    Content: RelatorioProducaoVisualizarAjuda,
+  },
+  '/relatorios/producao/fabricacoes': {
+    title: 'Relatório de Fabricações',
+    Content: RelatorioFabricacoesAjuda,
+  },
+  'relatorios-producao-fabricacoes:visualizar': {
+    title: 'Relatório de Fabricações – Visualizar',
+    Content: RelatorioProducaoVisualizarAjuda,
+  },
+  '/relatorios/producao/vendas-produto': {
+    title: 'Relatório de Vendas de Produto',
+    Content: RelatorioVendasProdutoAjuda,
+  },
+  'relatorios-producao-vendas-produto:visualizar': {
+    title: 'Relatório de Vendas de Produto – Visualizar',
+    Content: RelatorioProducaoVisualizarAjuda,
   },
 };
 

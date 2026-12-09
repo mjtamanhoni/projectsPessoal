@@ -328,7 +328,7 @@ export function Adicionais() {
         <DataTable columns={columns} data={adicionaisFiltrados} loading={loading} error={error} emptyMessage="Nenhum adicional cadastrado" renderSubComponent={renderSubComponent} />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Adicional' : 'Novo Adicional'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Adicional' : 'Novo Adicional'} helpKey="adicionais:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -341,7 +341,7 @@ export function Adicionais() {
         )}
       </Modal>
 
-      <Modal isOpen={clModalOpen} onClose={() => { setClModalOpen(false); setClEditing(null); setClProdutoId(null); }} title={clEditing ? 'Editar Classificação' : 'Adicionar Classificação'}>
+      <Modal isOpen={clModalOpen} onClose={() => { setClModalOpen(false); setClEditing(null); setClProdutoId(null); }} title={clEditing ? 'Editar Classificação' : 'Adicionar Classificação'} helpKey="adicionais:classificacao">
         <AdicionalClassificacaoForm
           key={`cl-form-${clProdutoId ?? 'new'}-${clEditing?.produto_classificacao_id ?? 'new'}`}
           onSubmit={handleClSubmit}
@@ -357,6 +357,7 @@ export function Adicionais() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Adicional"
+        helpKey="adicionais:excluir"
         message="Tem certeza que deseja excluir este adicional? Esta ação não pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"
@@ -368,6 +369,7 @@ export function Adicionais() {
         onClose={() => setConfirmDeleteCl(null)}
         onConfirm={handleDeleteCl}
         title="Remover Classificação"
+        helpKey="adicionais:classificacao-excluir"
         message="Tem certeza que deseja remover esta classificação deste adicional?"
         variant="danger"
         confirmLabel="Remover"

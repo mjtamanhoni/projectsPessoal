@@ -900,7 +900,7 @@ export function AcompanharEncomendas() {
         />
       </Card>
 
-      <Modal isOpen={viewEncomenda !== null} onClose={() => setViewEncomenda(null)} title="Detalhes da Encomenda" maxWidth="max-w-2xl">
+      <Modal isOpen={viewEncomenda !== null} onClose={() => setViewEncomenda(null)} title="Detalhes da Encomenda" helpKey="acompanhar-encomendas:detalhes" maxWidth="max-w-2xl">
         {viewEncomenda && (
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3">
@@ -1008,6 +1008,7 @@ export function AcompanharEncomendas() {
         onClose={() => { if (reportDoc) { const fn = `${reportTitle.toLowerCase().replace(/\s+/g, '-')}-${dataFiltro}.pdf`; reportDoc.save(fn); } setShowReportConfirm(false); setReportDoc(null); }}
         onConfirm={() => { if (reportDoc) viewPDF(reportDoc); setShowReportConfirm(false); setReportDoc(null); }}
         title={reportTitle}
+        helpKey="acompanhar-encomendas:relatorio"
         message="Deseja visualizar o relatório no navegador?"
         variant="success"
         confirmLabel="Visualizar"

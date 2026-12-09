@@ -175,7 +175,7 @@ export function ProdutoClassificacoes() {
         <DataTable columns={columns} data={classificacoesFiltradas} loading={loading} error={error} emptyMessage="Nenhuma classificação cadastrada" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Classificação' : 'Nova Classificação'}>
+      <Modal isOpen={modalOpen} onClose={closeModal} title={editing ? 'Editar Classificação' : 'Nova Classificação'} helpKey="produto-classificacao:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -193,6 +193,7 @@ export function ProdutoClassificacoes() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Classificação"
+        helpKey="produto-classificacao:excluir"
         message="Tem certeza que deseja excluir esta classificação?"
         variant="danger"
         confirmLabel="Excluir"

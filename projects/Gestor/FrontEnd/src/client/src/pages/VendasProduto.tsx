@@ -490,7 +490,7 @@ export function VendasProduto() {
         />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Venda' : 'Nova Venda'} maxWidth="max-w-2xl">
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Venda' : 'Nova Venda'} helpKey="vendas-produto:form" maxWidth="max-w-2xl">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -508,7 +508,7 @@ export function VendasProduto() {
 
       <CupomVendaModal venda={cupomVenda} onClose={() => setCupomVenda(null)} clientes={clientes} />
 
-      <Modal isOpen={receberOpen} onClose={() => { setReceberOpen(false); setRecebendo(null); }} title="Receber Venda">
+      <Modal isOpen={receberOpen} onClose={() => { setReceberOpen(false); setRecebendo(null); }} title="Receber Venda" helpKey="vendas-produto:receber">
         <ReceberVendaForm
           key={`receber-venda-${recebendo?.id ?? recebendo?.codigo ?? 'new'}`}
           venda={recebendo}
@@ -518,7 +518,7 @@ export function VendasProduto() {
         />
       </Modal>
 
-      <Modal isOpen={!!reviewInfo} onClose={() => setReviewInfo(null)} title={reviewInfo?.tipo === 'maior' ? 'Valor Maior que o Original' : 'Valor Menor que o Original'}>
+      <Modal isOpen={!!reviewInfo} onClose={() => setReviewInfo(null)} helpKey="vendas-produto:revisao" title={reviewInfo?.tipo === 'maior' ? 'Valor Maior que o Original' : 'Valor Menor que o Original'}>
         {reviewInfo && (
           <div className="space-y-4">
             <div className={`flex items-center gap-3 p-4 rounded-lg border ${reviewInfo.tipo === 'maior' ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'}`}>
@@ -561,6 +561,7 @@ export function VendasProduto() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Venda"
+        helpKey="vendas-produto:excluir"
         message="Tem certeza que deseja excluir esta venda? Esta acao nao pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"

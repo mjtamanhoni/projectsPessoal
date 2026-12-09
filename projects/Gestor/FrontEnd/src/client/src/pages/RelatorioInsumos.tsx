@@ -156,6 +156,7 @@ export function RelatorioInsumos() {
         onClose={handleCancel}
         onConfirm={handleView}
         title="Visualizar Relatorio"
+        helpKey="relatorios-producao-insumos:visualizar"
         message="Tem certeza que deseja visualizar o relatorio?"
         variant="success"
         confirmLabel="Visualizar"

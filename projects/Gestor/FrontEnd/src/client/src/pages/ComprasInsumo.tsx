@@ -308,7 +308,7 @@ export function ComprasInsumo() {
         />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Compra' : 'Nova Compra'} maxWidth="max-w-2xl">
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Compra' : 'Nova Compra'} helpKey="compras-insumo:form" maxWidth="max-w-2xl">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -329,6 +329,7 @@ export function ComprasInsumo() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Compra"
+        helpKey="compras-insumo:excluir"
         message="Tem certeza que deseja excluir esta compra? Esta ação não pode ser feita."
         variant="danger"
         confirmLabel="Excluir"

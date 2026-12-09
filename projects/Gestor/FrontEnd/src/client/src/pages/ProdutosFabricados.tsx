@@ -547,7 +547,7 @@ export function ProdutosFabricados() {
         <DataTable columns={columns} data={produtosFiltrados} loading={loading} error={error} emptyMessage="Nenhum produto cadastrado" renderSubComponent={renderSubComponent} />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Produto' : 'Novo Produto'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Produto' : 'Novo Produto'} helpKey="produtos-fabricados:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -560,7 +560,7 @@ export function ProdutosFabricados() {
         )}
       </Modal>
 
-      <Modal isOpen={riModalOpen} onClose={() => { setRiModalOpen(false); setRiEditing(null); setRiProdutoId(null); }} title={riEditing ? 'Editar Ingrediente' : 'Novo Ingrediente'}>
+      <Modal isOpen={riModalOpen} onClose={() => { setRiModalOpen(false); setRiEditing(null); setRiProdutoId(null); }} title={riEditing ? 'Editar Ingrediente' : 'Novo Ingrediente'} helpKey="produtos-fabricados:ingrediente">
         <ReceitaIngredienteForm
           key={`ri-form-${riEditing?.id ?? riEditing?.codigo ?? 'new'}`}
           onSubmit={handleRiSubmit}
@@ -574,6 +574,7 @@ export function ProdutosFabricados() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Produto"
+        helpKey="produtos-fabricados:excluir"
         message="Tem certeza que deseja excluir este produto? Esta ação não pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"
@@ -585,6 +586,7 @@ export function ProdutosFabricados() {
         onClose={() => setConfirmDeleteRi(null)}
         onConfirm={handleDeleteRi}
         title="Excluir Ingrediente"
+        helpKey="produtos-fabricados:ingrediente-excluir"
         message="Tem certeza que deseja excluir este ingrediente? Esta ação não pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"

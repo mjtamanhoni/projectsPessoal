@@ -370,7 +370,7 @@ export function Fabricacoes() {
         <DataTable columns={columns} data={fabricacoesFiltradas} loading={loading} error={error} emptyMessage="Nenhuma fabricação cadastrada" renderSubComponent={renderSubComponent} />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Fabricação' : 'Nova Fabricação'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Fabricação' : 'Nova Fabricação'} helpKey="fabricacoes:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -384,7 +384,7 @@ export function Fabricacoes() {
         )}
       </Modal>
 
-      <Modal isOpen={caModalOpen} onClose={() => { setCaModalOpen(false); setCaEditing(null); setCaFabricacaoId(null); }} title={caEditing ? 'Editar Custo Adicional' : 'Novo Custo Adicional'}>
+      <Modal isOpen={caModalOpen} onClose={() => { setCaModalOpen(false); setCaEditing(null); setCaFabricacaoId(null); }} title={caEditing ? 'Editar Custo Adicional' : 'Novo Custo Adicional'} helpKey="fabricacoes:custo">
         <FabricacaoCustoAdicionalForm
           key={`ca-form-${caEditing?.id ?? caEditing?.codigo ?? 'new'}`}
           onSubmit={handleCaSubmit}
@@ -399,6 +399,7 @@ export function Fabricacoes() {
         onClose={() => setConfirmDelete(null)}
         onConfirm={handleDelete}
         title="Excluir Fabricação"
+        helpKey="fabricacoes:excluir"
         message="Tem certeza que deseja excluir esta fabricação? Esta ação não pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"
@@ -410,6 +411,7 @@ export function Fabricacoes() {
         onClose={() => setConfirmDeleteCa(null)}
         onConfirm={handleDeleteCa}
         title="Excluir Custo Adicional"
+        helpKey="fabricacoes:custo-excluir"
         message="Tem certeza que deseja excluir este custo adicional? Esta ação não pode ser desfeita."
         variant="danger"
         confirmLabel="Excluir"
