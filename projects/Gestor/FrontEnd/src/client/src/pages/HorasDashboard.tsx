@@ -662,7 +662,7 @@ export function HorasDashboard() {
           </div>
         </div>
       )}
-      <Modal isOpen={simulacaoAberto} onClose={() => setSimulacaoAberto(false)} title="Simulação de Projeção" maxWidth="max-w-md">
+      <Modal isOpen={simulacaoAberto} onClose={() => setSimulacaoAberto(false)} title="Simulação de Projeção" maxWidth="max-w-md" helpKey="horas-dashboard:simulacao">
         <SimulacaoContent
           kpis={kpis}
           ano={ano}

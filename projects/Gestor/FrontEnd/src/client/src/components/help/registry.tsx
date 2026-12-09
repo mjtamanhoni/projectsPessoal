@@ -92,6 +92,21 @@ import { TituloPagarFormAjuda } from './pages/TituloPagarFormAjuda';
 import { PagamentoTituloFormAjuda } from './pages/PagamentoTituloFormAjuda';
 import { TituloPagarExcluirAjuda } from './pages/TituloPagarExcluirAjuda';
 import { PagamentoTituloExcluirAjuda } from './pages/PagamentoTituloExcluirAjuda';
+import { HorasDashboardAjuda } from './pages/HorasDashboardAjuda';
+import { HorasDashboardSimulacaoAjuda } from './pages/HorasDashboardSimulacaoAjuda';
+import { ServicosAjuda } from './pages/ServicosAjuda';
+import { ServicoFormAjuda } from './pages/ServicoFormAjuda';
+import { ServicoExcluirAjuda } from './pages/ServicoExcluirAjuda';
+import { HorasTrabalhadasAjuda } from './pages/HorasTrabalhadasAjuda';
+import { HoraTrabalhadaFormAjuda } from './pages/HoraTrabalhadaFormAjuda';
+import { HoraTrabalhadaExcluirAjuda } from './pages/HoraTrabalhadaExcluirAjuda';
+import { HoraTrabalhadaPdfAjuda } from './pages/HoraTrabalhadaPdfAjuda';
+import { AbatimentosAjuda } from './pages/AbatimentosAjuda';
+import { HoraAbatidaFormAjuda } from './pages/HoraAbatidaFormAjuda';
+import { HoraAbatidaExcluirAjuda } from './pages/HoraAbatidaExcluirAjuda';
+import { HorasExcedidasAjuda } from './pages/HorasExcedidasAjuda';
+import { HoraExcedidaAjusteAjuda } from './pages/HoraExcedidaAjusteAjuda';
+import { HoraExcedidaRemoverAjuda } from './pages/HoraExcedidaRemoverAjuda';
 
 export interface HelpEntry {
   title: string;
@@ -514,6 +529,71 @@ export const helpRegistry: Record<string, HelpEntry> = {
   'titulos-pagar:pagamento-excluir': {
     title: 'Título a Pagar – Excluir Pagamento',
     Content: PagamentoTituloExcluirAjuda,
+  },
+
+  '/horas-dashboard': {
+    title: 'Dashboard Horas',
+    Content: HorasDashboardAjuda,
+  },
+  'horas-dashboard:simulacao': {
+    title: 'Dashboard Horas – Simulação de Projeção',
+    Content: HorasDashboardSimulacaoAjuda,
+  },
+
+  '/servicos': {
+    title: 'Serviços',
+    Content: ServicosAjuda,
+  },
+  'servicos:form': {
+    title: 'Serviço – Inserir/Editar',
+    Content: ServicoFormAjuda,
+  },
+  'servicos:excluir': {
+    title: 'Serviço – Excluir',
+    Content: ServicoExcluirAjuda,
+  },
+
+  '/horas-trabalhadas': {
+    title: 'Horas Trabalhadas',
+    Content: HorasTrabalhadasAjuda,
+  },
+  'horas-trabalhadas:form': {
+    title: 'Hora Trabalhada – Inserir/Editar',
+    Content: HoraTrabalhadaFormAjuda,
+  },
+  'horas-trabalhadas:excluir': {
+    title: 'Hora Trabalhada – Excluir',
+    Content: HoraTrabalhadaExcluirAjuda,
+  },
+  'horas-trabalhadas:pdf': {
+    title: 'Horas Trabalhadas – Visualizar Relatório',
+    Content: HoraTrabalhadaPdfAjuda,
+  },
+
+  '/abatimentos': {
+    title: 'Abatimentos de Horas',
+    Content: AbatimentosAjuda,
+  },
+  'abatimentos:form': {
+    title: 'Abatimento – Inserir/Editar',
+    Content: HoraAbatidaFormAjuda,
+  },
+  'abatimentos:excluir': {
+    title: 'Abatimento – Excluir',
+    Content: HoraAbatidaExcluirAjuda,
+  },
+
+  '/excedidas': {
+    title: 'Horas Excedidas Acumuladas',
+    Content: HorasExcedidasAjuda,
+  },
+  'excedidas:ajuste': {
+    title: 'Horas Excedidas – Lançar/Editar Ajuste',
+    Content: HoraExcedidaAjusteAjuda,
+  },
+  'excedidas:remover': {
+    title: 'Horas Excedidas – Remover Ajuste',
+    Content: HoraExcedidaRemoverAjuda,
   },
 };
 

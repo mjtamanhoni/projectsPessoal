@@ -265,6 +265,7 @@ export function HorasExcedidas() {
         isOpen={modalOpen}
         onClose={handleCloseModal}
         title={editingId ? 'Alterar Ajuste de Horas Excedidas' : 'Lancar Ajuste de Horas Excedidas'}
+        helpKey="excedidas:ajuste"
       >
         <HoraExcedidaAjusteForm
           key={`hora-excedida-ajuste-form-${editingId ?? 'new'}`}
@@ -284,6 +285,7 @@ export function HorasExcedidas() {
         variant="danger"
         confirmLabel="Remover"
         loading={resetting}
+        helpKey="excedidas:remover"
       />
     </Layout>
   );

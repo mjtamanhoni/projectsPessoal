@@ -1079,7 +1079,7 @@ export function HorasTrabalhadas() {
         </Card>
       </div>
 
-      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Hora Trabalhada' : 'Nova Hora Trabalhada'}>
+      <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditing(null); }} title={editing ? 'Editar Hora Trabalhada' : 'Nova Hora Trabalhada'} helpKey="horas-trabalhadas:form">
         {fetchingOne ? (
           <Spinner />
         ) : (
@@ -1102,6 +1102,7 @@ export function HorasTrabalhadas() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="horas-trabalhadas:excluir"
       />
 
       <ConfirmDialog
@@ -1112,6 +1113,7 @@ export function HorasTrabalhadas() {
         message="Deseja visualizar o relatorio em nova aba?"
         variant="success"
         confirmLabel="Visualizar"
+        helpKey="horas-trabalhadas:pdf"
       />
     </Layout>
   );

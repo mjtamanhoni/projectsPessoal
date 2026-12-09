@@ -241,7 +241,7 @@ export function Abatimentos() {
         <DataTable columns={columns} data={abatimentosFiltrados} loading={loading} error={error} emptyMessage="Nenhum abatimento cadastrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={handleCloseModal} title={editingId ? 'Editar Abatimento' : 'Novo Abatimento'}>
+      <Modal isOpen={modalOpen} onClose={handleCloseModal} title={editingId ? 'Editar Abatimento' : 'Novo Abatimento'} helpKey="abatimentos:form">
         <HoraAbatidaForm
           key={`abatimento-form-${editingId ?? 'new'}`}
           onSubmit={handleSubmit}
@@ -260,6 +260,7 @@ export function Abatimentos() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="abatimentos:excluir"
       />
     </Layout>
   );

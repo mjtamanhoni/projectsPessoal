@@ -182,7 +182,7 @@ export function Servicos() {
         <DataTable columns={columns} data={servicosFiltrados} loading={loading} error={error} emptyMessage="Nenhum servico cadastrado" />
       </Card>
 
-      <Modal isOpen={modalOpen} onClose={handleCloseModal} title={editingId ? 'Editar Servico' : 'Novo Servico'}>
+      <Modal isOpen={modalOpen} onClose={handleCloseModal} title={editingId ? 'Editar Servico' : 'Novo Servico'} helpKey="servicos:form">
         <ServicoForm
           key={`servico-form-${editingId ?? `new-${formKey}`}`}
           onSubmit={handleSubmit}
@@ -201,6 +201,7 @@ export function Servicos() {
         variant="danger"
         confirmLabel="Excluir"
         loading={deleting}
+        helpKey="servicos:excluir"
       />
     </Layout>
   );
