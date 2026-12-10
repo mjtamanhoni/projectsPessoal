@@ -741,7 +741,8 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 	defer tx.Rollback(r.Context())
 
 	agora := time.Now()
-	dataServico := time.Date(agora.Year(), agora.Month(), agora.Day(), 0, 0, 0, 0, time.Local)
+	horaArredondada := arredondarHoraParaMinuto(agora)
+	dataServico := time.Date(horaArredondada.Year(), horaArredondada.Month(), horaArredondada.Day(), 0, 0, 0, 0, time.Local)
 
 	esperado, ultimo, err := h.buscarUltimoPonto(r.Context(), tx, empresaID, u.ID, dataServico)
 	if err != nil {
@@ -758,7 +759,7 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	horaStr := agora.Format("15:04:05")
+	horaStr := horaArredondada.Format("15:04:00")
 	if _, err := tx.Exec(r.Context(), `
 		INSERT INTO public.lanc_horas_trabalhadas
 			(id, empresa_id, usuario_id, cliente_id, servico_id, valor_hora,
@@ -799,7 +800,7 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 		"id":         id,
 		"tipo":       esperado,
 		"data":       dataServico.Format("2006-01-02"),
-		"hora":       agora.Format("15:04"),
+		"hora":       horaArredondada.Format("15:04"),
 		"cliente_id": body.ClienteID,
 		"servico_id": body.ServicoID,
 	})

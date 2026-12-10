@@ -109,7 +109,11 @@ export function dataHoje(): string {
 }
 
 export function horaAgora(): string {
-  const d = new Date();
+  const agora = new Date();
+  const d = new Date(agora);
+  const arredondaParaCima = agora.getSeconds() >= 30;
+  d.setSeconds(0, 0);
+  if (arredondaParaCima) d.setMinutes(d.getMinutes() + 1);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 

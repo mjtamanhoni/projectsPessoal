@@ -89,3 +89,48 @@ func TestCalcularHorasPonto(t *testing.T) {
 		})
 	}
 }
+
+func TestArredondarHoraParaMinuto(t *testing.T) {
+	casos := []struct {
+		nome     string
+		entrada  string
+		esperado string
+	}{
+		{"segundos 00 mantem", "13:25:00", "13:25:00"},
+		{"segundos 29 desce", "13:25:29", "13:25:00"},
+		{"segundos 30 sobe", "13:25:30", "13:26:00"},
+		{"segundos 59 sobe", "13:25:59", "13:26:00"},
+		{"virada de hora", "13:59:45", "14:00:00"},
+		{"virada de dia", "23:59:40", "00:00:00"},
+	}
+	for _, caso := range casos {
+		t.Run(caso.nome, func(t *testing.T) {
+			entrada, _ := time.Parse("15:04:05", caso.entrada)
+			if obtido := arredondarHoraParaMinuto(entrada).Format("15:04:05"); obtido != caso.esperado {
+				t.Fatalf("arredondarHoraParaMinuto(%s) = %s, esperado %s", caso.entrada, obtido, caso.esperado)
+			}
+		})
+	}
+}
+
+func TestNormalizarHoraLancamento(t *testing.T) {
+	casos := []struct {
+		entrada  string
+		esperado string
+		ok       bool
+	}{
+		{"13:25", "13:25:00", true},
+		{"13:25:29", "13:25:00", true},
+		{"13:25:30", "13:26:00", true},
+		{" 08:07:31 ", "08:08:00", true},
+		{"12:00:00", "12:00:00", true},
+		{"invalido", "invalido", false},
+	}
+	for _, caso := range casos {
+		obtido, ok := normalizarHoraLancamento(caso.entrada)
+		if ok != caso.ok || obtido != caso.esperado {
+			t.Fatalf("normalizarHoraLancamento(%q) = (%q, %v), esperado (%q, %v)",
+				caso.entrada, obtido, ok, caso.esperado, caso.ok)
+		}
+	}
+}

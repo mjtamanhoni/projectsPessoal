@@ -381,6 +381,43 @@ export function PontoRelatorios() {
           </div>
 
           <Card>
+            <div className="flex items-center gap-2 mb-4">
+              <Timer size={18} className="text-accent-primary" />
+              <h2 className="text-lg font-semibold text-text-primary">Resumo do Mês — {periodo}</h2>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="rounded-lg border border-border-subtle p-3">
+                <div className="flex items-center gap-2 mb-1">
+                  <Clock size={16} className="text-green-600" />
+                  <span className="text-xs font-medium text-text-secondary">Horas Trabalhadas</span>
+                </div>
+                <p className="text-xl font-semibold font-mono text-text-primary">{formatHoras(cards?.horasMes ?? 0)}</p>
+              </div>
+              <div className="rounded-lg border border-border-subtle p-3">
+                <div className="flex items-center gap-2 mb-1">
+                  <DollarSign size={16} className="text-emerald-600" />
+                  <span className="text-xs font-medium text-text-secondary">Valor Trabalhado</span>
+                </div>
+                <p className="text-xl font-semibold font-mono text-text-primary">{formatCurrency(cards?.valorTrabalhadoMes ?? 0)}</p>
+              </div>
+              <div className="rounded-lg border border-border-subtle p-3">
+                <div className="flex items-center gap-2 mb-1">
+                  <Timer size={16} className="text-orange-600" />
+                  <span className="text-xs font-medium text-text-secondary">Horas Excedentes</span>
+                </div>
+                <p className="text-xl font-semibold font-mono text-text-primary">{formatHoras(cards?.excedenteMes ?? 0)}</p>
+              </div>
+              <div className="rounded-lg border border-border-subtle p-3">
+                <div className="flex items-center gap-2 mb-1">
+                  <DollarSign size={16} className="text-red-600" />
+                  <span className="text-xs font-medium text-text-secondary">Valor Excedente</span>
+                </div>
+                <p className="text-xl font-semibold font-mono text-text-primary">{formatCurrency(cards?.valorExcedenteMes ?? 0)}</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet size={18} className="text-accent-primary" />

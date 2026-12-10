@@ -155,6 +155,9 @@ func (h *PontoHandler) PontoLancamentosSalvar(w http.ResponseWriter, r *http.Req
 			jsonError(w, "Tipo de lancamento deve ser E ou S", http.StatusBadRequest)
 			return
 		}
+		if normalizada, ok := normalizarHoraLancamento(horaLancamento); ok {
+			horaLancamento = normalizada
+		}
 		if valorHora <= 0 {
 			_ = tx.QueryRow(r.Context(), `
 				SELECT COALESCE(valor_hora, 0)
@@ -741,6 +744,38 @@ func arredondarSegundos(valor float64) float64 {
 		return 0
 	}
 	return math.Round(valor*3600) / 3600
+}
+
+// arredondarHoraParaMinuto zera os segundos arredondando para o minuto mais
+// proximo: de 0 a 29 segundos desce, de 30 a 59 segundos sobe. Assim
+// 13:25:29 vira 13:25:00 e 13:25:30 vira 13:26:00.
+func arredondarHoraParaMinuto(t time.Time) time.Time {
+	base := time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), 0, 0, t.Location())
+	if t.Second() >= 30 {
+		base = base.Add(time.Minute)
+	}
+	return base
+}
+
+// normalizarHoraLancamento aplica o mesmo arredondamento de segundos ao texto
+// de hora recebido (web). Aceita "HH:MM" e "HH:MM:SS" e devolve "HH:MM:00".
+func normalizarHoraLancamento(raw string) (string, bool) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return "", false
+	}
+	var t time.Time
+	var err error
+	for _, layout := range []string{"15:04:05", "15:04"} {
+		t, err = time.Parse(layout, raw)
+		if err == nil {
+			break
+		}
+	}
+	if err != nil {
+		return raw, false
+	}
+	return arredondarHoraParaMinuto(t).Format("15:04:00"), true
 }
 
 // ---- Horas excedidas: lancamento manual (tabela horas_excedidas_ponto) ----
