@@ -10,7 +10,7 @@ import {
   carregarFiltrosPonto, competenciaAtual, exportarCsv, formatHoras, labelMes, salvarFiltrosPonto,
 } from '@/lib/ponto';
 import { formatCurrency, formatDate } from '@/lib/utils';
-import type { PrintColumn } from '@/lib/cadastro-pdf';
+import type { PrintColumn, PrintSummaryBlock } from '@/lib/cadastro-pdf';
 import type { PontoDashboardData, PontoLancamento, PontoResumo, Usuario, Cliente, Servico } from '@/types';
 import api from '@/lib/api';
 import {
@@ -239,6 +239,18 @@ export function PontoRelatorios() {
   const colunasNumericas = ['Base', 'Trabalhadas', 'Abatidas', 'Ajuste', 'Excedente', 'Valor', 'Horas'];
 
   const cards = dashboard?.cards;
+
+  const printSummary = useMemo<PrintSummaryBlock[]>(() => [{
+    title: `Resumo do Mês — ${periodo}`,
+    headers: ['Horas Trabalhadas', 'Valor Trabalhado', 'Horas Excedentes', 'Valor Excedente'],
+    values: [
+      formatHoras(cards?.horasMes ?? 0),
+      formatCurrency(cards?.valorTrabalhadoMes ?? 0),
+      formatHoras(cards?.excedenteMes ?? 0),
+      formatCurrency(cards?.valorExcedenteMes ?? 0),
+    ],
+  }], [periodo, cards]);
+
   const kpis = [
     { titulo: 'Horas no Ano', valor: formatHoras(cards?.horasAno ?? 0), icon: Calendar, cor: 'text-blue-600', bg: 'bg-blue-100' },
     { titulo: 'Horas no Mês', valor: formatHoras(cards?.horasMes ?? 0), icon: Clock, cor: 'text-green-600', bg: 'bg-green-100' },
@@ -259,7 +271,7 @@ export function PontoRelatorios() {
         <Button variant="secondary" onClick={handleExportar} disabled={tabela.linhas.length === 0}>
           <Download size={16} /> CSV
         </Button>
-        <PrintButton title={tabela.titulo} data={printData} columns={printColumns} />
+        <PrintButton title={tabela.titulo} data={printData} columns={printColumns} summary={printSummary} />
       </PageHeader>
 
       <Card className="mb-6">

@@ -12,11 +12,43 @@ export interface SubRow {
   label?: string;
 }
 
+export interface PrintSummaryBlock {
+  title?: string;
+  headers: string[];
+  values: string[];
+}
+
+function drawSummaryBlocks(doc: any, blocks: PrintSummaryBlock[], startY: number): number {
+  let y = startY;
+  for (const block of blocks) {
+    if (block.title) {
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(0);
+      doc.text(block.title, 14, y);
+      y += 5;
+    }
+    autoTable(doc, {
+      head: [block.headers],
+      body: [block.values],
+      startY: y,
+      margin: { left: 14, right: 14 },
+      theme: 'grid',
+      headStyles: { fillColor: [45, 94, 58], fontSize: 8, halign: 'center' },
+      bodyStyles: { fontSize: 9, halign: 'center', fontStyle: 'bold' },
+      styles: { cellPadding: 2 },
+    });
+    y = (doc.lastAutoTable?.finalY ?? y) + 6;
+  }
+  return y;
+}
+
 export function imprimirCadastro(
   title: string,
   data: unknown[],
   columns: PrintColumn[],
   expandData?: (row: Record<string, unknown>) => SubRow | null,
+  summary?: PrintSummaryBlock[],
 ) {
   const doc = buildPDFWithHeader(
     {
@@ -27,6 +59,11 @@ export function imprimirCadastro(
     (d, drawPageHeader) => {
       if (drawPageHeader) drawPageHeader(d);
 
+      let startY = 42;
+      if (summary && summary.length > 0) {
+        startY = drawSummaryBlocks(d, summary, startY);
+      }
+
       if (!expandData) {
         autoTable(d, {
           head: [columns.map((c) => c.header)],
@@ -36,7 +73,7 @@ export function imprimirCadastro(
               return val != null && val !== '' ? String(val) : '-';
             }),
           ),
-          startY: 42,
+          startY,
           margin: { bottom: 15 },
           theme: 'striped',
           headStyles: { fillColor: [34, 197, 94] },
@@ -81,7 +118,7 @@ export function imprimirCadastro(
       autoTable(d, {
         head: headRow,
         body,
-        startY: 42,
+        startY,
         margin: { bottom: 15 },
         theme: 'striped',
         headStyles: { fillColor: [34, 197, 94] },
