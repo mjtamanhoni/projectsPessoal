@@ -123,6 +123,10 @@ export function ClientesAjuda() {
               <td>E-mail de contato.</td>
             </tr>
             <tr>
+              <td>Horas/dia</td>
+              <td>Jornada diária prevista (HH:MM:SS). Aparece “-” quando não informada.</td>
+            </tr>
+            <tr>
               <td>Ações</td>
               <td>Menu (⋮) com as operações permitidas para o seu usuário.</td>
             </tr>

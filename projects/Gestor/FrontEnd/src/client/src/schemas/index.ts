@@ -20,6 +20,17 @@ export const clienteSchema = z.object({
   cep: z.string().max(9).optional().or(z.literal('')),
   endereco: z.string().max(300).optional().or(z.literal('')),
   email: z.string().email('Email invalido').max(200).optional().or(z.literal('')),
+  horas_diarias: z
+    .string()
+    .max(20)
+    .optional()
+    .or(z.literal(''))
+    .refine((v) => {
+      if (!v) return true;
+      if (!/^\d{1,4}:\d{2}:\d{2}$/.test(v)) return false;
+      const [, m, s] = v.split(':').map(Number);
+      return m < 60 && s < 60;
+    }, 'Informe as horas no formato HH:MM:SS'),
 });
 
 export const fornecedorSchema = z.object({

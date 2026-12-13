@@ -18,6 +18,18 @@ export const clienteBodySchema = z.object({
   cep: z.string().max(9).optional().or(z.literal('')),
   endereco: z.string().max(300).optional().or(z.literal('')),
   email: z.string().email('Email invalido').max(200).optional().or(z.literal('')),
+  horas_diarias: z
+    .union([
+      z.string().max(20).regex(/^\d{1,4}:\d{2}:\d{2}$/, 'Informe as horas no formato HH:MM:SS'),
+      z.literal(''),
+      z.null(),
+    ])
+    .optional()
+    .refine((v) => {
+      if (!v) return true;
+      const [, m, s] = v.split(':').map(Number);
+      return m < 60 && s < 60;
+    }, 'Minutos e segundos devem ser menores que 60'),
   status: z.number().int().min(0).max(1).optional(),
 }).refine(
   (data) => validarDocumento(data.cpf_cnpj || data.cnpj_cpf || ''),

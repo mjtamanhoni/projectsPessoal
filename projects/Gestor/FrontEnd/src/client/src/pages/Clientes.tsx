@@ -74,6 +74,7 @@ export function Clientes() {
     { header: 'CPF/CNPJ', accessor: (row: Record<string, unknown>) => String(row.cpf_cnpj ?? (row as Record<string, unknown>).cnpj_cpf ?? '-') },
     { header: 'Celular', accessor: (row: Record<string, unknown>) => String(row.celular ?? '-') },
     { header: 'Email', accessor: (row: Record<string, unknown>) => String(row.email ?? '-') },
+    { header: 'Horas/dia', accessor: (row: Record<string, unknown>) => String(row.horas_diarias ?? '-') },
   ], []);
 
   const columns = [
@@ -102,6 +103,10 @@ export function Clientes() {
     }),
     columnHelper.accessor('email', {
       header: 'Email',
+      cell: (info) => info.getValue() || '-',
+    }),
+    columnHelper.accessor('horas_diarias', {
+      header: 'Horas/dia',
       cell: (info) => info.getValue() || '-',
     }),
     columnHelper.display({

@@ -154,7 +154,7 @@ func (h *BasicCRUD) ClienteListar(w http.ResponseWriter, r *http.Request) {
 	nome := r.URL.Query().Get("nome")
 	email := r.URL.Query().Get("email")
 
-	query := `SELECT id, empresa_id, nome, telefone, celular, nr, complemento, bairro, cidade, uf, cep, endereco, email, cnpj_cpf, usuario_id, status
+	query := `SELECT id, empresa_id, nome, telefone, celular, nr, complemento, bairro, cidade, uf, cep, endereco, email, cnpj_cpf, usuario_id, status, horas_diarias
 		FROM public.cliente WHERE 1=1`
 	var args []interface{}
 	argN := 1
@@ -181,7 +181,7 @@ func (h *BasicCRUD) ClienteListar(w http.ResponseWriter, r *http.Request) {
 }
 func (h *BasicCRUD) ClienteAtualizar(w http.ResponseWriter, r *http.Request) {
 	h.genericUpsert(w, r, "", "cliente",
-		[]string{"nome", "telefone", "celular", "nr", "complemento", "bairro", "cidade", "uf", "cep", "endereco", "email", "cnpj_cpf", "usuario_id", "status"})
+		[]string{"nome", "telefone", "celular", "nr", "complemento", "bairro", "cidade", "uf", "cep", "endereco", "email", "cnpj_cpf", "usuario_id", "status", "horas_diarias"})
 }
 
 func (h *BasicCRUD) ClienteExcluir(w http.ResponseWriter, r *http.Request) {

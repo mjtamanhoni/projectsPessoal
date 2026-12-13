@@ -2272,6 +2272,19 @@ var Migracoes = []Migracao{
 			COMMENT ON COLUMN public.agendamento_log.operacao IS 'CRIAR, EDITAR, CONCLUIR, CANCELAR, COMENTAR';
 		`,
 	},
+	{
+		Nome: "052_cliente_horas_diarias",
+		SQLUp: `
+			-- Jornada diaria prevista por cliente (opcional).
+			-- Armazenada como interval para aceitar horas, minutos, segundos
+			-- e valores acima de 24:00:00.
+			ALTER TABLE public.cliente
+				ADD COLUMN IF NOT EXISTS horas_diarias INTERVAL;
+
+			COMMENT ON COLUMN public.cliente.horas_diarias
+				IS 'Quantidade de horas diarias a cumprir (opcional, pode exceder 24h)';
+		`,
+	},
 }
 
 func InitMigracoes(pool *pgxpool.Pool) error {

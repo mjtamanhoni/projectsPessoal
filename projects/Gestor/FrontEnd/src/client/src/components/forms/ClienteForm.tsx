@@ -38,6 +38,7 @@ export function ClienteForm({ onSubmit, onCancel, initial }: ClienteFormProps) {
       cep: initial.cep || '',
       endereco: initial.endereco || '',
       email: initial.email || '',
+      horas_diarias: initial.horas_diarias || '',
     } : {
       nome: '',
       cpf_cnpj: '',
@@ -51,6 +52,7 @@ export function ClienteForm({ onSubmit, onCancel, initial }: ClienteFormProps) {
       cep: '',
       endereco: '',
       email: '',
+      horas_diarias: '',
     },
   });
 
@@ -227,6 +229,50 @@ export function ClienteForm({ onSubmit, onCancel, initial }: ClienteFormProps) {
         render={({ field }) => (
           <Input label="Email" type="email" error={errors.email?.message} {...field} />
         )}
+      />
+
+      <Controller
+        name="horas_diarias"
+        control={control}
+        render={({ field }) => {
+          const formatInterval = (v: string): string => {
+            const digits = v.replace(/\D/g, '');
+            if (digits.length <= 2) return digits;
+            if (digits.length <= 4) return `${digits.slice(0, -2)}:${digits.slice(-2)}`;
+            const h = digits.slice(0, -4);
+            const m = digits.slice(-4, -2);
+            const s = digits.slice(-2);
+            return `${h}:${m}:${s}`;
+          };
+
+          return (
+            <div>
+              <Input
+                label="Horas Diárias"
+                type="text"
+                placeholder="000:00:00"
+                error={errors.horas_diarias?.message}
+                value={field.value || ''}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/[^0-9]/g, '');
+                  field.onChange(formatInterval(raw));
+                }}
+                onBlur={() => {
+                  const v = field.value || '';
+                  if (!v) return;
+                  const parts = v.split(':');
+                  const h = (parts[0] || '0').padStart(2, '0');
+                  const m = (parts[1] || '00').padStart(2, '0');
+                  const s = (parts[2] || '00').padStart(2, '0');
+                  field.onChange(`${h}:${m}:${s}`);
+                }}
+              />
+              <p className="mt-1 text-xs text-text-secondary">
+                Horas, minutos e segundos (ex.: 08:30:00). Pode ultrapassar 24:00:00. Campo opcional.
+              </p>
+            </div>
+          );
+        }}
       />
       
       <div className="flex justify-center gap-3 pt-4">

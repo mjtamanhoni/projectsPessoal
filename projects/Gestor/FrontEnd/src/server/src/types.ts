@@ -32,6 +32,7 @@ export interface Cliente {
   email?: string;
   cpf_cnpj?: string;
   cnpj_cpf?: string;
+  horas_diarias?: string | null;
   status?: number;
 }
 

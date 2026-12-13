@@ -28,6 +28,7 @@ export interface Cliente {
   email?: string;
   endereco?: string;
   cpf_cnpj?: string;
+  horas_diarias?: string;
   status?: number;
 }
 

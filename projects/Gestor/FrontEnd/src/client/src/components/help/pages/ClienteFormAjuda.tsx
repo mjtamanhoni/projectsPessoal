@@ -53,6 +53,10 @@ export function ClienteFormAjuda() {
           E-mail de contato. Quando informado, precisa ter formato válido (o sistema mostra erro se estiver
           incorreto).
         </HelpItem>
+        <HelpItem term="Horas Diárias">
+          Jornada diária prevista para o cliente, no formato HH:MM:SS. É opcional e aceita mais de 24 horas
+          (ex.: 08:30:00 ou 30:00:00).
+        </HelpItem>
       </HelpSection>
 
       <HelpSection
