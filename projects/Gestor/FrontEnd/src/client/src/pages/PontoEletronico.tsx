@@ -13,14 +13,48 @@ import { PontoLancamentoForm } from '@/components/forms/PontoLancamentoForm';
 import { useToast } from '@/context/ToastContext';
 import { ACAO } from '@/lib/permissions';
 import { formatCurrency, formatDate } from '@/lib/utils';
-import { carregarFiltrosPonto, competenciaAtual, formatHoras, salvarFiltrosPonto } from '@/lib/ponto';
+import { carregarFiltrosPonto, competenciaAtual, formatHoras, parseHorasTexto, salvarFiltrosPonto } from '@/lib/ponto';
 import type { Cliente, PontoLancamento, PontoResumo, Servico, Usuario } from '@/types';
 import api from '@/lib/api';
 import {
   AlertTriangle, ChevronLeft, ChevronRight, Clock, DollarSign, MapPin,
   Minus, Plus, RefreshCw, Timer, User,
 } from 'lucide-react';
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+
+interface PontoValorDia {
+  dia: string;
+  horas: number;
+  valor: number;
+  meta: number | null;
+}
+
+interface PontoValorTooltipProps {
+  active?: boolean;
+  label?: string | number;
+  payload?: Array<{ payload: PontoValorDia }>;
+}
+
+function PontoValorTooltip({ active, label, payload }: PontoValorTooltipProps) {
+  if (!active || !payload?.length) return null;
+  const ponto = payload[0].payload;
+  return (
+    <div
+      style={{
+        background: 'var(--color-background-primary, #fff)',
+        border: '1px solid var(--color-border-primary, #e5e7eb)',
+        borderRadius: 8,
+        fontSize: 12,
+        padding: '8px 10px',
+      }}
+    >
+      <div style={{ fontWeight: 600, marginBottom: 4 }}>Dia {label}</div>
+      <div>Horas: {formatHoras(ponto.horas)}</div>
+      <div>Valor: {formatCurrency(ponto.valor)}</div>
+      {ponto.meta != null && <div>Meta: {formatCurrency(ponto.meta)}</div>}
+    </div>
+  );
+}
 
 const lancamentoColumns = createColumnHelper<PontoLancamento>();
 const resumoColumns = createColumnHelper<PontoResumo>();
@@ -239,14 +273,34 @@ export function PontoEletronico() {
     return days;
   }, [calendarDate, horasPorDia, feriadosMap]);
 
-  const chartData = useMemo(() => {
+  const dadosDiarios = useMemo(() => {
     return Object.entries(horasPorDia)
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([date, data]) => ({
         dia: date.split('-')[2],
+        horas: data.horas,
         valor: data.valor,
       }));
   }, [horasPorDia]);
+
+  // Meta diaria em valor: horas diarias do cliente x valor medio da hora no periodo.
+  // So e calculada quando um cliente especifico esta selecionado e possui horas_diarias.
+  const metaDiaria = useMemo(() => {
+    const cliente = clientes.find((c) => (c.id ?? c.codigo) === filtroClienteId);
+    const horasDiarias = cliente?.horas_diarias ? parseHorasTexto(cliente.horas_diarias) : 0;
+    if (horasDiarias <= 0) return null;
+    const totalHoras = dadosDiarios.reduce((acc, d) => acc + d.horas, 0);
+    if (totalHoras <= 0) return null;
+    const totalValor = dadosDiarios.reduce((acc, d) => acc + d.valor, 0);
+    const taxaHora = totalValor / totalHoras;
+    if (taxaHora <= 0) return null;
+    return horasDiarias * taxaHora;
+  }, [clientes, filtroClienteId, dadosDiarios]);
+
+  const chartData = useMemo(
+    () => dadosDiarios.map((d) => ({ ...d, meta: metaDiaria })),
+    [dadosDiarios, metaDiaria],
+  );
 
   const lancamentosFiltrados = useMemo(
     () => (selectedDay ? lancamentos.filter((l) => l.dataServico.split('T')[0] === selectedDay) : lancamentos),
@@ -760,19 +814,26 @@ export function PontoEletronico() {
           {chartData.length === 0 ? (
             <p className="text-sm text-text-muted py-12 text-center">Sem marcacoes no periodo</p>
           ) : (
-            <ResponsiveContainer width="100%" height={320}>
-              <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-primary, #e5e7eb)" opacity={0.4} />
-                <XAxis dataKey="dia" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => formatCurrency(Number(v))} width={90} />
-                <Tooltip
-                  contentStyle={{ background: 'var(--color-background-primary, #fff)', border: '1px solid var(--color-border-primary, #e5e7eb)', borderRadius: 8, fontSize: 12 }}
-                  formatter={(value: number | string) => [formatCurrency(Number(value)), 'Valor']}
-                  labelFormatter={(label) => `Dia ${label}`}
-                />
-                <Line type="monotone" dataKey="valor" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
-              </LineChart>
-            </ResponsiveContainer>
+            <>
+              <ResponsiveContainer width="100%" height={320}>
+                <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-primary, #e5e7eb)" opacity={0.4} />
+                  <XAxis dataKey="dia" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => formatCurrency(Number(v))} width={90} />
+                  <Tooltip content={<PontoValorTooltip />} />
+                  {metaDiaria != null && (
+                    <ReferenceLine
+                      y={metaDiaria}
+                      stroke="#6b7280"
+                      strokeDasharray="4 4"
+                      strokeWidth={1.5}
+                      label={{ value: 'Meta', position: 'insideTopRight', fontSize: 11, fill: '#6b7280' }}
+                    />
+                  )}
+                  <Line type="monotone" dataKey="valor" stroke="#10b981" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </>
           )}
         </Card>
       </div>
