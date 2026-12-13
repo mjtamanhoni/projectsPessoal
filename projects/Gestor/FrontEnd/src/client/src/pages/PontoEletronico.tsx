@@ -25,6 +25,7 @@ import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Too
 const COR_VALOR_MENOR = '#ef4444';
 const COR_VALOR_IGUAL = '#3b82f6';
 const COR_VALOR_MAIOR = '#10b981';
+const GRAD_VALOR_DIARIO = 'gradValorDiario';
 
 interface PontoValorDia {
   dia: string;
@@ -308,7 +309,7 @@ export function PontoEletronico() {
   }, [clientes, filtroClienteId, dadosDiarios]);
 
   const chartData = useMemo(() => {
-    const pontos = dadosDiarios.map((d) => {
+    return dadosDiarios.map((d) => {
       let cor: string | null = null;
       if (metaDiaria != null) {
         const diff = d.valor - metaDiaria;
@@ -316,35 +317,27 @@ export function PontoEletronico() {
         else if (diff < 0) cor = COR_VALOR_MENOR;
         else cor = COR_VALOR_MAIOR;
       }
-      return {
-        ...d,
-        meta: metaDiaria,
-        cor,
-        valorMenor: null as number | null,
-        valorIgual: null as number | null,
-        valorMaior: null as number | null,
-      };
+      return { ...d, meta: metaDiaria, cor };
     });
-
-    // Cada segmento (dia i -> dia i+1) recebe a cor do dia de origem.
-    // Os pontos compartilhados aparecem em mais de uma serie apenas como extremidade.
-    for (let i = 0; i < pontos.length - 1; i++) {
-      const atual = pontos[i];
-      const proximo = pontos[i + 1];
-      if (atual.cor === COR_VALOR_MENOR) {
-        atual.valorMenor = atual.valor;
-        proximo.valorMenor = proximo.valor;
-      } else if (atual.cor === COR_VALOR_IGUAL) {
-        atual.valorIgual = atual.valor;
-        proximo.valorIgual = proximo.valor;
-      } else if (atual.cor === COR_VALOR_MAIOR) {
-        atual.valorMaior = atual.valor;
-        proximo.valorMaior = proximo.valor;
-      }
-    }
-
-    return pontos;
   }, [dadosDiarios, metaDiaria]);
+
+  const corLinhaSolida = metaDiaria != null ? (chartData[0]?.cor ?? COR_VALOR_MAIOR) : COR_VALOR_MAIOR;
+  const usarGradiente = metaDiaria != null
+    && chartData.length > 1
+    && chartData.some((p) => p.cor !== chartData[0].cor);
+
+  // Um unico tracado com paradas de cor por segmento (dia i -> dia i+1).
+  const paradasGradiente = useMemo(() => {
+    if (!usarGradiente) return [];
+    const total = chartData.length - 1;
+    const paradas: Array<{ offset: number; cor: string }> = [];
+    chartData.slice(0, -1).forEach((ponto, i) => {
+      const cor = ponto.cor ?? COR_VALOR_MAIOR;
+      paradas.push({ offset: i / total, cor });
+      paradas.push({ offset: (i + 1) / total, cor });
+    });
+    return paradas;
+  }, [chartData, usarGradiente]);
 
   const lancamentosFiltrados = useMemo(
     () => (selectedDay ? lancamentos.filter((l) => l.dataServico.split('T')[0] === selectedDay) : lancamentos),
@@ -874,16 +867,23 @@ export function PontoEletronico() {
                       label={{ value: 'Meta', position: 'insideTopRight', fontSize: 11, fill: '#6b7280' }}
                     />
                   )}
-                  {metaDiaria != null ? (
-                    <>
-                      <Line type="monotone" dataKey="valorMenor" stroke={COR_VALOR_MENOR} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
-                      <Line type="monotone" dataKey="valorIgual" stroke={COR_VALOR_IGUAL} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
-                      <Line type="monotone" dataKey="valorMaior" stroke={COR_VALOR_MAIOR} strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
-                      <Line type="monotone" dataKey="valor" stroke="transparent" strokeWidth={0} dot={<PontoValorDot />} activeDot={false} isAnimationActive={false} />
-                    </>
-                  ) : (
-                    <Line type="monotone" dataKey="valor" stroke={COR_VALOR_MAIOR} strokeWidth={2} dot={{ r: 3 }} />
+                  {usarGradiente && (
+                    <defs>
+                      <linearGradient id={GRAD_VALOR_DIARIO} x1="0" y1="0" x2="1" y2="0">
+                        {paradasGradiente.map((parada, i) => (
+                          <stop key={i} offset={`${parada.offset * 100}%`} stopColor={parada.cor} />
+                        ))}
+                      </linearGradient>
+                    </defs>
                   )}
+                  <Line
+                    type="monotone"
+                    dataKey="valor"
+                    stroke={usarGradiente ? `url(#${GRAD_VALOR_DIARIO})` : corLinhaSolida}
+                    strokeWidth={2}
+                    dot={metaDiaria != null ? <PontoValorDot /> : { r: 3 }}
+                    isAnimationActive={false}
+                  />
                 </LineChart>
               </ResponsiveContainer>
               {metaDiaria != null && (
