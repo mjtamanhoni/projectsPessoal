@@ -1,6 +1,6 @@
-# Gestor Financeiro - Web
+# Gestor Empresarial - Web
 
-Interface web moderna para o **Gestor Financeiro**, consumindo a API REST do servidor Horse (Delphi).
+Interface web moderna para o **Gestor Empresarial**, consumindo a API REST do servidor Horse (Delphi).
 
 ## Tecnologias
 

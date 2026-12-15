@@ -117,7 +117,7 @@ function ResumoFinanceiro() {
 
     const doc = buildPDFWithHeader(
       {
-        title: 'Relatório Financeiro - Gestor Financeiro',
+        title: 'Relatório Financeiro - Gestor Empresarial',
         emissionDate: new Date().toLocaleDateString('pt-BR'),
         filters: filtros,
       },

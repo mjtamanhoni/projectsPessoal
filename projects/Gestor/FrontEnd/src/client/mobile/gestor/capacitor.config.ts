@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.conesoft.gestor',
-  appName: 'Gestor Financeiro',
+  appName: 'Gestor Empresarial',
   webDir: '../../dist/gestor',
   server: {
     androidScheme: 'https',

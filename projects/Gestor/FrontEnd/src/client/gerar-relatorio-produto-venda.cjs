@@ -19,7 +19,7 @@ doc.setFont('helvetica', 'normal');
 doc.text('Concluido: estrutura de dados, Backend Go, BFF, FrontEnd Web e app Cliente (parcial)', MARGIN, 67);
 doc.setFontSize(9);
 doc.setTextColor(196, 181, 253);
-doc.text('Data: 17/08/2026 - Gestor Financeiro / Modulo Producao', MARGIN, 88);
+doc.text('Data: 17/08/2026 - Gestor Empresarial / Modulo Producao', MARGIN, 88);
 
 let y = 140;
 

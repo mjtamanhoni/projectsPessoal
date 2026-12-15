@@ -1,5 +1,5 @@
 @echo off
-title Gestor Financeiro - Iniciar Tudo
+title Gestor Empresarial - Iniciar Tudo
 cd /d "%~dp0"
 
 REM Portas vem dos .env de cada ambiente - padroes 9000/3001/5173
@@ -13,7 +13,7 @@ if exist "FrontEnd\src\client\.env.local" (
 )
 
 echo ========================================
-echo  Gestor Financeiro - Reinicio Completo
+echo  Gestor Empresarial - Reinicio Completo
 echo   Go %GO_PORT% / BFF %BFF_PORT% / Client %CLIENT_PORT%
 echo ========================================
 echo.

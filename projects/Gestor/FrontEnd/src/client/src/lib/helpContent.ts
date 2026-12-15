@@ -510,7 +510,7 @@ export const helpModules: HelpModule[] = [
       },
       {
         name: 'Modulos',
-        purpose: 'Cadastro dos modulos que agrupam formularios (Gestor Financeiro, Horas Trabalhadas, Producao, etc.).',
+        purpose: 'Cadastro dos modulos que agrupam formularios (Geral, Gestor, Horas Trabalhadas, Producao, etc.).',
         howTo: 'Crie e edite modulos, definindo nome e descricao. Depois vincule os formularios a cada modulo.',
       },
       {

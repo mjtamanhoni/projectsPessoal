@@ -85,7 +85,7 @@ Login
 ┌──────────────────────────────┐
 │                              │
 │         [Logo Gestor]        │
-│       Gestor Financeiro      │
+│       Gestor Empresarial     │
 │     ───────────────────      │
 │                              │
 │  ┌────────────────────────┐  │
@@ -346,7 +346,7 @@ Usuário faz scroll ──────→ [IntersectionObserver]
 ┌──────────────────────────────────┐
 │ (escurece bg)                    │
 │  ┌───────────────────────────┐   │
-│  │ ≡ Gestor Financeiro   ✕  │   │ ← header com logo + user
+│  │ ≡ Gestor Empresarial  ✕  │   │ ← header com logo + user
 │  │ Maria Silva                │   │
 │  │ Empresa XYZ                │   │
 │  ├───────────────────────────┤   │

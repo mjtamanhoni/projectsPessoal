@@ -116,7 +116,7 @@ export function Topbar({ collapsed, onToggle }: TopbarProps) {
         )}
         <div className="min-w-0 hidden sm:block">
           <h1 className="text-base font-heading font-bold text-accent-primary truncate">
-            Gestor Financeiro
+            Gestor Empresarial
           </h1>
           <p className="text-[11px] text-text-muted truncate">
             {empresaNome || 'Gestão financeira'}

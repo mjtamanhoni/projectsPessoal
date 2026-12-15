@@ -1,6 +1,6 @@
 -- ============================================================
 -- DDL COMPLETO - Banco de Dados: gestor
--- Sistema: Gestor Financeiro / Produção / Serviços
+-- Sistema: Gestor Empresarial / Produção / Serviços
 -- Versão: 2.0 (Multi-Empresa + Auditoria + Soft Delete)
 -- ============================================================
 

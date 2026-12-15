@@ -253,7 +253,7 @@ export function Login() {
             <div className="w-16 h-16 bg-accent-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
               <LogIn size={28} className="text-white" />
             </div>
-            <h1 className="text-2xl font-heading font-bold text-foreground-primary">Gestor Financeiro</h1>
+            <h1 className="text-2xl font-heading font-bold text-foreground-primary">Gestor Empresarial</h1>
             <p className="text-text-secondary mt-1">Acesse sua conta</p>
           </div>
 
@@ -347,7 +347,7 @@ export function Login() {
         </div>
 
         <p className="text-center text-sm text-text-muted mt-6">
-          Gestor Financeiro v1.0
+          Gestor Empresarial v1.0
         </p>
 
         <Modal isOpen={settingsOpen} onClose={() => { setSettingsOpen(false); setConnError(''); }} title="Configurações do Servidor" maxWidth="max-w-md">

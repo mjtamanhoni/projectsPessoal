@@ -28,7 +28,7 @@ func (h *TestPageHandler) HealthCheck(w http.ResponseWriter, r *http.Request) {
 
 	resp := map[string]interface{}{
 		"status":    status,
-		"server":    "Gestor Financeiro - Go",
+		"server":    "Gestor Empresarial - Go",
 		"version":   "1.0.0",
 		"timestamp": time.Now().Format(time.RFC3339),
 		"database":  dbStatus,
@@ -87,7 +87,7 @@ func (h *TestPageHandler) TestPage(w http.ResponseWriter, r *http.Request) {
 </head>
 <body>
     <div class="container">
-        <h1>Gestor Financeiro - Servidor Go</h1>
+        <h1>Gestor Empresarial - Servidor Go</h1>
         <p style="color:#666;margin-bottom:20px;">Página de teste e monitoramento</p>
 
         <div class="card" id="status-card">

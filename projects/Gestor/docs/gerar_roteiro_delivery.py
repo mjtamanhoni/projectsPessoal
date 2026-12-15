@@ -14,7 +14,7 @@ class DocPDF(FPDF):
         if self.page_no() > 1:
             self.set_font("Arial", "B", 8)
             self.set_text_color(120, 120, 120)
-            self.cell(0, 8, "Gestor Financeiro - Roteiro de Configuracao Delivery", align="L")
+            self.cell(0, 8, "Gestor Empresarial - Roteiro de Configuracao Delivery", align="L")
             self.cell(0, 8, "Pagina %d" % self.page_no(), align="R")
             self.ln(3)
             self.set_draw_color(200, 200, 200)
@@ -25,7 +25,7 @@ class DocPDF(FPDF):
         self.set_y(-15)
         self.set_font("Arial", "", 7)
         self.set_text_color(150, 150, 150)
-        self.cell(0, 10, "Gestor Financeiro - Roteiro de Configuracao Delivery", align="C")
+        self.cell(0, 10, "Gestor Empresarial - Roteiro de Configuracao Delivery", align="C")
 
     def titulo(self, t):
         self.set_font("Arial", "B", 16)
@@ -114,7 +114,7 @@ pdf.titulo("Roteiro de Configuracao\nSistema de Delivery")
 pdf.ln(10)
 pdf.set_font("Arial", "", 12)
 pdf.set_text_color(80, 80, 80)
-pdf.multi_cell(0, 7, "Passo a passo completo para cadastrar uma nova empresa\nno modulo de Delivery do Gestor Financeiro.\n\nExecutado como usuario SuperAdmin.")
+pdf.multi_cell(0, 7, "Passo a passo completo para cadastrar uma nova empresa\nno modulo de Delivery do Gestor Empresarial.\n\nExecutado como usuario SuperAdmin.")
 pdf.ln(15)
 pdf.set_font("Arial", "", 10)
 pdf.set_text_color(100, 100, 100)

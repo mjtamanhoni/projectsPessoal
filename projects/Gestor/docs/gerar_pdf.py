@@ -5,7 +5,7 @@ class DocPDF(FPDF):
     def header(self):
         self.set_font("Helvetica", "B", 9)
         self.set_text_color(120, 120, 120)
-        self.cell(0, 8, "Gestor Financeiro - Documentacao Tecnica", align="R")
+        self.cell(0, 8, "Gestor Empresarial - Documentacao Tecnica", align="R")
         self.ln(3)
         self.set_draw_color(200, 200, 200)
         self.line(10, self.get_y(), 200, self.get_y())

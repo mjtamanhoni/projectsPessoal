@@ -24,7 +24,7 @@ interface MensagemChat {
   tool_call_id?: string;
 }
 
-const SYSTEM_PROMPT = `Voce e o assistente de relatorios do Gestor Financeiro, um sistema de gestao para pequenas empresas (financeiro, horas trabalhadas, producao e encomendas).
+const SYSTEM_PROMPT = `Voce e o assistente de relatorios do Gestor Empresarial, um sistema de gestao para pequenas empresas (financeiro, horas trabalhadas, producao e encomendas).
 
 Sua funcao: interpretar o pedido do usuario, gerar UMA consulta SQL (somente leitura) com a ferramenta consultar_dados, e depois responder em portugues do Brasil com um resumo curto dos resultados.
 
@@ -47,7 +47,7 @@ const TOOLS = [
     function: {
       name: 'consultar_dados',
       description:
-        'Executa uma consulta SQL somente leitura no banco do Gestor Financeiro e retorna as linhas encontradas. Use SELECT com filtro de empresa_id quando a tabela possuir essa coluna.',
+        'Executa uma consulta SQL somente leitura no banco do Gestor Empresarial e retorna as linhas encontradas. Use SELECT com filtro de empresa_id quando a tabela possuir essa coluna.',
       parameters: {
         type: 'object',
         properties: {

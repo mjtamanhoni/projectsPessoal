@@ -2,7 +2,7 @@
 chcp 65001 >nul
 setlocal enabledelayedexpansion
 
-title Gerar APK - Gestor Financeiro
+title Gerar APK - Gestor Empresarial
 
 set MODE=%1
 if "%MODE%"=="" set MODE=horas
@@ -88,7 +88,7 @@ if exist "%KEYSTORE%" (
         -validity 10000 ^
         -storepass "gestor123" ^
         -keypass "gestor123" ^
-        -dname "CN=Gestor Financeiro, OU=MJTSystems, O=MJTSystems, L=Cidade, ST=Estado, C=BR" ^
+        -dname "CN=Gestor Empresarial, OU=MJTSystems, O=MJTSystems, L=Cidade, ST=Estado, C=BR" ^
         -noprompt
     if !errorlevel! neq 0 (
         echo.

@@ -284,7 +284,7 @@ export function gerarGuiaSuperadminPDF(): jsPDF {
     doc.setFontSize(6);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(100);
-    doc.text('© 2026 - Gestor Financeiro', margin, pageHeight - 10);
+    doc.text('© 2026 - Gestor Empresarial', margin, pageHeight - 10);
     doc.text(`Guia de Configuracao - Pagina ${i} de ${totalPages}`, margin, pageHeight - 6);
   }
 

@@ -1,7 +1,7 @@
 @echo off
-title Gestor Financeiro Web
+title Gestor Empresarial Web
 echo ============================================
-echo  Gestor Financeiro - Web
+echo  Gestor Empresarial - Web
 echo ============================================
 echo.
 echo Instalando dependencias do Server...
@@ -36,8 +36,8 @@ echo.
 echo  Pressione Ctrl+C em cada janela para parar
 echo ============================================
 echo.
-start "Gestor Financeiro - Server" cmd /k "cd /d "%~dp0server" && npm run dev"
-start "Gestor Financeiro - Client" cmd /k "cd /d "%~dp0client" && npm run dev"
+start "Gestor Empresarial - Server" cmd /k "cd /d "%~dp0server" && npm run dev"
+start "Gestor Empresarial - Client" cmd /k "cd /d "%~dp0client" && npm run dev"
 echo.
 echo Servidores iniciados em janelas separadas.
 echo Pressione qualquer tecla para fechar esta janela...
