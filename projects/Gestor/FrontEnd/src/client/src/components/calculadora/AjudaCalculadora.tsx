@@ -33,7 +33,9 @@ export function AjudaCalculadora({ onVoltar }: AjudaCalculadoraProps) {
             <h3 className="help-hero-title">Atalhos de teclado</h3>
             <p className="help-hero-text">
               <HelpKey>Enter</HelpKey> ou <HelpKey>=</HelpKey> calcula · <HelpKey>Backspace</HelpKey> apaga o
-              último caractere · <HelpKey>C</HelpKey> limpa · <HelpKey>Esc</HelpKey> fecha a ajuda/calculadora.
+              último caractere · <HelpKey>C</HelpKey> limpa · <HelpKey>Esc</HelpKey> fecha a ajuda/calculadora ·{' '}
+              <HelpKey>Ctrl</HelpKey>+<HelpKey>Alt</HelpKey>+<HelpKey>C</HelpKey> abre a calculadora de dentro de
+              qualquer campo.
             </p>
           </div>
         </div>
@@ -91,6 +93,11 @@ export function AjudaCalculadora({ onVoltar }: AjudaCalculadoraProps) {
         </HelpItem>
         <HelpItem term="Enviar">
           Leva o resultado para o campo do formulário que estava selecionado antes de abrir a calculadora.
+        </HelpItem>
+        <HelpItem term="Ctrl + Alt + C">
+          Abre a calculadora de dentro de qualquer campo de edição, em qualquer página. No Mac, use{' '}
+          <HelpKey>⌘</HelpKey> + <HelpKey>Alt</HelpKey> + <HelpKey>C</HelpKey>. O campo em foco é lembrado como
+          destino do botão <strong>Enviar</strong>.
         </HelpItem>
       </HelpSection>
 
