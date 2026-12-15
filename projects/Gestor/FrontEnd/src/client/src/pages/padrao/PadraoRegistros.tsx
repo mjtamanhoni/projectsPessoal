@@ -4,6 +4,7 @@ import { Loader2, Plus, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { Layout } from '@/components/ui/Layout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -417,15 +418,16 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
   const renderCampo = (campo: PadraoCampo) => {
     if (campo.tipo === 'boolean') {
       return (
-        <label key={campo.name} className="flex items-center gap-2 text-sm text-text-primary">
-          <input
-            type="checkbox"
-            checked={Boolean(valores[campo.name])}
-            onChange={(e) => alterarValor(campo, e.target.checked)}
-            className="rounded border-border-subtle"
-          />
-          {campo.label.replace(' *', '')}
-        </label>
+        <div key={campo.name} className="space-y-1.5">
+          <label className="label-field">{campo.label.replace(' *', '')}</label>
+          <div className="flex h-[46px] items-center">
+            <ToggleSwitch
+              checked={Boolean(valores[campo.name])}
+              onChange={(checked) => alterarValor(campo, checked)}
+              label={campo.label.replace(' *', '')}
+            />
+          </div>
+        </div>
       );
     }
 
