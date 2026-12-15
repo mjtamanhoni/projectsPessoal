@@ -6,7 +6,6 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { RegistroSelect } from '@/components/ui/RegistroSelect';
 import { Spinner } from '@/components/ui/Spinner';
 import { DataTable, createColumnHelper } from '@/components/ui/DataTable';
-import { BotaoAjudaCadastrosPadrao } from '@/components/padrao/BotaoAjudaCadastrosPadrao';
 import { BotaoMenuCadastrosPadrao } from '@/components/padrao/BotaoMenuCadastrosPadrao';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -172,7 +171,6 @@ export function PadraoReplicar() {
       <Layout>
         <PageHeader title="Replicar Cadastros Padrao">
           <BotaoMenuCadastrosPadrao />
-          <BotaoAjudaCadastrosPadrao />
         </PageHeader>
         <Card>
           <div className="flex items-center gap-2 text-accent-red">
@@ -199,7 +197,6 @@ export function PadraoReplicar() {
         subtitle="Aplica os cadastros do catalogo padrao em uma empresa"
       >
         <BotaoMenuCadastrosPadrao />
-        <BotaoAjudaCadastrosPadrao />
         <button
           onClick={() => {
             carregarAplicados(empresaID);

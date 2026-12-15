@@ -15,7 +15,6 @@ import { ShowForPermission } from '@/components/ui/ShowForPermission';
 import { useToast } from '@/context/ToastContext';
 import { ACAO } from '@/lib/permissions';
 import { getPadraoConfig, type PadraoCampo } from '@/lib/padraoConfig';
-import { BotaoAjudaCadastrosPadrao } from '@/components/padrao/BotaoAjudaCadastrosPadrao';
 import { BotaoMenuCadastrosPadrao } from '@/components/padrao/BotaoMenuCadastrosPadrao';
 import api, { getErrorMsg } from '@/lib/api';
 
@@ -349,7 +348,6 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
     <Layout>
       <PageHeader title={config.titulo} subtitle={config.subtitulo}>
         <BotaoMenuCadastrosPadrao />
-        <BotaoAjudaCadastrosPadrao />
         <ShowForPermission rota={location.pathname} acao={ACAO.INCLUIR}>
           <Button onClick={abrirNovo}>
             <Plus size={18} /> Novo
