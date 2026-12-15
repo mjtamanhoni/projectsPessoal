@@ -44,6 +44,20 @@ router.post('/replicar', authMiddleware, async (req: AuthRequest, res: Response)
   }
 });
 
+router.post('/produto-venda/foto', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const { id, foto } = req.body ?? {};
+    if (!id || typeof foto !== 'string') {
+      res.status(400).json({ error: 'id e foto sao obrigatorios' });
+      return;
+    }
+    const result = await horseApi.salvarFotoProdutoVendaPadrao(Number(id), foto);
+    res.json(result);
+  } catch (error: unknown) {
+    res.status(statusDoErro(error)).json({ error: mensagemDoErro(error) });
+  }
+});
+
 router.get('/:tabela', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const result = await horseApi.listarPadrao(req.params.tabela, req.query as Record<string, unknown>);

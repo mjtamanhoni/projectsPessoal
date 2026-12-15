@@ -720,6 +720,7 @@ carregar();
 		// Cadastros padrao (schema padrao) + replicacao
 		r.Get("/padrao/aplicados", padraoHandler.AplicadosListar)
 		r.Post("/padrao/replicar", padraoHandler.Replicar)
+		r.Post("/padrao/produto-venda/foto", padraoHandler.ProdutoVendaFotoSalvar)
 		r.Get("/padrao/{tabela}", padraoHandler.Listar)
 		r.Post("/padrao/{tabela}", padraoHandler.Salvar)
 		r.Delete("/padrao/{tabela}", padraoHandler.Excluir)

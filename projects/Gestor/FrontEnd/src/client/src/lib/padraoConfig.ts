@@ -1,4 +1,4 @@
-export type PadraoCampoTipo = 'text' | 'textarea' | 'number' | 'boolean' | 'select';
+export type PadraoCampoTipo = 'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'currency' | 'foto';
 
 export interface PadraoCampo {
   name: string;
@@ -195,8 +195,10 @@ export const padraoTabelas: Record<string, PadraoTabelaConfig> = {
     campos: [
       { name: 'codigo', label: 'Codigo *', tipo: 'text', required: true },
       { name: 'nome', label: 'Nome *', tipo: 'text', required: true },
-      { name: 'descricao', label: 'Descricao', tipo: 'textarea' },
-      { name: 'preco', label: 'Preco', tipo: 'number', step: '0.01', padrao: 0 },
+      { name: 'descricao', label: 'Descricao *', tipo: 'textarea', required: true, largura: 'full' },
+      { name: 'preco', label: 'Preco *', tipo: 'currency', required: true },
+      { name: 'ativo', label: 'Ativo', tipo: 'boolean', padrao: true },
+      { name: 'foto', label: 'Foto (URL)', tipo: 'foto', largura: 'full' },
       {
         name: 'produto_fabricado_id',
         label: 'Produto fabricado',
@@ -205,12 +207,11 @@ export const padraoTabelas: Record<string, PadraoTabelaConfig> = {
       },
       {
         name: 'produto_classificacao_id',
-        label: 'Classificacao',
+        label: 'Classificacao *',
         tipo: 'select',
         relacao: 'produto_classificacao',
+        required: true,
       },
-      { name: 'foto', label: 'Foto (URL)', tipo: 'text' },
-      { name: 'ativo', label: 'Ativo', tipo: 'boolean', padrao: true },
     ],
     colunas: ['codigo', 'nome', 'preco', 'produto_classificacao_id', 'ativo'],
   },

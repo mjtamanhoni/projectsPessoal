@@ -46,6 +46,8 @@ const TIPO_LABEL: Record<string, string> = {
   number: 'Número',
   boolean: 'Sim/Não',
   select: 'Seleção',
+  currency: 'Moeda (R$)',
+  foto: 'Foto',
 };
 
 function AjudaReplicar() {
@@ -234,7 +236,11 @@ export function CadastrosPadraoAjuda() {
                       ? 'Escolha uma das opções disponíveis'
                       : campo.tipo === 'number'
                         ? 'Valor numérico'
-                        : '—'}
+                        : campo.tipo === 'currency'
+                          ? 'Valor em reais; digite apenas números'
+                          : campo.tipo === 'foto'
+                            ? 'Selecione uma imagem; o servidor gera original, exibição e miniatura'
+                            : '—'}
                 </td>
               </tr>
             ))}

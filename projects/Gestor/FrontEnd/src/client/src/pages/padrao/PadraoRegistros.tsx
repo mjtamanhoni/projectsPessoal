@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Loader2, Plus, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { Layout } from '@/components/ui/Layout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +16,12 @@ import { useToast } from '@/context/ToastContext';
 import { ACAO } from '@/lib/permissions';
 import { getPadraoConfig, type PadraoCampo } from '@/lib/padraoConfig';
 import { BotaoMenuCadastrosPadrao } from '@/components/padrao/BotaoMenuCadastrosPadrao';
+import {
+  formatCurrency,
+  formatCurrencyInput,
+  fotoUrl,
+  parseCurrencyInput,
+} from '@/lib/utils';
 import api, { getErrorMsg } from '@/lib/api';
 
 type Registro = Record<string, unknown>;
@@ -49,6 +55,9 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
   const [salvando, setSalvando] = useState(false);
   const [confirmarExclusao, setConfirmarExclusao] = useState<Registro | null>(null);
   const [excluindo, setExcluindo] = useState(false);
+  const [enviandoFoto, setEnviandoFoto] = useState(false);
+  const [fotoPendente, setFotoPendente] = useState<File | null>(null);
+  const [fotoPendenteUrl, setFotoPendenteUrl] = useState('');
 
   const relacoes = useMemo(
     () => Array.from(new Set((config?.campos ?? []).map((c) => c.relacao).filter(Boolean) as string[])),
@@ -106,6 +115,10 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
         return encontrado ? textoRegistro(encontrado) : String(valor);
       }
       if (valor == null || valor === '') return '-';
+      if (campo.tipo === 'currency') {
+        const n = Number(valor);
+        return Number.isFinite(n) ? formatCurrency(n) : String(valor);
+      }
       if (campo.tipo === 'number') {
         const n = Number(valor);
         return Number.isFinite(n) ? n.toLocaleString('pt-BR', { maximumFractionDigits: 4 }) : String(valor);
@@ -133,11 +146,15 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
     const iniciais: Record<string, unknown> = {};
     for (const campo of config.campos) {
       if (campo.tipo === 'boolean') iniciais[campo.name] = campo.padrao ?? false;
-      else if (campo.padrao !== undefined) iniciais[campo.name] = campo.padrao;
+      else if (campo.tipo === 'currency') {
+        const valor = Number(campo.padrao ?? 0);
+        iniciais[campo.name] = formatCurrencyInput(String(Math.round(valor * 100)));
+      } else if (campo.padrao !== undefined) iniciais[campo.name] = campo.padrao;
       else iniciais[campo.name] = '';
     }
     setEditando(null);
     setValores(iniciais);
+    setFotoPendente(null);
     setModalOpen(true);
   };
 
@@ -145,10 +162,16 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
     if (!config) return;
     const iniciais: Record<string, unknown> = {};
     for (const campo of config.campos) {
+      if (campo.tipo === 'currency') {
+        const valor = Number(row[campo.name] ?? 0);
+        iniciais[campo.name] = formatCurrencyInput(String(Math.round(valor * 100)));
+        continue;
+      }
       iniciais[campo.name] = row[campo.name] ?? (campo.tipo === 'boolean' ? false : '');
     }
     setEditando(row);
     setValores(iniciais);
+    setFotoPendente(null);
     setModalOpen(true);
   };
 
@@ -156,11 +179,22 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
     setModalOpen(false);
     setEditando(null);
     setValores({});
+    setFotoPendente(null);
   };
 
   const alterarValor = (campo: PadraoCampo, valor: unknown) => {
     setValores((prev) => ({ ...prev, [campo.name]: valor }));
   };
+
+  useEffect(() => {
+    if (!fotoPendente) {
+      setFotoPendenteUrl('');
+      return;
+    }
+    const url = URL.createObjectURL(fotoPendente);
+    setFotoPendenteUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [fotoPendente]);
 
   const salvar = async () => {
     if (!config) return;
@@ -180,6 +214,10 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
         payload[campo.name] = null;
         continue;
       }
+      if (campo.tipo === 'currency') {
+        payload[campo.name] = parseCurrencyInput(String(bruto));
+        continue;
+      }
       payload[campo.name] = campo.tipo === 'number' ? Number(bruto) : bruto;
     }
 
@@ -189,8 +227,26 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
 
     setSalvando(true);
     try {
-      await api.post(`/padrao/${config.tabela}`, payload);
-      addToast('success', editando ? 'Registro atualizado com sucesso' : 'Registro cadastrado com sucesso');
+      const resp = await api.post(`/padrao/${config.tabela}`, payload);
+      const ids = (resp.data as { ids?: number[] }).ids ?? [];
+      const novoId = ids[0];
+
+      if (!editando && fotoPendente && novoId) {
+        try {
+          const dataUrl = await lerArquivoBase64(fotoPendente);
+          const novaFoto = await postarFoto(novoId, dataUrl);
+          if (novaFoto) addToast('success', 'Registro cadastrado e foto enviada com sucesso');
+          else addToast('success', 'Registro cadastrado com sucesso');
+        } catch {
+          addToast(
+            'error',
+            'Registro cadastrado, mas o envio da foto falhou. Reabra o registro para tentar novamente.',
+          );
+        }
+      } else {
+        addToast('success', editando ? 'Registro atualizado com sucesso' : 'Registro cadastrado com sucesso');
+      }
+
       fecharModal();
       carregar();
     } catch (err: unknown) {
@@ -221,6 +277,93 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
       addToast('error', getErrorMsg(err, 'Erro ao excluir registro'));
     } finally {
       setExcluindo(false);
+    }
+  };
+
+  const lerArquivoBase64 = (arquivo: File) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ''));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(arquivo);
+    });
+
+  const postarFoto = async (id: number, dataUrl: string) => {
+    const resp = await api.post('/padrao/produto-venda/foto', { id, foto: dataUrl });
+    return (resp.data as { foto?: string }).foto ?? '';
+  };
+
+  // Valida o arquivo e devolve o dataURL pronto para envio (ou null se
+  // o usuario cancelar/arquivo invalido).
+  const prepararArquivoFoto = async (arquivo: File): Promise<string | null> => {
+    if (!arquivo.type.startsWith('image/')) {
+      addToast('error', 'Selecione um arquivo de imagem');
+      return null;
+    }
+    if (arquivo.size > 7 * 1024 * 1024) {
+      addToast('error', 'Imagem muito grande (max. 7MB)');
+      return null;
+    }
+
+    try {
+      const dataUrl = await lerArquivoBase64(arquivo);
+      const dimensoes = await new Promise<{ largura: number; altura: number }>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve({ largura: img.naturalWidth, altura: img.naturalHeight });
+        img.onerror = () => reject(new Error('Imagem invalida'));
+        img.src = dataUrl;
+      });
+
+      if (Math.min(dimensoes.largura, dimensoes.altura) < 1600) {
+        const continuar = window.confirm(
+          `A imagem tem ${dimensoes.largura}x${dimensoes.altura} pixels. O ideal e pelo menos 1600x1600; abaixo disso a qualidade pode ficar ruim. Deseja continuar?`,
+        );
+        if (!continuar) return null;
+      }
+      return dataUrl;
+    } catch {
+      addToast('error', 'Nao foi possivel ler a imagem');
+      return null;
+    }
+  };
+
+  const selecionarFoto = async (arquivo: File) => {
+    if (!config) return;
+    const dataUrl = await prepararArquivoFoto(arquivo);
+    if (!dataUrl) return;
+
+    if (!editando) {
+      setFotoPendente(arquivo);
+      return;
+    }
+
+    setEnviandoFoto(true);
+    try {
+      const novaFoto = await postarFoto(Number(editando.id), dataUrl);
+      if (novaFoto) setValores((prev) => ({ ...prev, foto: novaFoto }));
+      addToast('success', 'Foto enviada e salva com sucesso');
+    } catch (err: unknown) {
+      addToast('error', getErrorMsg(err, 'Erro ao enviar a foto'));
+    } finally {
+      setEnviandoFoto(false);
+    }
+  };
+
+  const removerFoto = async () => {
+    if (!config) return;
+    if (!editando) {
+      setFotoPendente(null);
+      return;
+    }
+    setEnviandoFoto(true);
+    try {
+      await api.post('/padrao/produto-venda/foto', { id: Number(editando.id), foto: '' });
+      setValores((prev) => ({ ...prev, foto: '' }));
+      addToast('success', 'Foto removida com sucesso');
+    } catch (err: unknown) {
+      addToast('error', getErrorMsg(err, 'Erro ao remover a foto'));
+    } finally {
+      setEnviandoFoto(false);
     }
   };
 
@@ -332,6 +475,93 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
       );
     }
 
+    if (campo.tipo === 'currency') {
+      return (
+        <div key={campo.name} className="space-y-1.5">
+          <label className="label-field">{campo.label}</label>
+          <input
+            className="input-field"
+            inputMode="numeric"
+            placeholder="0,00"
+            value={String(valores[campo.name] ?? '')}
+            onChange={(e) => alterarValor(campo, formatCurrencyInput(e.target.value))}
+          />
+        </div>
+      );
+    }
+
+    if (campo.tipo === 'foto') {
+      const foto = valores[campo.name] ? String(valores[campo.name]) : '';
+      const preview = foto.replace(/-original\.(jpe?g|png|webp)$/i, '-miniatura.$1');
+      const previewSrc =
+        !editando && fotoPendenteUrl
+          ? fotoPendenteUrl
+          : foto
+            ? foto.startsWith('http') || foto.startsWith('/')
+              ? foto
+              : fotoUrl(preview)
+            : '';
+      return (
+        <div key={campo.name} className="space-y-2">
+          <label className="label-field">{campo.label}</label>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <input
+              className="input-field flex-1"
+              value={foto}
+              onChange={(e) => alterarValor(campo, e.target.value)}
+              placeholder="Caminho da foto no servidor"
+            />
+            <div className="flex items-center gap-2">
+              <label
+                className={`btn-secondary inline-flex items-center gap-2 ${
+                  enviandoFoto ? 'opacity-50 pointer-events-none' : 'cursor-pointer'
+                }`}
+                title={editando ? 'Selecionar e enviar foto' : 'Selecionar foto (enviada ao salvar)'}
+              >
+                {enviandoFoto ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+                {enviandoFoto ? 'Enviando...' : 'Selecionar foto'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={enviandoFoto}
+                  onChange={(e) => {
+                    const arquivo = e.target.files?.[0];
+                    e.target.value = '';
+                    if (arquivo) selecionarFoto(arquivo);
+                  }}
+                />
+              </label>
+              {(foto && editando) || (!editando && fotoPendente) ? (
+                <button
+                  type="button"
+                  className="btn-secondary inline-flex items-center gap-2"
+                  onClick={removerFoto}
+                  disabled={enviandoFoto}
+                >
+                  <Trash2 size={16} /> Remover
+                </button>
+              ) : null}
+            </div>
+          </div>
+          {!editando && (
+            <p className="text-xs text-text-muted">
+              {fotoPendente
+                ? 'A foto sera enviada ao salvar o produto.'
+                : 'Selecione uma foto; ela sera enviada ao salvar o produto.'}
+            </p>
+          )}
+          {previewSrc && (
+            <img
+              src={previewSrc}
+              alt="Previa da foto"
+              className="h-28 w-28 rounded-lg border border-border-subtle object-cover"
+            />
+          )}
+        </div>
+      );
+    }
+
     return (
       <Input
         key={campo.name}
@@ -388,7 +618,11 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
         maxWidth="max-w-2xl"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {config.campos.map(renderCampo)}
+          {config.campos.map((campo) => (
+            <div key={campo.name} className={campo.largura === 'full' ? 'md:col-span-2' : ''}>
+              {renderCampo(campo)}
+            </div>
+          ))}
         </div>
         <div className="flex justify-end gap-3 pt-6">
           <button type="button" onClick={fecharModal} className="btn-secondary" disabled={salvando}>

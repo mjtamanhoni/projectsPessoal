@@ -1463,6 +1463,20 @@ class HorseApiService {
     }
   }
 
+  async salvarFotoProdutoVendaPadrao(id: number, fotoBase64: string): Promise<unknown> {
+    try {
+      const raw = fotoBase64.replace(/^data:image\/[a-z0-9.+-]+;base64,/i, '');
+      const res = await this.api.post(
+        '/padrao/produto-venda/foto',
+        { id, foto: raw },
+        { headers: this.getAuthHeaders() },
+      );
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
   async listarBandeirasCartao(params?: Record<string, unknown>): Promise<unknown[]> {
     try {
       const res = await this.api.get('/bandeiraCartao', { params, headers: this.getAuthHeaders() });

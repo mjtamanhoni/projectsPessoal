@@ -116,6 +116,7 @@ func (h *PadraoHandler) Salvar(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback(r.Context())
 
+	var ids []int
 	for _, item := range items {
 		id := getID(item)
 		if def.Serial && id > 0 {
@@ -123,11 +124,16 @@ func (h *PadraoHandler) Salvar(w http.ResponseWriter, r *http.Request) {
 				jsonError(w, err.Error(), http.StatusInternalServerError)
 				return
 			}
+			ids = append(ids, id)
 			continue
 		}
-		if err := salvarPadraoInserir(r.Context(), tx, def, colunas, item); err != nil {
+		novoID, err := salvarPadraoInserir(r.Context(), tx, def, colunas, item)
+		if err != nil {
 			jsonError(w, err.Error(), http.StatusInternalServerError)
 			return
+		}
+		if novoID > 0 {
+			ids = append(ids, novoID)
 		}
 	}
 
@@ -135,7 +141,7 @@ func (h *PadraoHandler) Salvar(w http.ResponseWriter, r *http.Request) {
 		jsonError(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	jsonSuccess(w, map[string]interface{}{"mensagem": "Registro(s) salvo(s) com sucesso"})
+	jsonSuccess(w, map[string]interface{}{"mensagem": "Registro(s) salvo(s) com sucesso", "ids": ids})
 }
 
 // Excluir remove um registro. Tabelas seriais usam ?id=; tabelas com chave
@@ -187,7 +193,7 @@ func (h *PadraoHandler) Excluir(w http.ResponseWriter, r *http.Request) {
 	jsonSuccess(w, map[string]interface{}{"mensagem": "Registro excluido com sucesso"})
 }
 
-func salvarPadraoInserir(ctx context.Context, tx pgx.Tx, def padraoTabelaDef, colunas map[string]string, item map[string]interface{}) error {
+func salvarPadraoInserir(ctx context.Context, tx pgx.Tx, def padraoTabelaDef, colunas map[string]string, item map[string]interface{}) (int, error) {
 	var cols []string
 	var vals []interface{}
 	var phs []string
@@ -208,7 +214,7 @@ func salvarPadraoInserir(ctx context.Context, tx pgx.Tx, def padraoTabelaDef, co
 	}
 
 	if len(cols) == 0 {
-		return fmt.Errorf("nenhum campo valido informado")
+		return 0, fmt.Errorf("nenhum campo valido informado")
 	}
 
 	query := fmt.Sprintf("INSERT INTO padrao.%s (%s) VALUES (%s)",
@@ -233,8 +239,19 @@ func salvarPadraoInserir(ctx context.Context, tx pgx.Tx, def padraoTabelaDef, co
 		query += " ON CONFLICT DO NOTHING"
 	}
 
-	_, err := tx.Exec(ctx, query, vals...)
-	return err
+	if !def.Serial {
+		_, err := tx.Exec(ctx, query, vals...)
+		return 0, err
+	}
+
+	var id int
+	if err := tx.QueryRow(ctx, query+" RETURNING id", vals...).Scan(&id); err != nil {
+		if err == pgx.ErrNoRows {
+			return 0, nil
+		}
+		return 0, err
+	}
+	return id, nil
 }
 
 func salvarPadraoAtualizar(ctx context.Context, tx pgx.Tx, def padraoTabelaDef, colunas map[string]string, item map[string]interface{}, id int) error {
