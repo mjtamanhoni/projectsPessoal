@@ -10,6 +10,7 @@ export interface PadraoCampo {
   options?: { value: string | number; label: string }[];
   padrao?: string | number | boolean;
   largura?: 'full' | 'half';
+  somenteTabela?: boolean;
 }
 
 export interface PadraoTabelaConfig {
@@ -190,11 +191,12 @@ export const padraoTabelas: Record<string, PadraoTabelaConfig> = {
     tabela: 'produto_venda',
     titulo: 'Produtos Venda Padrao',
     subtitulo: 'Produtos comercializados (cardapio)',
-    pk: ['id'],
+    pk: ['codigo'],
     serial: true,
     campos: [
-      { name: 'codigo', label: 'Codigo *', tipo: 'text', required: true },
+      { name: 'codigo', label: 'Codigo', tipo: 'text', somenteTabela: true },
       { name: 'nome', label: 'Nome *', tipo: 'text', required: true },
+      { name: 'marca_id', label: 'Marca', tipo: 'select', relacao: 'marca' },
       { name: 'descricao', label: 'Descricao *', tipo: 'textarea', required: true, largura: 'full' },
       { name: 'preco', label: 'Preco *', tipo: 'currency', required: true },
       { name: 'ativo', label: 'Ativo', tipo: 'boolean', padrao: true },
@@ -213,7 +215,7 @@ export const padraoTabelas: Record<string, PadraoTabelaConfig> = {
         required: true,
       },
     ],
-    colunas: ['codigo', 'nome', 'preco', 'produto_classificacao_id', 'ativo'],
+    colunas: ['codigo', 'nome', 'marca_id', 'preco', 'produto_classificacao_id', 'ativo'],
   },
   produto_venda_item: {
     tabela: 'produto_venda_item',

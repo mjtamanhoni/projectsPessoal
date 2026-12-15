@@ -2404,6 +2404,57 @@ var Migracoes = []Migracao{
 			  FROM public.formulario;
 		`,
 	},
+	{
+		Nome: "055_produto_venda_codigo_marca",
+		SQLUp: `
+			-- Produto de venda padrao: limpa o catalogo, transforma codigo
+			-- em PK inteira auto-incremental (substitui o antigo id) e
+			-- adiciona marca_id opcional.
+			DO $$
+			DECLARE
+				v_seq TEXT;
+			BEGIN
+				IF EXISTS (
+					SELECT 1 FROM information_schema.columns
+					 WHERE table_schema = 'padrao' AND table_name = 'produto_venda'
+					   AND column_name = 'codigo' AND data_type <> 'integer'
+				) THEN
+					DELETE FROM padrao.produto_venda_item;
+					DELETE FROM padrao.produto_venda;
+					DELETE FROM padrao.empresa_item WHERE tipo IN ('produto_venda', 'produto_venda_item');
+					DELETE FROM padrao.pacote_item WHERE tipo IN ('produto_venda', 'produto_venda_item');
+					ALTER TABLE padrao.produto_venda DROP COLUMN codigo;
+				END IF;
+
+				IF EXISTS (
+					SELECT 1 FROM information_schema.columns
+					 WHERE table_schema = 'padrao' AND table_name = 'produto_venda' AND column_name = 'id'
+				) AND NOT EXISTS (
+					SELECT 1 FROM information_schema.columns
+					 WHERE table_schema = 'padrao' AND table_name = 'produto_venda' AND column_name = 'codigo'
+				) THEN
+					v_seq := pg_get_serial_sequence('padrao.produto_venda', 'id');
+					ALTER TABLE padrao.produto_venda RENAME COLUMN id TO codigo;
+					IF v_seq IS NOT NULL THEN
+						EXECUTE format('ALTER SEQUENCE %s RENAME TO produto_venda_codigo_seq', v_seq);
+						EXECUTE 'ALTER SEQUENCE padrao.produto_venda_codigo_seq RESTART WITH 1';
+					END IF;
+				END IF;
+
+				ALTER TABLE padrao.produto_venda ALTER COLUMN codigo SET NOT NULL;
+
+				IF NOT EXISTS (
+					SELECT 1 FROM information_schema.columns
+					 WHERE table_schema = 'padrao' AND table_name = 'produto_venda' AND column_name = 'marca_id'
+				) THEN
+					ALTER TABLE padrao.produto_venda
+						ADD COLUMN marca_id INTEGER REFERENCES padrao.marca(id) ON DELETE SET NULL;
+				END IF;
+			END $$;
+
+			CREATE INDEX IF NOT EXISTS idx_padrao_pv_marca ON padrao.produto_venda (marca_id);
+		`,
+	},
 }
 
 func InitMigracoes(pool *pgxpool.Pool) error {

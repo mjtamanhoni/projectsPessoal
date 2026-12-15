@@ -95,10 +95,11 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
   const opcoesDaRelacao = useCallback(
     (relacao: string) => {
       const lista = opcoes[relacao] ?? [];
+      const pkRel = getPadraoConfig(relacao)?.pk[0] ?? 'id';
       return lista
         .map((row) => ({
-          value: Number(row.id),
-          label: textoRegistro(row) || `#${row.id}`,
+          value: Number(row[pkRel]),
+          label: textoRegistro(row) || `#${String(row[pkRel])}`,
           sub: typeof row.codigo === 'string' ? row.codigo : undefined,
         }))
         .filter((o) => Number.isFinite(o.value));
@@ -112,7 +113,8 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
       if (campo.tipo === 'boolean') return valor ? 'Sim' : 'Nao';
       if (campo.relacao) {
         if (valor == null || valor === '') return '-';
-        const encontrado = (opcoes[campo.relacao] ?? []).find((r) => Number(r.id) === Number(valor));
+        const pkRel = getPadraoConfig(campo.relacao)?.pk[0] ?? 'id';
+        const encontrado = (opcoes[campo.relacao] ?? []).find((r) => Number(r[pkRel]) === Number(valor));
         return encontrado ? textoRegistro(encontrado) : String(valor);
       }
       if (valor == null || valor === '') return '-';
@@ -146,6 +148,7 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
     if (!config) return;
     const iniciais: Record<string, unknown> = {};
     for (const campo of config.campos) {
+      if (campo.somenteTabela) continue;
       if (campo.tipo === 'boolean') iniciais[campo.name] = campo.padrao ?? false;
       else if (campo.tipo === 'currency') {
         const valor = Number(campo.padrao ?? 0);
@@ -163,6 +166,7 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
     if (!config) return;
     const iniciais: Record<string, unknown> = {};
     for (const campo of config.campos) {
+      if (campo.somenteTabela) continue;
       if (campo.tipo === 'currency') {
         const valor = Number(row[campo.name] ?? 0);
         iniciais[campo.name] = formatCurrencyInput(String(Math.round(valor * 100)));
@@ -202,6 +206,7 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
     const payload: Record<string, unknown> = {};
 
     for (const campo of config.campos) {
+      if (campo.somenteTabela) continue;
       const bruto = valores[campo.name];
       if (campo.tipo === 'boolean') {
         payload[campo.name] = Boolean(bruto);
@@ -223,7 +228,8 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
     }
 
     if (editando && config.serial) {
-      payload.id = Number(editando.id);
+      const pk = config.pk[0] ?? 'id';
+      payload[pk] = Number(editando[pk]);
     }
 
     setSalvando(true);
@@ -261,7 +267,8 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
     if (!config || !confirmarExclusao) return;
     const params: Record<string, unknown> = {};
     if (config.serial) {
-      params.id = Number(confirmarExclusao.id);
+      const pk = config.pk[0] ?? 'id';
+      params[pk] = Number(confirmarExclusao[pk]);
     } else {
       for (const pk of config.pk) {
         params[pk] = confirmarExclusao[pk];
@@ -340,7 +347,7 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
 
     setEnviandoFoto(true);
     try {
-      const novaFoto = await postarFoto(Number(editando.id), dataUrl);
+      const novaFoto = await postarFoto(Number(editando[config.pk[0] ?? 'id']), dataUrl);
       if (novaFoto) setValores((prev) => ({ ...prev, foto: novaFoto }));
       addToast('success', 'Foto enviada e salva com sucesso');
     } catch (err: unknown) {
@@ -358,7 +365,7 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
     }
     setEnviandoFoto(true);
     try {
-      await api.post('/padrao/produto-venda/foto', { id: Number(editando.id), foto: '' });
+      await api.post('/padrao/produto-venda/foto', { id: Number(editando[config.pk[0] ?? 'id']), foto: '' });
       setValores((prev) => ({ ...prev, foto: '' }));
       addToast('success', 'Foto removida com sucesso');
     } catch (err: unknown) {
@@ -620,7 +627,7 @@ export function PadraoRegistros({ tabela }: PadraoRegistrosProps) {
         maxWidth="max-w-2xl"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {config.campos.map((campo) => (
+          {config.campos.filter((campo) => !campo.somenteTabela).map((campo) => (
             <div key={campo.name} className={campo.largura === 'full' ? 'md:col-span-2' : ''}>
               {renderCampo(campo)}
             </div>

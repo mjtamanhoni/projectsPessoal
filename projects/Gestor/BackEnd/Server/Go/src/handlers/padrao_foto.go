@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"golang.org/x/image/draw"
@@ -103,10 +104,10 @@ func (h *PadraoHandler) ProdutoVendaFotoSalvar(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	var codigo string
+	var codigo int
 	var fotoAtual *string
 	if err := h.Pool.QueryRow(r.Context(),
-		`SELECT codigo, foto FROM padrao.produto_venda WHERE id = $1`,
+		`SELECT codigo, foto FROM padrao.produto_venda WHERE codigo = $1`,
 		req.ID).Scan(&codigo, &fotoAtual); err != nil {
 		jsonError(w, "Produto de venda padrao nao encontrado", http.StatusNotFound)
 		return
@@ -127,7 +128,7 @@ func (h *PadraoHandler) ProdutoVendaFotoSalvar(w http.ResponseWriter, r *http.Re
 	if req.Foto == "" {
 		removerFotoVariantes(fotosDir, antigo)
 		if _, err := h.Pool.Exec(r.Context(),
-			`UPDATE padrao.produto_venda SET foto = NULL WHERE id = $1`, req.ID); err != nil {
+			`UPDATE padrao.produto_venda SET foto = NULL WHERE codigo = $1`, req.ID); err != nil {
 			jsonError(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
@@ -165,7 +166,7 @@ func (h *PadraoHandler) ProdutoVendaFotoSalvar(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	base := sanitizarNomeArquivo(codigo)
+	base := sanitizarNomeArquivo(strconv.Itoa(codigo))
 	relOriginal := filepath.ToSlash(filepath.Join(fotosBasePadrao, cnpj, base+"-original.jpg"))
 	if antigo != "" && antigo != relOriginal {
 		removerFotoVariantes(fotosDir, antigo)
@@ -186,7 +187,7 @@ func (h *PadraoHandler) ProdutoVendaFotoSalvar(w http.ResponseWriter, r *http.Re
 	}
 
 	if _, err := h.Pool.Exec(r.Context(),
-		`UPDATE padrao.produto_venda SET foto = $1 WHERE id = $2`,
+		`UPDATE padrao.produto_venda SET foto = $1 WHERE codigo = $2`,
 		relOriginal, req.ID); err != nil {
 		jsonError(w, err.Error(), http.StatusInternalServerError)
 		return

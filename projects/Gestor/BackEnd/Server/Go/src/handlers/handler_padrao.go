@@ -39,6 +39,23 @@ type padraoTabelaDef struct {
 	Ordem    string
 }
 
+func (d padraoTabelaDef) pkCol() string {
+	if len(d.PK) > 0 {
+		return d.PK[0]
+	}
+	return "id"
+}
+
+func (d padraoTabelaDef) colunaIgnorada(col string) bool {
+	if col == "id" || col == "created_at" || col == "updated_at" || col == "versao" {
+		return true
+	}
+	if d.Serial && contemString(d.PK, col) {
+		return true
+	}
+	return false
+}
+
 // Lista branca de tabelas que podem ser manipuladas pelo endpoint generico.
 // Mantem o handler restrito ao schema padrao (evita SQL injection por nome).
 var padraoTabelasDef = map[string]padraoTabelaDef{
@@ -51,7 +68,7 @@ var padraoTabelasDef = map[string]padraoTabelaDef{
 	"produto_fabricado":               {Tabela: "produto_fabricado", PK: []string{"id"}, Serial: true, Conflito: []string{"codigo"}, Ordem: "nome"},
 	"receita_ingrediente":             {Tabela: "receita_ingrediente", PK: []string{"id"}, Serial: true, Conflito: []string{"produto_fabricado_id", "insumo_id"}, Ordem: "id"},
 	"produto_adicional":               {Tabela: "produto_adicional", PK: []string{"produto_fabricado_id", "adicional_id"}, Serial: false, Ordem: "produto_fabricado_id"},
-	"produto_venda":                   {Tabela: "produto_venda", PK: []string{"id"}, Serial: true, Conflito: []string{"codigo"}, Ordem: "nome"},
+	"produto_venda":                   {Tabela: "produto_venda", PK: []string{"codigo"}, Serial: true, Ordem: "codigo"},
 	"produto_venda_item":              {Tabela: "produto_venda_item", PK: []string{"id"}, Serial: true, Conflito: []string{"produto_venda_id", "nome"}, Ordem: "produto_venda_id, ordem"},
 	"pacote":                          {Tabela: "pacote", PK: []string{"id"}, Serial: true, Conflito: []string{"codigo"}, Ordem: "nome"},
 	"pacote_item":                     {Tabela: "pacote_item", PK: []string{"pacote_id", "tipo", "padrao_id"}, Serial: false, Ordem: "pacote_id, tipo, ordem"},
@@ -157,12 +174,16 @@ func (h *PadraoHandler) Excluir(w http.ResponseWriter, r *http.Request) {
 	var args []interface{}
 
 	if def.Serial {
-		id := parseInt(r.URL.Query().Get("id"), 0)
+		pk := def.pkCol()
+		id := parseInt(r.URL.Query().Get(pk), 0)
+		if id == 0 && pk != "id" {
+			id = parseInt(r.URL.Query().Get("id"), 0)
+		}
 		if id == 0 {
 			jsonError(w, "ID nao informado", http.StatusBadRequest)
 			return
 		}
-		where = append(where, "id = $1")
+		where = append(where, fmt.Sprintf("%s = $1", pk))
 		args = append(args, id)
 	} else {
 		for i, col := range def.PK {
@@ -200,7 +221,7 @@ func salvarPadraoInserir(ctx context.Context, tx pgx.Tx, def padraoTabelaDef, co
 	idx := 1
 
 	for col, tipo := range colunas {
-		if col == "id" || col == "created_at" || col == "updated_at" || col == "versao" {
+		if def.colunaIgnorada(col) {
 			continue
 		}
 		raw, ok := obterCampoPadrao(item, col)
@@ -245,7 +266,7 @@ func salvarPadraoInserir(ctx context.Context, tx pgx.Tx, def padraoTabelaDef, co
 	}
 
 	var id int
-	if err := tx.QueryRow(ctx, query+" RETURNING id", vals...).Scan(&id); err != nil {
+	if err := tx.QueryRow(ctx, query+" RETURNING "+def.pkCol(), vals...).Scan(&id); err != nil {
 		if err == pgx.ErrNoRows {
 			return 0, nil
 		}
@@ -260,7 +281,7 @@ func salvarPadraoAtualizar(ctx context.Context, tx pgx.Tx, def padraoTabelaDef, 
 	idx := 1
 
 	for col, tipo := range colunas {
-		if col == "id" || col == "created_at" || col == "updated_at" || col == "versao" {
+		if def.colunaIgnorada(col) {
 			continue
 		}
 		raw, ok := obterCampoPadrao(item, col)
@@ -281,8 +302,8 @@ func salvarPadraoAtualizar(ctx context.Context, tx pgx.Tx, def padraoTabelaDef, 
 	}
 
 	vals = append(vals, id)
-	query := fmt.Sprintf("UPDATE padrao.%s SET %s WHERE id = $%d",
-		def.Tabela, strings.Join(sets, ", "), idx)
+	query := fmt.Sprintf("UPDATE padrao.%s SET %s WHERE %s = $%d",
+		def.Tabela, strings.Join(sets, ", "), def.pkCol(), idx)
 
 	_, err := tx.Exec(ctx, query, vals...)
 	return err
@@ -1202,13 +1223,13 @@ func (h *PadraoHandler) replicarProdutosVenda(ctx context.Context, tx pgx.Tx, em
 	}
 
 	rows, err := tx.Query(ctx, `
-		SELECT id, nome, descricao, preco, produto_fabricado_id, produto_classificacao_id, foto, ativo, versao
+		SELECT codigo, nome, descricao, preco, produto_fabricado_id, produto_classificacao_id, foto, ativo, versao
 		FROM padrao.produto_venda ORDER BY nome`)
 	if err != nil {
 		return res, err
 	}
 	type item struct {
-		id        int
+		codigo    int
 		nome      string
 		descricao sql.NullString
 		preco     float64
@@ -1221,7 +1242,7 @@ func (h *PadraoHandler) replicarProdutosVenda(ctx context.Context, tx pgx.Tx, em
 	var lista []item
 	for rows.Next() {
 		var x item
-		if err := rows.Scan(&x.id, &x.nome, &x.descricao, &x.preco, &x.produtoID, &x.classID, &x.foto, &x.ativo, &x.versao); err != nil {
+		if err := rows.Scan(&x.codigo, &x.nome, &x.descricao, &x.preco, &x.produtoID, &x.classID, &x.foto, &x.ativo, &x.versao); err != nil {
 			rows.Close()
 			return res, err
 		}
@@ -1233,11 +1254,11 @@ func (h *PadraoHandler) replicarProdutosVenda(ctx context.Context, tx pgx.Tx, em
 	}
 
 	for _, x := range lista {
-		if !filtroInclui(filtro, "produto_venda", x.id) {
+		if !filtroInclui(filtro, "produto_venda", x.codigo) {
 			res.Ignorados++
 			continue
 		}
-		if _, ok := aplicado[x.id]; ok {
+		if _, ok := aplicado[x.codigo]; ok {
 			res.Existentes++
 			continue
 		}
@@ -1271,7 +1292,7 @@ func (h *PadraoHandler) replicarProdutosVenda(ctx context.Context, tx pgx.Tx, em
 			empresaID, rid, x.nome, descricao, x.preco, produtoID, classID, foto, x.ativo); err != nil {
 			return res, err
 		}
-		if err := h.registrar(ctx, tx, empresaID, "produto_venda", x.id, rid, x.versao); err != nil {
+		if err := h.registrar(ctx, tx, empresaID, "produto_venda", x.codigo, rid, x.versao); err != nil {
 			return res, err
 		}
 		res.Inseridos++

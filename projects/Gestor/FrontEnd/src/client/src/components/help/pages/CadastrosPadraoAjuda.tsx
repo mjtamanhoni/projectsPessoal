@@ -224,7 +224,7 @@ export function CadastrosPadraoAjuda() {
             </tr>
           </thead>
           <tbody>
-            {config.campos.map((campo) => (
+            {config.campos.filter((campo) => !campo.somenteTabela).map((campo) => (
               <tr key={campo.name}>
                 <td>{campo.label.replace(' *', '')}</td>
                 <td>{TIPO_LABEL[campo.tipo] ?? campo.tipo}</td>
