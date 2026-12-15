@@ -2380,6 +2380,30 @@ var Migracoes = []Migracao{
 			   AND (f.descricao IS NULL OR f.descricao = '');
 		`,
 	},
+	{
+		Nome: "054_guia_cadastros_padrao",
+		SQLUp: `
+			-- Formulario "guarda-chuva" que controla o acesso a guia
+			-- Cadastros Padroes em Configuracoes. O SuperAdmin concede este
+			-- formulario (ou formularios individuais da rotina) em
+			-- Usuario x Formulario. Nao cria modulo: a rotina agora e
+			-- acessada pela guia de Configuracoes.
+			INSERT INTO public.formulario (id, nome, descricao)
+			SELECT COALESCE(MAX(id), 0) + 1,
+			       'Cadastros Padrao',
+			       'Guia Cadastros Padrão em Configurações (liberada pelo SuperAdmin em Usuário x Formulário).'
+			  FROM public.formulario
+			 WHERE NOT EXISTS (SELECT 1 FROM public.formulario WHERE nome = 'Cadastros Padrao');
+
+			UPDATE public.formulario
+			   SET descricao = 'Guia Cadastros Padrão em Configurações (liberada pelo SuperAdmin em Usuário x Formulário).'
+			 WHERE nome = 'Cadastros Padrao'
+			   AND (descricao IS NULL OR descricao = '');
+
+			SELECT setval(pg_get_serial_sequence('public.formulario', 'id'), COALESCE(MAX(id), 1))
+			  FROM public.formulario;
+		`,
+	},
 }
 
 func InitMigracoes(pool *pgxpool.Pool) error {

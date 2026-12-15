@@ -95,5 +95,49 @@ export const formRouteMap: Record<string, string> = {
 };
 
 export const routeFormMap: Record<string, string> = Object.fromEntries(
-  Object.entries(formRouteMap).map(([form, route]) => [route, form])
+  Object.entries(formRouteMap).map(([form, route]) => [route, form]),
 );
+
+/**
+ * Formulario "guarda-chuva" que o SuperAdmin concede em Usuario x Formulario
+ * para liberar a guia Cadastros Padroes (e todas as telas da rotina).
+ */
+export const FORM_GUIA_CADASTROS_PADRAO = 'Cadastros Padrao';
+
+export const FORMS_CADASTROS_PADRAO = [
+  'Marcas Padrao',
+  'Classificacoes Padrao',
+  'Insumos Padrao',
+  'Adicionais Padrao',
+  'Adicionais x Classificacao Padrao',
+  'Custos Adicionais Padrao',
+  'Produtos Fabricados Padrao',
+  'Receitas Padrao',
+  'Produtos x Adicionais Padrao',
+  'Produtos Venda Padrao',
+  'Itens Produto Venda Padrao',
+  'Pacotes Padrao',
+  'Itens Pacote Padrao',
+  'Replicar Cadastros Padrao',
+] as const;
+
+export const ROTAS_CADASTROS_PADRAO = [
+  '/padrao/marcas',
+  '/padrao/classificacoes',
+  '/padrao/insumos',
+  '/padrao/adicionais',
+  '/padrao/adicionais-classificacoes',
+  '/padrao/custos-adicionais',
+  '/padrao/produtos-fabricados',
+  '/padrao/receitas',
+  '/padrao/produtos-adicionais',
+  '/padrao/produtos-venda',
+  '/padrao/produtos-venda-itens',
+  '/padrao/pacotes',
+  '/padrao/pacotes-itens',
+  '/padrao/replicar',
+] as const;
+
+export function isFormularioCadastrosPadrao(nome: string): boolean {
+  return (FORMS_CADASTROS_PADRAO as readonly string[]).includes(nome);
+}

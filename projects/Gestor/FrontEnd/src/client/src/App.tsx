@@ -89,7 +89,7 @@ const superadminRoutes = new Set([
 ]);
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, loading, temAcesso, isSuperadmin } = useAuth();
+  const { isAuthenticated, loading, temAcesso, isSuperadmin, podeCadastrosPadrao } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -99,6 +99,10 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
   if (!isAuthenticated) {
     try { localStorage.setItem('redirectAfterLogin', location.pathname); } catch {}
     return <Navigate to="/login" replace />;
+  }
+
+  if (location.pathname.startsWith('/padrao') && !podeCadastrosPadrao) {
+    return <Navigate to="/" replace />;
   }
 
   if (location.pathname !== '/' && !temAcesso(location.pathname)) {

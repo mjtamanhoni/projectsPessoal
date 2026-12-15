@@ -5,6 +5,24 @@ import type { EmpresaModulo, Modulo, Formulario, ModuloFormulario } from '../typ
 
 const router = Router();
 
+const FORMS_CADASTROS_PADRAO = new Set([
+  'Cadastros Padrao',
+  'Marcas Padrao',
+  'Classificacoes Padrao',
+  'Insumos Padrao',
+  'Adicionais Padrao',
+  'Adicionais x Classificacao Padrao',
+  'Custos Adicionais Padrao',
+  'Produtos Fabricados Padrao',
+  'Receitas Padrao',
+  'Produtos x Adicionais Padrao',
+  'Produtos Venda Padrao',
+  'Itens Produto Venda Padrao',
+  'Pacotes Padrao',
+  'Itens Pacote Padrao',
+  'Replicar Cadastros Padrao',
+]);
+
 const formOrdem: Record<string, string[]> = {
   Producao: [
     'Dashboard Produção',
@@ -84,6 +102,9 @@ router.get('/', authMiddleware, async (req: AuthRequest, res: Response) => {
       const modulo = moduloMap.get(em.modulo_id);
       if (!modulo) continue;
       let forms = formPorModulo.get(em.modulo_id) || [];
+      if (!isSuperadmin) {
+        forms = forms.filter((f) => !FORMS_CADASTROS_PADRAO.has(f.nome));
+      }
       const ordem = formOrdem[modulo.nome];
       if (ordem) {
         const ordemMap = new Map<string, number>(ordem.map((n, i) => [n, i]));
@@ -96,6 +117,7 @@ router.get('/', authMiddleware, async (req: AuthRequest, res: Response) => {
           return 0;
         });
       }
+      if (!isSuperadmin && forms.length === 0) continue;
       result.push({
         id: em.modulo_id,
         nome: modulo.nome,

@@ -8,7 +8,7 @@ import { fetchSettings, saveSettings } from '@/lib/settings';
 import { RegistroSelect } from '@/components/ui/RegistroSelect';
 import api from '@/lib/api';
 import type { AppSettings, Categoria, Empresa } from '@/types';
-import { Save, Server, Monitor, Loader2, Trash2, DollarSign, AlertTriangle, Database, CheckCircle, Printer, HardDrive, Play, Check, Search, Download, QrCode, Upload, BookOpen, FileText, KeyRound } from 'lucide-react';
+import { Save, Server, Monitor, Loader2, Trash2, DollarSign, AlertTriangle, Database, CheckCircle, Printer, HardDrive, Play, Check, Search, Download, QrCode, Upload, BookOpen, FileText, KeyRound, LayoutGrid } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Spinner } from '@/components/ui/Spinner';
@@ -17,6 +17,7 @@ import { useAuth } from '@/context/AuthContext';
 import { gerarGuiaSuperadminPDF } from '@/lib/guia-superadmin';
 import { viewPDF } from '@/lib/pdf';
 import { LicencasMobile } from './LicencasMobile';
+import { CadastrosPadraoCards } from '@/components/padrao/CadastrosPadraoCards';
 
 interface PortaDetectada {
   nome: string;
@@ -37,9 +38,9 @@ function QRCodeImage({ value, size = 180 }: { value: string; size?: number }) {
 }
 
 
-type Tab = 'servidor' | 'exibicao' | 'financeiro' | 'impressao' | 'limpeza' | 'sequencias' | 'migracoes' | 'instalacao' | 'guia' | 'licencas';
+type Tab = 'servidor' | 'exibicao' | 'financeiro' | 'impressao' | 'padrao' | 'limpeza' | 'sequencias' | 'migracoes' | 'instalacao' | 'guia' | 'licencas';
 
-const TAB_VALIDAS: Tab[] = ['servidor', 'exibicao', 'financeiro', 'impressao', 'limpeza', 'sequencias', 'migracoes', 'instalacao', 'guia', 'licencas'];
+const TAB_VALIDAS: Tab[] = ['servidor', 'exibicao', 'financeiro', 'impressao', 'padrao', 'limpeza', 'sequencias', 'migracoes', 'instalacao', 'guia', 'licencas'];
 
 export function Settings() {
   const [searchParams] = useSearchParams();
@@ -73,7 +74,9 @@ export function Settings() {
   const [uploadingAPK, setUploadingAPK] = useState(false);
   const [excluindoAPK, setExcluindoAPK] = useState<string | null>(null);
   const { addToast } = useToast();
-  const { isSuperadmin, empresa } = useAuth();
+  const { isSuperadmin, empresa, irrestrito, permissoes, podeCadastrosPadrao } = useAuth();
+  const podeConfiguracoes =
+    isSuperadmin || irrestrito || permissoes.some((p) => p.nome === 'Configuracoes');
 
   useEffect(() => {
     const alvo = searchParams.get('tab') as Tab | null;
@@ -118,16 +121,25 @@ export function Settings() {
   }, [tab]);
 
   useEffect(() => {
+    const abasConfig: Tab[] = ['servidor', 'exibicao', 'financeiro', 'impressao', 'sequencias'];
+    if (!podeConfiguracoes && abasConfig.includes(tab)) {
+      setTab(podeCadastrosPadrao ? 'padrao' : 'servidor');
+      return;
+    }
     const somenteSuperadmin =
       tab === 'limpeza' || tab === 'migracoes' || tab === 'instalacao' || tab === 'guia';
     if (!isSuperadmin && somenteSuperadmin) {
       setTab('servidor');
       return;
     }
+    if (tab === 'padrao' && !podeCadastrosPadrao) {
+      setTab(podeConfiguracoes ? 'servidor' : 'padrao');
+      return;
+    }
     if (tab === 'licencas' && !(isSuperadmin && empresa?.id === 1)) {
       setTab('servidor');
     }
-  }, [isSuperadmin, empresa?.id, tab]);
+  }, [isSuperadmin, empresa?.id, tab, podeCadastrosPadrao, podeConfiguracoes]);
 
   useEffect(() => {
     if (tab === 'impressao') {
@@ -233,12 +245,21 @@ export function Settings() {
   if (!settings) return null;
 
   const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
-    { key: 'servidor', label: 'Servidor', icon: <Server size={16} /> },
-    { key: 'exibicao', label: 'Exibição', icon: <Monitor size={16} /> },
-    { key: 'financeiro', label: 'Financeiro', icon: <DollarSign size={16} /> },
-    { key: 'impressao', label: 'Impressao', icon: <Printer size={16} /> },
+    ...(podeConfiguracoes
+      ? [
+          { key: 'servidor' as Tab, label: 'Servidor', icon: <Server size={16} /> },
+          { key: 'exibicao' as Tab, label: 'Exibição', icon: <Monitor size={16} /> },
+          { key: 'financeiro' as Tab, label: 'Financeiro', icon: <DollarSign size={16} /> },
+          { key: 'impressao' as Tab, label: 'Impressao', icon: <Printer size={16} /> },
+        ]
+      : []),
+    ...(podeCadastrosPadrao
+      ? [{ key: 'padrao' as Tab, label: 'Cadastros Padrões', icon: <LayoutGrid size={16} /> }]
+      : []),
     ...(isSuperadmin ? [{ key: 'limpeza' as Tab, label: 'Limpeza', icon: <AlertTriangle size={16} /> }] : []),
-    { key: 'sequencias', label: 'Sequências', icon: <Database size={16} /> },
+    ...(podeConfiguracoes
+      ? [{ key: 'sequencias' as Tab, label: 'Sequências', icon: <Database size={16} /> }]
+      : []),
     ...(isSuperadmin ? [{ key: 'migracoes' as Tab, label: 'Banco de Dados', icon: <HardDrive size={16} /> }] : []),
     ...(isSuperadmin ? [{ key: 'instalacao' as Tab, label: 'Instalação do App', icon: <Download size={16} /> }] : []),
     ...(isSuperadmin ? [{ key: 'guia' as Tab, label: 'Guia Superadmin', icon: <BookOpen size={16} /> }] : []),
@@ -813,6 +834,31 @@ export function Settings() {
                 </Button>
               </div>
             </div>
+          </Card>
+        )}
+
+        {tab === 'padrao' && (
+          <Card>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 bg-emerald-100 rounded-lg">
+                <LayoutGrid size={20} className="text-emerald-600" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-text-primary">Cadastros Padrões</h2>
+                <p className="text-xs text-text-muted">
+                  Catálogo base (schema <code>padrao</code>) usado como modelo e para replicar
+                  cadastros entre empresas.
+                </p>
+              </div>
+            </div>
+            {isSuperadmin && (
+              <p className="text-xs text-text-muted mb-6">
+                Para liberar esta guia a um usuário, conceda o formulário{' '}
+                <strong>Cadastros Padrao</strong> em Usuário x Formulário (ou conceda os
+                formulários individuais desejados).
+              </p>
+            )}
+            <CadastrosPadraoCards />
           </Card>
         )}
 

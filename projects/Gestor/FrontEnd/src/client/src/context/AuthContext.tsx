@@ -3,7 +3,7 @@ import api from '@/lib/api';
 import { getBaseURL } from '@/lib/serverConfig';
 import { fetchSettings, getCachedSettings } from '@/lib/settings';
 import { preloadEmpresaLogomarca } from '@/lib/empresaLogo';
-import { formRouteMap, ACAO } from '@/lib/permissions';
+import { formRouteMap, ACAO, FORM_GUIA_CADASTROS_PADRAO, ROTAS_CADASTROS_PADRAO, isFormularioCadastrosPadrao } from '@/lib/permissions';
 import type { User, FormularioPermissao, Empresa } from '@/types';
 
 interface AuthContextType {
@@ -24,6 +24,7 @@ interface AuthContextType {
   updateUser: (patch: Partial<User>) => void;
   temAcesso: (rota: string) => boolean;
   temPermissao: (rota: string, acao: string) => boolean;
+  podeCadastrosPadrao: boolean;
   loading: boolean;
   pausarTimerInatividade: () => void;
   retomarTimerInatividade: () => void;
@@ -86,6 +87,8 @@ const ERP_COMPAT_ROUTES: Record<string, string> = {
 function buildRotasPermitidas(permissoes: FormularioPermissao[], irrestrito: boolean): string[] {
   if (irrestrito) return [];
   const rotas = new Set<string>();
+  let guiaPadrao = false;
+  let temPadrao = false;
   for (const form of permissoes) {
     if (formRouteMap[form.nome]) {
       rotas.add(formRouteMap[form.nome]);
@@ -93,6 +96,18 @@ function buildRotasPermitidas(permissoes: FormularioPermissao[], irrestrito: boo
     if (ERP_COMPAT_ROUTES[form.nome]) {
       rotas.add(ERP_COMPAT_ROUTES[form.nome]);
     }
+    if (form.nome === FORM_GUIA_CADASTROS_PADRAO) {
+      guiaPadrao = true;
+    }
+    if (form.nome === FORM_GUIA_CADASTROS_PADRAO || isFormularioCadastrosPadrao(form.nome)) {
+      temPadrao = true;
+    }
+  }
+  if (temPadrao) {
+    rotas.add('/settings');
+  }
+  if (guiaPadrao) {
+    for (const rota of ROTAS_CADASTROS_PADRAO) rotas.add(rota);
   }
   return Array.from(rotas);
 }
@@ -183,6 +198,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const rotasPermitidas = useMemo(() => buildRotasPermitidas(permissoes, irrestrito), [permissoes, irrestrito]);
   const homeRoute = useMemo(() => determineHomeRoute(rotasPermitidas, irrestrito), [rotasPermitidas, irrestrito]);
+
+  const podeCadastrosPadrao = useMemo(
+    () =>
+      isSuperadmin ||
+      permissoes.some(
+        (p) => p.nome === FORM_GUIA_CADASTROS_PADRAO || isFormularioCadastrosPadrao(p.nome),
+      ),
+    [isSuperadmin, permissoes],
+  );
 
   const temAcesso = useCallback(
     (rota: string): boolean => {
@@ -442,7 +466,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [startSessionTimer]);
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, isSuperadmin, permissoes, rotasPermitidas, irrestrito, homeRoute, empresaNome, empresa, refreshEmpresa, isOpenLoja, setIsOpenLoja, login, logout, updateUser, temAcesso, temPermissao, loading, pausarTimerInatividade, retomarTimerInatividade }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, isSuperadmin, permissoes, rotasPermitidas, irrestrito, homeRoute, empresaNome, empresa, refreshEmpresa, isOpenLoja, setIsOpenLoja, login, logout, updateUser, temAcesso, temPermissao, podeCadastrosPadrao, loading, pausarTimerInatividade, retomarTimerInatividade }}>
       {children}
     </AuthContext.Provider>
   );
