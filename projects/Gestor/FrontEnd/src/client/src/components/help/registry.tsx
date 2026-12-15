@@ -177,13 +177,23 @@ import { RelatorioProdutosFabricadosAjuda } from './pages/RelatorioProdutosFabri
 import { RelatorioFabricacoesAjuda } from './pages/RelatorioFabricacoesAjuda';
 import { RelatorioVendasProdutoAjuda } from './pages/RelatorioVendasProdutoAjuda';
 import { RelatorioProducaoVisualizarAjuda } from './pages/RelatorioProducaoVisualizarAjuda';
+import { CadastrosPadraoAjuda, PADRAO_AJUDA_ROTAS } from './pages/CadastrosPadraoAjuda';
 
 export interface HelpEntry {
   title: string;
   Content: ComponentType;
 }
 
+const padraoHelp: Record<string, HelpEntry> = Object.fromEntries(
+  Object.entries(PADRAO_AJUDA_ROTAS).map(([rota, item]): [string, HelpEntry] => [
+    rota,
+    { title: item.titulo, Content: CadastrosPadraoAjuda },
+  ]),
+);
+
 export const helpRegistry: Record<string, HelpEntry> = {
+  ...padraoHelp,
+
   '/ponto-eletronico': {
     title: 'Ponto Eletrônico – Marcações',
     Content: PontoEletronicoAjuda,
