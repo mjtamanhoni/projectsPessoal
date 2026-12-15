@@ -17,8 +17,10 @@ export function FormularioForm({ onSubmit, onCancel, initial }: FormularioFormPr
     resolver: zodResolver(formularioSchema),
     defaultValues: initial ? {
       nome: initial.nome || '',
+      descricao: initial.descricao || '',
     } : {
       nome: '',
+      descricao: '',
     },
   });
 
@@ -35,7 +37,27 @@ export function FormularioForm({ onSubmit, onCancel, initial }: FormularioFormPr
           />
         )}
       />
-      
+
+      <Controller
+        name="descricao"
+        control={control}
+        render={({ field }) => (
+          <div>
+            <label className="block text-sm font-medium text-text-secondary mb-1">Descrição</label>
+            <textarea
+              className="flex w-full rounded-md border border-border-primary bg-background-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-accent-primary resize-none"
+              rows={3}
+              maxLength={300}
+              placeholder="Descreva a função deste formulário"
+              {...field}
+            />
+            {errors.descricao?.message && (
+              <p className="mt-1 text-xs text-red-500">{errors.descricao.message}</p>
+            )}
+          </div>
+        )}
+      />
+
       <div className="flex justify-center gap-3 pt-4">
         <Button type="button" variant="secondary" onClick={onCancel}>Cancelar</Button>
         <Button type="submit"><Plus size={16} /> Salvar</Button>

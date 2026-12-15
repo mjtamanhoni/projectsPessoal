@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 export interface FormularioItem {
   id: number;
   nome: string;
+  descricao?: string;
   abertura?: number;
 }
 

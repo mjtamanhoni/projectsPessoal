@@ -2285,6 +2285,101 @@ var Migracoes = []Migracao{
 				IS 'Quantidade de horas diarias a cumprir (opcional, pode exceder 24h)';
 		`,
 	},
+	{
+		Nome: "053_formulario_descricao",
+		SQLUp: `
+			-- Descricao da funcao de cada formulario (tela), usada na pesquisa
+			-- global da barra superior. O campo e opcional e pode ser editado
+			-- em Formularios.
+			ALTER TABLE public.formulario
+				ADD COLUMN IF NOT EXISTS descricao VARCHAR(300);
+
+			COMMENT ON COLUMN public.formulario.descricao
+				IS 'Descricao da funcao do formulario (usada na pesquisa global)';
+
+			UPDATE public.formulario f
+			   SET descricao = v.descricao
+			  FROM (VALUES
+				('Dashboard', 'Visão geral com indicadores financeiros e resumos do período.'),
+				('Contas a Receber', 'Lançamentos a receber de clientes, com vencimentos e baixas.'),
+				('Contas a Pagar', 'Lançamentos a pagar a fornecedores, com vencimentos e baixas.'),
+				('Clientes', 'Cadastro de clientes da empresa.'),
+				('Fornecedores', 'Cadastro de fornecedores da empresa.'),
+				('Categorias', 'Categorias para classificar lançamentos financeiros.'),
+				('Servicos', 'Cadastro de serviços usados no lançamento de horas.'),
+				('Formularios', 'Cadastro de telas do sistema e suas descrições.'),
+				('Usuario x Formulario', 'Vínculo de formulários e permissões por usuário.'),
+				('Usuarios', 'Cadastro de usuários e seus acessos.'),
+				('Horas Trabalhadas', 'Registro e lançamento de horas trabalhadas por cliente.'),
+				('Horas Excedidas', 'Controle e tratamento de horas excedidas da jornada.'),
+				('Abatimentos', 'Abatimentos de valores sobre horas trabalhadas.'),
+				('Relatorio Financeiro', 'Relatório consolidado de contas a pagar e receber.'),
+				('Relatorio Clientes', 'Relatório de clientes cadastrados.'),
+				('Relatorio Fornecedores', 'Relatório de fornecedores cadastrados.'),
+				('Relatorio Categorias', 'Relatório de categorias cadastradas.'),
+				('Relatorio Usuarios', 'Relatório de usuários cadastrados.'),
+				('Relatorio Formularios', 'Relatório de formulários e permissões.'),
+				('Configuracoes', 'Configurações gerais do sistema e da empresa.'),
+				('Permissoes', 'Definição de permissões de acesso por formulário.'),
+				('Empresas', 'Cadastro de empresas (superadmin).'),
+				('Modulos', 'Cadastro de módulos do sistema.'),
+				('Modulo x Formulario', 'Vínculo de formulários aos módulos.'),
+				('Empresa x Modulo', 'Vínculo de módulos liberados para cada empresa.'),
+				('Insumos', 'Cadastro de insumos (matérias-primas) da produção.'),
+				('Compras Insumo', 'Registro de compras de insumos.'),
+				('Produtos Fabricados', 'Cadastro de produtos fabricados.'),
+				('Receitas Ingredientes', 'Composição de insumos de cada produto fabricado.'),
+				('Custos Adicionais', 'Cadastro de custos adicionais de fabricação.'),
+				('Custos Fab.', 'Custos adicionais aplicados às fabricações.'),
+				('Fabricacoes', 'Registro de fabricações e baixa de insumos.'),
+				('Vendas Produto', 'Vendas de produtos fabricados.'),
+				('Estoque Insumo', 'Saldo e movimentações de estoque de insumos.'),
+				('Estoque Produto Fabricado', 'Saldo e movimentações de estoque de produtos fabricados.'),
+				('Relatorio Insumos', 'Relatório de insumos e movimentações.'),
+				('Relatorio Produtos Fabricados', 'Relatório de produtos fabricados.'),
+				('Relatorio Fabricacoes', 'Relatório de fabricações realizadas.'),
+				('Relatorio Vendas Produto', 'Relatório de vendas de produtos.'),
+				('Lancamentos Automaticos', 'Configuração de lançamentos financeiros automáticos.'),
+				('Marcas', 'Cadastro de marcas de produtos.'),
+				('Perdas Insumo', 'Registro de perdas de insumos.'),
+				('Perdas Produto', 'Registro de perdas de produtos fabricados.'),
+				('Uso Consumo', 'Registro de uso e consumo interno de insumos.'),
+				('Dashboard Horas', 'Indicadores do módulo de horas trabalhadas.'),
+				('Dashboard Produção', 'Indicadores do módulo de produção.'),
+				('Encomendas', 'Cadastro e gestão de encomendas.'),
+				('Adicionais', 'Cadastro de adicionais para produtos de venda.'),
+				('Produtos de Venda', 'Cadastro de produtos disponíveis para venda.'),
+				('Classificacao Produtos', 'Classificação dos produtos de venda.'),
+				('Formas de Pagamento', 'Cadastro de formas de pagamento.'),
+				('Condicoes de Pagamento', 'Cadastro de condições e parcelamentos.'),
+				('Endereço de Entrega de Encomenda', 'Endereços de entrega das encomendas.'),
+				('Bandeiras Cartao', 'Cadastro de bandeiras de cartão.'),
+				('Acompanhar Encomendas', 'Acompanhamento do status das encomendas.'),
+				('Relatorio IA', 'Relatórios gerados com apoio de inteligência artificial.'),
+				('Titulos a Pagar', 'Títulos a pagar (boletos e duplicatas).'),
+				('Marcas Padrao', 'Marcas do cadastro padrão.'),
+				('Classificacoes Padrao', 'Classificações do cadastro padrão.'),
+				('Insumos Padrao', 'Insumos do cadastro padrão.'),
+				('Adicionais Padrao', 'Adicionais do cadastro padrão.'),
+				('Adicionais x Classificacao Padrao', 'Vínculo entre adicionais e classificações padrão.'),
+				('Custos Adicionais Padrao', 'Custos adicionais do cadastro padrão.'),
+				('Produtos Fabricados Padrao', 'Produtos fabricados do cadastro padrão.'),
+				('Receitas Padrao', 'Receitas do cadastro padrão.'),
+				('Produtos x Adicionais Padrao', 'Vínculo entre produtos e adicionais padrão.'),
+				('Produtos Venda Padrao', 'Produtos de venda do cadastro padrão.'),
+				('Itens Produto Venda Padrao', 'Itens dos produtos de venda padrão.'),
+				('Pacotes Padrao', 'Pacotes do cadastro padrão.'),
+				('Itens Pacote Padrao', 'Itens dos pacotes padrão.'),
+				('Replicar Cadastros Padrao', 'Replica os cadastros padrão para a empresa.'),
+				('Ponto Eletrônico', 'Registro de marcações de ponto.'),
+				('Ponto Eletrônico - Horas Excedidas', 'Controle de horas excedidas do ponto eletrônico.'),
+				('Ponto Eletrônico - Dashboard', 'Indicadores do ponto eletrônico.'),
+				('Ponto Eletrônico - Relatórios', 'Relatórios do ponto eletrônico.')
+			  ) AS v(nome, descricao)
+			 WHERE f.nome = v.nome
+			   AND (f.descricao IS NULL OR f.descricao = '');
+		`,
+	},
 }
 
 func InitMigracoes(pool *pgxpool.Pool) error {

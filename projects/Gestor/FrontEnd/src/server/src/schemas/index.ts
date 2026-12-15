@@ -131,6 +131,7 @@ export const formularioBodySchema = z.object({
   codigo: z.number().int().positive().optional(),
   id: z.number().int().positive().optional(),
   nome: z.string().min(1, 'Nome e obrigatorio').max(100),
+  descricao: z.string().max(300).optional().or(z.literal('')),
 });
 
 export const usuarioFormularioBodySchema = z.object({

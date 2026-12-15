@@ -59,9 +59,9 @@ router.get('/', authMiddleware, async (req: AuthRequest, res: Response) => {
       try { formularios = (await horseApi.listarFormularios()) || []; } catch {}
     }
 
-    const formMap = new Map<number, string>();
-    for (const f of formularios as Array<{ id?: number; codigo?: number; nome: string }>) {
-      formMap.set(f.id ?? f.codigo ?? 0, f.nome);
+    const formMap = new Map<number, { nome: string; descricao: string }>();
+    for (const f of formularios as Array<{ id?: number; codigo?: number; nome: string; descricao?: string }>) {
+      formMap.set(f.id ?? f.codigo ?? 0, { nome: f.nome, descricao: f.descricao || '' });
     }
 
     const moduloMap = new Map<number, { nome: string; descricao?: string }>();
@@ -69,13 +69,14 @@ router.get('/', authMiddleware, async (req: AuthRequest, res: Response) => {
       moduloMap.set(m.id ?? m.codigo ?? 0, m);
     }
 
-    const formPorModulo = new Map<number, Array<{ id: number; nome: string; abertura: number }>>();
+    const formPorModulo = new Map<number, Array<{ id: number; nome: string; descricao: string; abertura: number }>>();
     for (const mf of moduloFormularios as Array<{ modulo_id: number; formulario_id: number; formulario_nome?: string; abertura?: number }>) {
       const mid = mf.modulo_id;
       if (!formPorModulo.has(mid)) formPorModulo.set(mid, []);
       const formId = mf.formulario_id;
-      const formNome = mf.formulario_nome || formMap.get(formId) || 'Desconhecido';
-      formPorModulo.get(mid)!.push({ id: formId, nome: formNome, abertura: mf.abertura ?? 0 });
+      const info = formMap.get(formId);
+      const formNome = mf.formulario_nome || info?.nome || 'Desconhecido';
+      formPorModulo.get(mid)!.push({ id: formId, nome: formNome, descricao: info?.descricao || '', abertura: mf.abertura ?? 0 });
     }
 
     const result = [];

@@ -31,6 +31,7 @@ export function Formularios() {
   const printColumns = useMemo(() => [
     { header: 'Código', accessor: (row: Record<string, unknown>) => String(row.id ?? row.codigo ?? '') },
     { header: 'Nome', accessor: (row: Record<string, unknown>) => String(row.nome ?? '') },
+    { header: 'Descrição', accessor: (row: Record<string, unknown>) => String(row.descricao ?? '') },
   ], []);
 
   const columns = [
@@ -42,6 +43,14 @@ export function Formularios() {
     columnHelper.accessor('nome', {
       header: 'Nome',
       enableSorting: true,
+    }),
+    columnHelper.accessor((row) => row.descricao ?? '', {
+      id: 'descricao',
+      header: 'Descrição',
+      enableSorting: true,
+      cell: ({ getValue }) => (
+        <span className="text-text-secondary">{getValue() || '—'}</span>
+      ),
     }),
     columnHelper.display({
       id: 'acoes',

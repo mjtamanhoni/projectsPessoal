@@ -1257,7 +1257,7 @@ func (h *BasicCRUD) FormularioAtualizar(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	h.globalUpsert(w, r, "formulario",
-		[]string{"nome"})
+		[]string{"nome", "descricao"})
 }
 
 func (h *BasicCRUD) FormularioExcluir(w http.ResponseWriter, r *http.Request) {

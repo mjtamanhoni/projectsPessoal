@@ -13,6 +13,7 @@ import { PerfilModal } from '@/components/PerfilModal';
 import { CalculatorModal } from '@/components/CalculatorModal';
 import { HelpDialog } from '@/components/help/HelpDialog';
 import { hasHelp } from '@/components/help/registry';
+import { PesquisaFormularios } from './PesquisaFormularios';
 
 interface TopbarProps {
   collapsed: boolean;
@@ -122,6 +123,8 @@ export function Topbar({ collapsed, onToggle }: TopbarProps) {
           </p>
         </div>
       </div>
+
+      <PesquisaFormularios />
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3 min-w-0">
         {isSuperadmin && empresas.length > 0 && (

@@ -58,6 +58,7 @@ export interface Formulario {
   codigo?: number;
   id?: number;
   nome: string;
+  descricao?: string;
 }
 
 export interface UsuarioFormulario {
