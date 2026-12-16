@@ -677,32 +677,32 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 		Observacoes string   `json:"observacoes"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		jsonError(w, "JSON invalido", http.StatusBadRequest)
+		jsonError(w, "Ponto nao registrado: dados invalidos.", http.StatusBadRequest)
 		return
 	}
 
 	if body.ClienteID <= 0 || body.ServicoID <= 0 {
-		jsonError(w, "Cliente e servico sao obrigatorios", http.StatusBadRequest)
+		jsonError(w, "Ponto nao registrado: selecione o cliente e o servico.", http.StatusBadRequest)
 		return
 	}
 	if body.Latitude == nil || body.Longitude == nil {
-		jsonError(w, "Geolocalizacao obrigatoria. Ative o GPS e tente novamente.", http.StatusBadRequest)
+		jsonError(w, "Ponto nao registrado: ative o GPS e permita o acesso a localizacao.", http.StatusBadRequest)
 		return
 	}
 	lat := *body.Latitude
 	lng := *body.Longitude
 	if lat < -90 || lat > 90 || lng < -180 || lng > 180 {
-		jsonError(w, "Geolocalizacao invalida", http.StatusBadRequest)
+		jsonError(w, "Ponto nao registrado: localizacao invalida.", http.StatusBadRequest)
 		return
 	}
 
 	fotoURL, fotoBytes, _, err := normalizarFotoBase64(body.Foto)
 	if err != nil {
-		jsonError(w, "Foto: "+err.Error(), http.StatusBadRequest)
+		jsonError(w, "Ponto nao registrado: foto invalida ("+err.Error()+").", http.StatusBadRequest)
 		return
 	}
 	if len(fotoURL) > pontoAppFotoMax {
-		jsonError(w, "Foto muito grande (maximo 300 KB)", http.StatusBadRequest)
+		jsonError(w, "Ponto nao registrado: foto muito grande (maximo 300 KB). Tire outra foto.", http.StatusBadRequest)
 		return
 	}
 
@@ -710,7 +710,7 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 	if err := h.Pool.QueryRow(r.Context(),
 		`SELECT 1 FROM public.cliente WHERE empresa_id = $1 AND id = $2`,
 		empresaID, body.ClienteID).Scan(&clienteExiste); err != nil {
-		jsonError(w, "Cliente invalido", http.StatusBadRequest)
+		jsonError(w, "Ponto nao registrado: cliente invalido.", http.StatusBadRequest)
 		return
 	}
 
@@ -718,16 +718,20 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 	if err := h.Pool.QueryRow(r.Context(),
 		`SELECT COALESCE(valor_hora, 0)::float8 FROM public.servico WHERE empresa_id = $1 AND id = $2`,
 		empresaID, body.ServicoID).Scan(&valorHora); err != nil {
-		jsonError(w, "Servico invalido", http.StatusBadRequest)
+		jsonError(w, "Ponto nao registrado: servico invalido.", http.StatusBadRequest)
 		return
 	}
 
 	if strings.TrimSpace(u.FotoRosto) != "" {
 		_, refBytes, _, err := normalizarFotoBase64(u.FotoRosto)
 		if err == nil {
-			confere, _, _ := rostoConfere(refBytes, fotoBytes)
+			confere, _, _, analisou := rostoConfere(refBytes, fotoBytes)
 			if !confere {
-				jsonError(w, "A foto nao parece ser do usuario cadastrado. Tente novamente com boa iluminacao.", http.StatusUnprocessableEntity)
+				if !analisou {
+					jsonError(w, "Ponto nao registrado: nao foi possivel analisar as fotos. Tire uma nova selfie e tente novamente.", http.StatusUnprocessableEntity)
+				} else {
+					jsonError(w, "Ponto nao registrado: a foto nao corresponde a foto do seu cadastro. Tire uma nova selfie com o rosto bem iluminado e de frente.", http.StatusUnprocessableEntity)
+				}
 				return
 			}
 		}
@@ -735,7 +739,7 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 
 	tx, err := h.Pool.Begin(r.Context())
 	if err != nil {
-		jsonError(w, "Erro interno", http.StatusInternalServerError)
+		jsonError(w, "Ponto nao registrado: erro interno ("+err.Error()+").", http.StatusInternalServerError)
 		return
 	}
 	defer tx.Rollback(r.Context())
@@ -746,7 +750,7 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 
 	esperado, ultimo, err := h.buscarUltimoPonto(r.Context(), tx, empresaID, u.ID, dataServico)
 	if err != nil {
-		jsonError(w, err.Error(), http.StatusInternalServerError)
+		jsonError(w, "Ponto nao registrado: erro ao consultar marcacoes ("+err.Error()+").", http.StatusInternalServerError)
 		return
 	}
 	if ultimo != nil && ultimo.Tipo == "E" && ultimo.Data.Before(dataServico) {
@@ -755,7 +759,7 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 
 	id, err := database.GerarID(r.Context(), tx, empresaID, "lanc_horas_trabalhadas")
 	if err != nil {
-		jsonError(w, "Erro ao gerar ID: "+err.Error(), http.StatusInternalServerError)
+		jsonError(w, "Ponto nao registrado: erro ao gerar ID ("+err.Error()+").", http.StatusInternalServerError)
 		return
 	}
 
@@ -769,7 +773,7 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 		id, empresaID, u.ID, body.ClienteID, body.ServicoID, valorHora,
 		dataServico.Format("2006-01-02"), horaStr, esperado,
 		nullStr(strings.TrimSpace(body.Observacoes)), lat, lng, fotoURL); err != nil {
-		jsonError(w, err.Error(), http.StatusInternalServerError)
+		jsonError(w, "Ponto nao registrado: erro ao salvar marcacao ("+err.Error()+").", http.StatusInternalServerError)
 		return
 	}
 
@@ -781,12 +785,12 @@ func (h *PontoHandler) PontoAppPonto(w http.ResponseWriter, r *http.Request) {
 		Mes:       int(dataServico.Month()),
 	}
 	if err := h.recalcularPontoCombo(r.Context(), tx, empresaID, combo); err != nil {
-		jsonError(w, err.Error(), http.StatusInternalServerError)
+		jsonError(w, "Ponto nao registrado: erro ao recalcular horas ("+err.Error()+").", http.StatusInternalServerError)
 		return
 	}
 
 	if err := tx.Commit(r.Context()); err != nil {
-		jsonError(w, err.Error(), http.StatusInternalServerError)
+		jsonError(w, "Ponto nao registrado: erro ao confirmar marcacao ("+err.Error()+").", http.StatusInternalServerError)
 		return
 	}
 
@@ -880,15 +884,15 @@ func hamming(a, b uint64) int {
 	return n
 }
 
-func rostoConfere(referencia, atual []byte) (bool, int, int) {
+func rostoConfere(referencia, atual []byte) (bool, int, int, bool) {
 	if strings.EqualFold(strings.TrimSpace(os.Getenv("PONTO_FACE_VALIDACAO")), "off") {
-		return true, 0, 0
+		return true, 0, 0, true
 	}
 
 	imgRef, _, errRef := image.Decode(bytes.NewReader(referencia))
 	imgAtual, _, errAtual := image.Decode(bytes.NewReader(atual))
 	if errRef != nil || errAtual != nil {
-		return false, 0, 0
+		return false, 0, 0, false
 	}
 
 	hr := hashImagem(imgRef)
@@ -903,5 +907,5 @@ func rostoConfere(referencia, atual []byte) (bool, int, int) {
 		}
 	}
 
-	return distA <= limite || distD <= limite, distA, distD
+	return distA <= limite || distD <= limite, distA, distD, true
 }
