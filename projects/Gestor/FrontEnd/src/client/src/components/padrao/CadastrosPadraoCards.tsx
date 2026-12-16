@@ -22,6 +22,7 @@ interface ItemPadrao {
   titulo: string;
   descricao: string;
   icone: LucideIcon;
+  modulos: string[];
   somenteSuperadmin?: boolean;
 }
 
@@ -39,30 +40,35 @@ const GRUPOS: GrupoPadrao[] = [
         titulo: 'Marcas',
         descricao: 'Marcas usadas como base nos cadastros padrão',
         icone: Tag,
+        modulos: ['Geral', 'Produção'],
       },
       {
         rota: '/padrao/classificacoes',
         titulo: 'Classificações',
         descricao: 'Classificações dos produtos de venda',
         icone: Layers,
+        modulos: ['Produção', 'Delivery'],
       },
       {
         rota: '/padrao/insumos',
         titulo: 'Insumos',
         descricao: 'Matérias-primas usadas nas receitas',
         icone: Boxes,
+        modulos: ['Produção'],
       },
       {
         rota: '/padrao/adicionais',
         titulo: 'Adicionais',
         descricao: 'Adicionais que podem ser oferecidos ao cliente',
         icone: PlusCircle,
+        modulos: ['Produção', 'Delivery'],
       },
       {
         rota: '/padrao/custos-adicionais',
         titulo: 'Custos adicionais',
         descricao: 'Tipos de custo adicional de fabricação',
         icone: DollarSign,
+        modulos: ['Produção', 'Delivery'],
       },
     ],
   },
@@ -74,30 +80,35 @@ const GRUPOS: GrupoPadrao[] = [
         titulo: 'Produtos fabricados',
         descricao: 'Produtos produzidos internamente',
         icone: Factory,
+        modulos: ['Produção'],
       },
       {
         rota: '/padrao/receitas',
         titulo: 'Receitas',
         descricao: 'Insumos que compõem cada produto fabricado',
         icone: FlaskConical,
+        modulos: ['Produção', 'Delivery'],
       },
       {
         rota: '/padrao/produtos-adicionais',
         titulo: 'Produtos x adicionais',
         descricao: 'Adicionais disponíveis para cada produto fabricado',
         icone: Link2,
+        modulos: ['Produção', 'Delivery'],
       },
       {
         rota: '/padrao/produtos-venda',
         titulo: 'Produtos de venda',
         descricao: 'Produtos comercializados (cardápio)',
         icone: ShoppingCart,
+        modulos: ['Produção', 'Delivery'],
       },
       {
         rota: '/padrao/produtos-venda-itens',
         titulo: 'Itens produto de venda',
         descricao: 'Itens que compõem cada produto de venda',
         icone: ListOrdered,
+        modulos: ['Produção', 'Delivery'],
       },
     ],
   },
@@ -109,18 +120,21 @@ const GRUPOS: GrupoPadrao[] = [
         titulo: 'Adicionais x classificações',
         descricao: 'Quais adicionais podem ser usados em cada classificação',
         icone: Link2,
+        modulos: ['Produção', 'Delivery'],
       },
       {
         rota: '/padrao/pacotes',
         titulo: 'Pacotes',
         descricao: 'Pacotes de cadastros base (ex.: Lanchonete)',
         icone: Package,
+        modulos: ['Todos'],
       },
       {
         rota: '/padrao/pacotes-itens',
         titulo: 'Itens pacote',
         descricao: 'Vínculo entre pacotes e registros do catálogo',
         icone: PackageOpen,
+        modulos: ['Todos'],
       },
     ],
   },
@@ -132,6 +146,7 @@ const GRUPOS: GrupoPadrao[] = [
         titulo: 'Replicar cadastros padrão',
         descricao: 'Aplica os cadastros padrão em uma empresa',
         icone: CopyCheck,
+        modulos: ['Todos'],
         somenteSuperadmin: true,
       },
     ],
@@ -183,6 +198,16 @@ export function CadastrosPadraoCards() {
                       {item.titulo}
                     </span>
                     <span className="block text-xs text-text-muted mt-1">{item.descricao}</span>
+                    <span className="flex flex-wrap gap-1 mt-2">
+                      {item.modulos.map((modulo) => (
+                        <span
+                          key={modulo}
+                          className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-accent-primary/10 text-accent-primary"
+                        >
+                          {modulo}
+                        </span>
+                      ))}
+                    </span>
                   </span>
                 </button>
               );
