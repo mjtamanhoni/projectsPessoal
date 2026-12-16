@@ -6,7 +6,7 @@ import { RegistroSelect } from '@/components/ui/RegistroSelect';
 import { Plus, ImageIcon, Trash2 } from 'lucide-react';
 import { z } from 'zod';
 import { formatCurrencyInput, parseCurrencyInput, fotoUrl } from '@/lib/utils';
-import type { ProdutoVenda, ProdutoFabricado, ProdutoClassificacao } from '@/types';
+import type { ProdutoVenda, ProdutoFabricado, ProdutoClassificacao, Marca } from '@/types';
 import { useEffect, useState, useRef } from 'react';
 import api from '@/lib/api';
 import type { FotoPayload } from '@/components/forms/ProdutoFabricadoForm';
@@ -17,6 +17,7 @@ const produtoVendaSchema = z.object({
   nome: z.string().min(1, 'Nome e obrigatorio').max(200),
   descricao: z.string().max(500).optional(),
   preco: z.number().min(0, 'Preco deve ser maior ou igual a zero'),
+  marca_id: z.number().int().positive().nullable().optional(),
   produto_fabricado_id: z.number().int().positive().nullable().optional(),
   produto_classificacao_id: z.number().int().positive().nullable().optional(),
   foto: z.string().optional(),
@@ -74,6 +75,7 @@ function comprimirImagem(src: string, maxDim = 1400): Promise<string> {
 export function ProdutoVendaForm({ onSubmit, onCancel, initial }: ProdutoVendaFormProps) {
   const [produtosFabricados, setProdutosFabricados] = useState<ProdutoFabricado[]>([]);
   const [classificacoes, setClassificacoes] = useState<ProdutoClassificacao[]>([]);
+  const [marcas, setMarcas] = useState<Marca[]>([]);
 
   useEffect(() => {
     api.get<ProdutoFabricado[]>('/produtos-fabricados').then((r) => setProdutosFabricados(r.data)).catch(() => {});
@@ -83,12 +85,17 @@ export function ProdutoVendaForm({ onSubmit, onCancel, initial }: ProdutoVendaFo
     api.get<ProdutoClassificacao[]>('/produto-classificacao').then((r) => setClassificacoes(r.data)).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    api.get<Marca[]>('/marcas').then((r) => setMarcas(r.data)).catch(() => {});
+  }, []);
+
   const { handleSubmit, formState: { errors }, control } = useForm<ProdutoVendaInput>({
     resolver: zodResolver(produtoVendaSchema),
     defaultValues: initial ? {
       nome: initial.nome || '',
       descricao: initial.descricao || '',
       preco: initial.preco ?? 0,
+      marca_id: initial.marca_id ?? null,
       produto_fabricado_id: initial.produto_fabricado_id ?? null,
       produto_classificacao_id: initial.produto_classificacao_id ?? null,
       foto: initial.foto || '',
@@ -97,6 +104,7 @@ export function ProdutoVendaForm({ onSubmit, onCancel, initial }: ProdutoVendaFo
       nome: '',
       descricao: '',
       preco: 0,
+      marca_id: null,
       produto_fabricado_id: null,
       produto_classificacao_id: null,
       foto: '',
@@ -192,6 +200,25 @@ export function ProdutoVendaForm({ onSubmit, onCancel, initial }: ProdutoVendaFo
               field.onChange(parsed);
             }}
           />
+        )}
+      />
+      <Controller
+        name="marca_id"
+        control={control}
+        render={({ field }) => (
+          <div className="space-y-1.5">
+            <label className="label-field">Marca</label>
+            <RegistroSelect<number>
+              value={field.value ?? null}
+              onChange={(v) => field.onChange(v)}
+              onClear={() => field.onChange(null)}
+              options={marcas
+                .filter((m) => m.ativo !== false)
+                .map((m) => ({ value: (m.id ?? m.codigo)!, label: m.nome }))}
+              title="Selecionar Marca"
+              placeholder="Sem marca"
+            />
+          </div>
         )}
       />
       <Controller

@@ -16,20 +16,27 @@ func (h *ProducaoHandler) ProdutoVendaListar(w http.ResponseWriter, r *http.Requ
 	id := parseInt(r.URL.Query().Get("id"), 0)
 	nome := r.URL.Query().Get("nome")
 
-	query := `SELECT pv.*, pf.nome as produto_fabricado_nome, pc.nome as produto_classificacao_nome
+	query := `SELECT pv.*, pf.nome as produto_fabricado_nome, pc.nome as produto_classificacao_nome,
+		m.nome as marca_nome
 		FROM produto_venda pv
 		LEFT JOIN produto_fabricado pf ON pf.id = pv.produto_fabricado_id AND pf.empresa_id = pv.empresa_id
 		LEFT JOIN produto_classificacao pc ON pc.id = pv.produto_classificacao_id AND pc.empresa_id = pv.empresa_id
+		LEFT JOIN marca m ON m.id = pv.marca_id AND m.empresa_id = pv.empresa_id
 		WHERE 1=1`
 	var args []interface{}
 	argN := 1
 	if id > 0 {
-		query += fmt.Sprintf(" AND pv.id = $%d", argN); argN++; args = append(args, id)
+		query += fmt.Sprintf(" AND pv.id = $%d", argN)
+		argN++
+		args = append(args, id)
 	}
 	if nome != "" {
-		query += fmt.Sprintf(" AND upper(pv.nome) LIKE upper($%d)", argN); argN++; args = append(args, "%"+nome+"%")
+		query += fmt.Sprintf(" AND upper(pv.nome) LIKE upper($%d)", argN)
+		argN++
+		args = append(args, "%"+nome+"%")
 	}
-	query += fmt.Sprintf(" AND (pv.empresa_id = $%d OR $%d = 0)", argN, argN); args = append(args, empresaID)
+	query += fmt.Sprintf(" AND (pv.empresa_id = $%d OR $%d = 0)", argN, argN)
+	args = append(args, empresaID)
 	query += " ORDER BY pv.id DESC"
 
 	rows, err := h.Pool.Query(r.Context(), query, args...)
@@ -42,7 +49,7 @@ func (h *ProducaoHandler) ProdutoVendaListar(w http.ResponseWriter, r *http.Requ
 
 func (h *ProducaoHandler) ProdutoVendaAtualizar(w http.ResponseWriter, r *http.Request) {
 	h.BasicCRUD.Salvar(w, r, "produto_venda",
-		[]string{"nome", "descricao", "preco", "produto_fabricado_id", "produto_classificacao_id", "foto", "ativo"})
+		[]string{"nome", "descricao", "preco", "marca_id", "produto_fabricado_id", "produto_classificacao_id", "foto", "ativo"})
 }
 
 func (h *ProducaoHandler) ProdutoVendaExcluir(w http.ResponseWriter, r *http.Request) {
@@ -101,12 +108,17 @@ func (h *ProducaoHandler) ProdutoVendaItemListar(w http.ResponseWriter, r *http.
 	var args []interface{}
 	argN := 1
 	if id > 0 {
-		query += fmt.Sprintf(" AND pvi.id = $%d", argN); argN++; args = append(args, id)
+		query += fmt.Sprintf(" AND pvi.id = $%d", argN)
+		argN++
+		args = append(args, id)
 	}
 	if produtoVendaID > 0 {
-		query += fmt.Sprintf(" AND pvi.produto_venda_id = $%d", argN); argN++; args = append(args, produtoVendaID)
+		query += fmt.Sprintf(" AND pvi.produto_venda_id = $%d", argN)
+		argN++
+		args = append(args, produtoVendaID)
 	}
-	query += fmt.Sprintf(" AND (pvi.empresa_id = $%d OR $%d = 0)", argN, argN); args = append(args, empresaID)
+	query += fmt.Sprintf(" AND (pvi.empresa_id = $%d OR $%d = 0)", argN, argN)
+	args = append(args, empresaID)
 	query += " ORDER BY pvi.ordem, pvi.id"
 
 	rows, err := h.Pool.Query(r.Context(), query, args...)

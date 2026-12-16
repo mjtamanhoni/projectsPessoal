@@ -2455,6 +2455,18 @@ var Migracoes = []Migracao{
 			CREATE INDEX IF NOT EXISTS idx_padrao_pv_marca ON padrao.produto_venda (marca_id);
 		`,
 	},
+	{
+		Nome: "056_produto_venda_marca",
+		SQLUp: `
+			-- Produto de venda da empresa: marca opcional, espelhando o
+			-- campo marca_id ja existente no catalogo padrao.
+			ALTER TABLE public.produto_venda
+				ADD COLUMN IF NOT EXISTS marca_id INTEGER;
+
+			CREATE INDEX IF NOT EXISTS idx_produto_venda_marca
+				ON public.produto_venda (empresa_id, marca_id);
+		`,
+	},
 }
 
 func InitMigracoes(pool *pgxpool.Pool) error {

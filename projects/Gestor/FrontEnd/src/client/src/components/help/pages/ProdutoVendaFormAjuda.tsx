@@ -5,6 +5,7 @@ import {
   HelpNote,
   HelpSection,
 } from '@/components/ui/HelpContent';
+import { ProdutoVendaRotinaAjuda } from './ProdutoVendaRotinaAjuda';
 
 export function ProdutoVendaFormAjuda() {
   return (
@@ -20,6 +21,8 @@ export function ProdutoVendaFormAjuda() {
         </p>
       </HelpSection>
 
+      <ProdutoVendaRotinaAjuda contexto="original" />
+
       <HelpSection
         title="Campos"
         description="Dados do produto."
@@ -34,6 +37,9 @@ export function ProdutoVendaFormAjuda() {
         </HelpItem>
         <HelpItem term="Preço (R$) *">
           Valor do produto em reais. Deve ser maior ou igual a zero.
+        </HelpItem>
+        <HelpItem term="Marca">
+          Opcional. Escolha uma marca cadastrada. Sem escolha, o produto fica sem marca.
         </HelpItem>
         <HelpItem term="Produto Fabricado de Origem">
           Opcional. Define o produto fabricado do qual este produto deriva; sem escolha, fica

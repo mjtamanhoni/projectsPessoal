@@ -16,6 +16,7 @@ import {
   HelpTable,
 } from '@/components/ui/HelpContent';
 import { padraoTabelas } from '@/lib/padraoConfig';
+import { ProdutoVendaRotinaAjuda } from './ProdutoVendaRotinaAjuda';
 
 export const PADRAO_AJUDA_ROTAS: Record<string, { tabela?: string; titulo: string }> = {
   '/padrao/marcas': { tabela: 'marca', titulo: 'Marcas Padrão' },
@@ -39,6 +40,20 @@ export const PADRAO_AJUDA_ROTAS: Record<string, { tabela?: string; titulo: strin
   '/padrao/pacotes-itens': { tabela: 'pacote_item', titulo: 'Itens de Pacote Padrão' },
   '/padrao/replicar': { titulo: 'Replicar Cadastros Padrão' },
 };
+
+const ROTAS_ROTINA_PRODUTO_VENDA = new Set([
+  '/padrao/marcas',
+  '/padrao/classificacoes',
+  '/padrao/insumos',
+  '/padrao/adicionais',
+  '/padrao/adicionais-classificacoes',
+  '/padrao/custos-adicionais',
+  '/padrao/produtos-fabricados',
+  '/padrao/receitas',
+  '/padrao/produtos-adicionais',
+  '/padrao/produtos-venda',
+  '/padrao/produtos-venda-itens',
+]);
 
 const TIPO_LABEL: Record<string, string> = {
   text: 'Texto',
@@ -207,6 +222,10 @@ export function CadastrosPadraoAjuda() {
           menu da rotina.
         </HelpItem>
       </HelpSection>
+
+      {ROTAS_ROTINA_PRODUTO_VENDA.has(pathname) && (
+        <ProdutoVendaRotinaAjuda contexto="padrao" />
+      )}
 
       <HelpSection
         title="Campos desta tela"

@@ -1221,9 +1221,13 @@ func (h *PadraoHandler) replicarProdutosVenda(ctx context.Context, tx pgx.Tx, em
 	if err != nil {
 		return res, err
 	}
+	marcas, err := h.aplicados(ctx, tx, empresaID, "marca")
+	if err != nil {
+		return res, err
+	}
 
 	rows, err := tx.Query(ctx, `
-		SELECT codigo, nome, descricao, preco, produto_fabricado_id, produto_classificacao_id, foto, ativo, versao
+		SELECT codigo, nome, descricao, preco, marca_id, produto_fabricado_id, produto_classificacao_id, foto, ativo, versao
 		FROM padrao.produto_venda ORDER BY nome`)
 	if err != nil {
 		return res, err
@@ -1233,6 +1237,7 @@ func (h *PadraoHandler) replicarProdutosVenda(ctx context.Context, tx pgx.Tx, em
 		nome      string
 		descricao sql.NullString
 		preco     float64
+		marcaID   sql.NullInt64
 		produtoID sql.NullInt64
 		classID   sql.NullInt64
 		foto      sql.NullString
@@ -1242,7 +1247,7 @@ func (h *PadraoHandler) replicarProdutosVenda(ctx context.Context, tx pgx.Tx, em
 	var lista []item
 	for rows.Next() {
 		var x item
-		if err := rows.Scan(&x.codigo, &x.nome, &x.descricao, &x.preco, &x.produtoID, &x.classID, &x.foto, &x.ativo, &x.versao); err != nil {
+		if err := rows.Scan(&x.codigo, &x.nome, &x.descricao, &x.preco, &x.marcaID, &x.produtoID, &x.classID, &x.foto, &x.ativo, &x.versao); err != nil {
 			rows.Close()
 			return res, err
 		}
@@ -1263,12 +1268,17 @@ func (h *PadraoHandler) replicarProdutosVenda(ctx context.Context, tx pgx.Tx, em
 			continue
 		}
 
-		var descricao, foto, produtoID, classID interface{}
+		var descricao, foto, marcaID, produtoID, classID interface{}
 		if x.descricao.Valid {
 			descricao = x.descricao.String
 		}
 		if x.foto.Valid {
 			foto = x.foto.String
+		}
+		if x.marcaID.Valid {
+			if v, ok := marcas[int(x.marcaID.Int64)]; ok {
+				marcaID = v
+			}
 		}
 		if x.produtoID.Valid {
 			if v, ok := produtos[int(x.produtoID.Int64)]; ok {
@@ -1287,9 +1297,9 @@ func (h *PadraoHandler) replicarProdutosVenda(ctx context.Context, tx pgx.Tx, em
 		}
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO produto_venda
-				(empresa_id, id, nome, descricao, preco, produto_fabricado_id, produto_classificacao_id, foto, ativo)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-			empresaID, rid, x.nome, descricao, x.preco, produtoID, classID, foto, x.ativo); err != nil {
+				(empresa_id, id, nome, descricao, preco, marca_id, produto_fabricado_id, produto_classificacao_id, foto, ativo)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+			empresaID, rid, x.nome, descricao, x.preco, marcaID, produtoID, classID, foto, x.ativo); err != nil {
 			return res, err
 		}
 		if err := h.registrar(ctx, tx, empresaID, "produto_venda", x.codigo, rid, x.versao); err != nil {

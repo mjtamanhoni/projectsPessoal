@@ -583,6 +583,8 @@ export interface ProdutoVenda {
   nome: string;
   descricao?: string;
   preco: number;
+  marca_id?: number | null;
+  marca_nome?: string | null;
   produto_fabricado_id?: number | null;
   produto_fabricado_nome?: string | null;
   produto_classificacao_id?: number | null;

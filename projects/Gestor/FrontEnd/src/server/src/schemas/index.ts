@@ -332,6 +332,7 @@ export const produtoVendaBodySchema = z.object({
   nome: z.string().min(1, 'Nome e obrigatorio').max(200),
   descricao: z.string().max(500).optional(),
   preco: z.union([z.number(), z.string().transform((s) => parseFloat(s))]).refine((v) => v >= 0, 'Preco nao pode ser negativo'),
+  marca_id: z.union([z.number().int().positive(), z.null()]).optional(),
   produto_fabricado_id: z.union([z.number().int().positive(), z.null()]).optional(),
   produto_classificacao_id: z.union([z.number().int().positive(), z.null()]).optional(),
   foto: z.string().max(500).optional(),

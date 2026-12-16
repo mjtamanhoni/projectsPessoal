@@ -46,7 +46,7 @@ export function ProdutosVenda() {
   const produtosFiltrados = useMemo(
     () =>
       (produtos ?? []).filter(
-        (p) => passaStatusAtivo(p.ativo, filtroAtivo) && passaBusca([p.nome, p.descricao ?? '', p.produto_classificacao_nome ?? ''], busca),
+        (p) => passaStatusAtivo(p.ativo, filtroAtivo) && passaBusca([p.nome, p.descricao ?? '', p.marca_nome ?? '', p.produto_classificacao_nome ?? ''], busca),
       ),
     [produtos, filtroAtivo, busca],
   );
@@ -82,6 +82,7 @@ export function ProdutosVenda() {
   const printColumns = useMemo(() => [
     { header: 'Código', accessor: (row: Record<string, unknown>) => String(row.id ?? row.codigo ?? '') },
     { header: 'Nome', accessor: (row: Record<string, unknown>) => String(row.nome ?? '') },
+    { header: 'Marca', accessor: (row: Record<string, unknown>) => String(row.marca_nome ?? '-') },
     { header: 'Origem', accessor: (row: Record<string, unknown>) => String(row.produto_fabricado_nome ?? '-') },
     { header: 'Classificação', accessor: (row: Record<string, unknown>) => String(row.produto_classificacao_nome ?? '-') },
     { header: 'Preço', accessor: (row: Record<string, unknown>) => formatCurrency(Number(row.preco ?? 0)) },
@@ -124,6 +125,10 @@ export function ProdutosVenda() {
     columnHelper.accessor('nome', {
       header: 'Nome',
       enableSorting: true,
+    }),
+    columnHelper.accessor('marca_nome', {
+      header: 'Marca',
+      cell: (info) => info.getValue() ?? '-',
     }),
     columnHelper.accessor('produto_fabricado_nome', {
       header: 'Origem',
