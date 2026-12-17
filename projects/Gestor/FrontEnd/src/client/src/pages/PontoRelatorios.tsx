@@ -34,6 +34,7 @@ interface Tabela {
   titulo: string;
   cabecalho: string[];
   linhas: Array<Array<string | number>>;
+  rowSpans?: number[][];
   total?: Array<string | number>;
 }
 
@@ -143,16 +144,36 @@ export function PontoRelatorios() {
         (acc, d) => ({ horas: acc.horas + d.trabalhadas, valor: acc.valor + d.valor }),
         { horas: 0, valor: 0 },
       );
+      const linhas: Array<Array<string | number>> = [];
+      const rowSpans: number[][] = [];
+      dias.forEach((d) => {
+        const pares = d.pares && d.pares.length > 0
+          ? d.pares
+          : [{ entrada: d.entrada || '-', saida: d.saida || '-' }];
+        const diaStr = `${String(d.dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`;
+        pares.forEach((par, idx) => {
+          const primeira = idx === 0;
+          linhas.push([
+            primeira ? diaStr : '',
+            par.entrada || '-',
+            par.saida || '-',
+            primeira ? formatHoras(d.trabalhadas) : '',
+            primeira ? formatCurrency(d.valor) : '',
+          ]);
+          rowSpans.push([
+            primeira ? pares.length : 0,
+            1,
+            1,
+            primeira ? pares.length : 0,
+            primeira ? pares.length : 0,
+          ]);
+        });
+      });
       return {
         titulo: `Diário — ${periodo}`,
         cabecalho: ['Dia', 'Hr. Entrada', 'Hr. Saída', 'Horas', 'Valor'],
-        linhas: dias.map((d) => [
-          `${String(d.dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`,
-          d.entrada || '-',
-          d.saida || '-',
-          formatHoras(d.trabalhadas),
-          formatCurrency(d.valor),
-        ]),
+        linhas,
+        rowSpans,
         total: ['TOTAL', '', '', formatHoras(total.horas), formatCurrency(total.valor)],
       };
     }
@@ -214,6 +235,27 @@ export function PontoRelatorios() {
   }, [tipo, periodo, ano, mes, marcacoes, resumo, dashboard]);
 
   const printData = useMemo(() => {
+    if (tipo === 'diario') {
+      const dias = (dashboard?.diario ?? []).filter((d) => d.trabalhadas > 0 || d.valor > 0);
+      const rows: Record<string, unknown>[] = dias.map((d) => {
+        const pares = d.pares && d.pares.length > 0
+          ? d.pares
+          : [{ entrada: d.entrada || '-', saida: d.saida || '-' }];
+        return {
+          c0: `${String(d.dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`,
+          c1: pares.map((p) => p.entrada || '-').join('\n'),
+          c2: pares.map((p) => p.saida || '-').join('\n'),
+          c3: formatHoras(d.trabalhadas),
+          c4: formatCurrency(d.valor),
+        };
+      });
+      if (tabela.total) {
+        const obj: Record<string, unknown> = {};
+        tabela.total.forEach((valor, idx) => { obj[`c${idx}`] = valor; });
+        rows.push(obj);
+      }
+      return rows;
+    }
     const base = tabela.linhas.map((linha) => {
       const obj: Record<string, unknown> = {};
       linha.forEach((valor, idx) => { obj[`c${idx}`] = valor; });
@@ -225,14 +267,15 @@ export function PontoRelatorios() {
       base.push(obj);
     }
     return base;
-  }, [tabela]);
+  }, [tabela, tipo, mes, ano, dashboard]);
 
   const printColumns = useMemo<PrintColumn[]>(
     () => tabela.cabecalho.map((header, idx) => ({
       header,
       accessor: (row: Record<string, unknown>) => (row[`c${idx}`] as string | number) ?? '',
+      align: tipo === 'diario' && ['Dia', 'Horas', 'Valor'].includes(header) ? 'center' : undefined,
     })),
-    [tabela],
+    [tabela, tipo],
   );
 
   const handleExportar = () => {
@@ -242,6 +285,7 @@ export function PontoRelatorios() {
   };
 
   const colunasNumericas = ['Base', 'Trabalhadas', 'Abatidas', 'Ajuste', 'Excedente', 'Valor', 'Horas', 'Hr. Entrada', 'Hr. Saída'];
+  const centralizadaDiario = (header: string) => tipo === 'diario' && ['Dia', 'Horas', 'Valor'].includes(header);
 
   const cards = dashboard?.cards;
 
@@ -481,7 +525,9 @@ export function PontoRelatorios() {
                         <th
                           key={header}
                           className={`py-2 px-3 text-text-secondary font-medium whitespace-nowrap ${
-                            colunasNumericas.includes(header) ? 'text-right' : 'text-left'
+                            centralizadaDiario(header)
+                              ? 'text-center'
+                              : colunasNumericas.includes(header) ? 'text-right' : 'text-left'
                           }`}
                         >
                           {header}
@@ -493,12 +539,19 @@ export function PontoRelatorios() {
                     {tabela.linhas.map((linha, rowIdx) => (
                       <tr key={rowIdx} className="border-b border-border-subtle/50 hover:bg-bg-muted/30 transition-colors">
                         {linha.map((valor, colIdx) => {
-                          const numerica = colunasNumericas.includes(tabela.cabecalho[colIdx]);
+                          const span = tabela.rowSpans?.[rowIdx]?.[colIdx];
+                          if (span === 0) return null;
+                          const header = tabela.cabecalho[colIdx];
+                          const numerica = colunasNumericas.includes(header);
+                          const centralizada = centralizadaDiario(header) || (span !== undefined && span > 1);
                           return (
                             <td
                               key={colIdx}
+                              rowSpan={span !== undefined && span > 1 ? span : undefined}
                               className={`py-2 px-3 text-text-primary whitespace-nowrap ${
-                                numerica ? 'text-right font-mono' : colIdx === 0 ? 'text-left font-medium' : 'text-left'
+                                centralizada
+                                  ? `text-center align-middle${numerica ? ' font-mono' : colIdx === 0 ? ' font-medium' : ''}`
+                                  : numerica ? 'text-right font-mono' : colIdx === 0 ? 'text-left font-medium' : 'text-left'
                               }`}
                             >
                               {valor}
@@ -510,12 +563,15 @@ export function PontoRelatorios() {
                     {tabela.total && (
                       <tr className="bg-bg-muted/60 font-semibold">
                         {tabela.total.map((valor, colIdx) => {
-                          const numerica = colunasNumericas.includes(tabela.cabecalho[colIdx]);
+                          const header = tabela.cabecalho[colIdx];
+                          const numerica = colunasNumericas.includes(header);
                           return (
                             <td
                               key={colIdx}
                               className={`py-2 px-3 text-text-primary whitespace-nowrap ${
-                                numerica ? 'text-right font-mono' : 'text-left'
+                                centralizadaDiario(header)
+                                  ? `text-center${numerica ? ' font-mono' : ''}`
+                                  : numerica ? 'text-right font-mono' : 'text-left'
                               }`}
                             >
                               {valor}

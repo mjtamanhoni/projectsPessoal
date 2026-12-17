@@ -64,8 +64,9 @@ export function PontoRelatoriosAjuda() {
             <tr>
               <td>Diário</td>
               <td>
-                Mostra a hora de entrada, a hora de saída, as horas trabalhadas e o valor de cada dia do mês. Só entram
-                dias com horas ou valor; o relatório tem linha de total.
+                Mostra uma linha para cada par de entrada e saída de cada dia, com as horas trabalhadas e o valor do
+                dia. Dia, Horas e Valor aparecem uma vez por dia, centralizados. Só entram dias com horas ou valor; o
+                relatório tem linha de total.
               </td>
             </tr>
             <tr>
@@ -203,8 +204,10 @@ export function PontoRelatoriosAjuda() {
           do mês, sem linha de total.
         </HelpItem>
         <HelpItem term="Diário">
-          Colunas: Dia, Hr. Entrada, Hr. Saída, Horas e Valor. Mostra apenas dias com horas ou valor e fecha com uma
-          linha <strong>TOTAL</strong>. Aqui, “Valor” é o valor das horas trabalhadas naquele dia.
+          Colunas: Dia, Hr. Entrada, Hr. Saída, Horas e Valor. Cada dia pode ter várias linhas, uma para cada par de
+          entrada e saída; <strong>Dia</strong>, <strong>Horas</strong> e <strong>Valor</strong> aparecem uma vez por
+          dia, centralizados. Mostra apenas dias com horas ou valor e fecha com uma linha <strong>TOTAL</strong>. Aqui,
+          “Valor” é o valor das horas trabalhadas naquele dia.
         </HelpItem>
         <HelpItem term="Mensal">
           Colunas: Usuário, Cliente, Serviço, Base, Trabalhadas, Abatidas, Ajuste, Excedente e Valor. O{' '}

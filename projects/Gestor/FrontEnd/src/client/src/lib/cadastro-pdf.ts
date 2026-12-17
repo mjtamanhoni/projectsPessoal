@@ -4,6 +4,7 @@ import { buildPDFWithHeader, viewPDF } from './pdf';
 export interface PrintColumn {
   header: string;
   accessor: (row: Record<string, unknown>) => string | number;
+  align?: 'left' | 'center' | 'right';
 }
 
 export interface SubRow {
@@ -43,6 +44,14 @@ function drawSummaryBlocks(doc: any, blocks: PrintSummaryBlock[], startY: number
   return y;
 }
 
+function columnStylesFor(columns: PrintColumn[]): Record<number, { halign: 'left' | 'center' | 'right' }> {
+  const styles: Record<number, { halign: 'left' | 'center' | 'right' }> = {};
+  columns.forEach((col, idx) => {
+    if (col.align) styles[idx] = { halign: col.align };
+  });
+  return styles;
+}
+
 export function imprimirCadastro(
   title: string,
   data: unknown[],
@@ -77,6 +86,7 @@ export function imprimirCadastro(
           margin: { bottom: 15 },
           theme: 'striped',
           headStyles: { fillColor: [34, 197, 94] },
+          columnStyles: columnStylesFor(columns),
           styles: { fontSize: 8 },
           willDrawPage: (dp: any) => {
             if (dp.pageNumber > 1 && drawPageHeader) {
@@ -122,6 +132,7 @@ export function imprimirCadastro(
         margin: { bottom: 15 },
         theme: 'striped',
         headStyles: { fillColor: [34, 197, 94] },
+        columnStyles: columnStylesFor(columns),
         styles: { fontSize: 8 },
         didParseCell: (hookData) => {
           const idx = hookData.row.index;

@@ -356,6 +356,7 @@ export interface PontoDashboardData {
     label: string;
     entrada?: string;
     saida?: string;
+    pares?: Array<{ entrada: string; saida: string }>;
     trabalhadas: number;
     valor: number;
   }>;

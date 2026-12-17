@@ -90,6 +90,68 @@ func TestCalcularHorasPonto(t *testing.T) {
 	}
 }
 
+func TestParesHorasPonto(t *testing.T) {
+	entrada := func(dia, hora string, id int) pontoLancamento {
+		data, _ := time.Parse("2006-01-02", dia)
+		h, _ := time.Parse("15:04", hora)
+		return pontoLancamento{ID: id, Data: data, Hora: h, Tipo: "E"}
+	}
+	saida := func(dia, hora string, id int) pontoLancamento {
+		data, _ := time.Parse("2006-01-02", dia)
+		h, _ := time.Parse("15:04", hora)
+		return pontoLancamento{ID: id, Data: data, Hora: h, Tipo: "S"}
+	}
+
+	casos := []struct {
+		nome        string
+		lancamentos []pontoLancamento
+		esperados   [][2]string
+	}{
+		{
+			nome: "dois pares no mesmo dia",
+			lancamentos: []pontoLancamento{
+				entrada("2026-12-01", "08:00", 1),
+				saida("2026-12-01", "12:15", 2),
+				entrada("2026-12-01", "13:33", 3),
+				saida("2026-12-01", "18:05", 4),
+			},
+			esperados: [][2]string{{"08:00", "12:15"}, {"13:33", "18:05"}},
+		},
+		{
+			nome: "periodo que atravessa a meia-noite",
+			lancamentos: []pontoLancamento{
+				entrada("2026-12-01", "22:00", 1),
+				saida("2026-12-01", "02:00", 2),
+			},
+			esperados: [][2]string{{"22:00", "02:00"}},
+		},
+		{
+			nome: "saida sem entrada e ignorada",
+			lancamentos: []pontoLancamento{
+				saida("2026-12-01", "12:00", 1),
+				entrada("2026-12-01", "13:00", 2),
+				saida("2026-12-01", "17:00", 3),
+			},
+			esperados: [][2]string{{"13:00", "17:00"}},
+		},
+	}
+
+	for _, caso := range casos {
+		t.Run(caso.nome, func(t *testing.T) {
+			pares := paresHorasPonto(caso.lancamentos)
+			if len(pares) != len(caso.esperados) {
+				t.Fatalf("paresHorasPonto() retornou %d pares, esperado %d", len(pares), len(caso.esperados))
+			}
+			for i, esperado := range caso.esperados {
+				obtido := [2]string{pares[i].Entrada.Format("15:04"), pares[i].Saida.Format("15:04")}
+				if obtido != esperado {
+					t.Fatalf("par %d = %v, esperado %v", i, obtido, esperado)
+				}
+			}
+		})
+	}
+}
+
 func TestArredondarHoraParaMinuto(t *testing.T) {
 	casos := []struct {
 		nome     string

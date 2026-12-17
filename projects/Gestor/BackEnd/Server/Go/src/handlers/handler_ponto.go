@@ -672,9 +672,15 @@ func (h *PontoHandler) recalcularPontoCombo(ctx context.Context, tx pgx.Tx, empr
 	return err
 }
 
-func calcularHorasPonto(lancamentos []pontoLancamento) float64 {
+type pontoParHoras struct {
+	Entrada time.Time
+	Saida   time.Time
+	Horas   float64
+}
+
+func paresHorasPonto(lancamentos []pontoLancamento) []pontoParHoras {
 	if len(lancamentos) == 0 {
-		return 0
+		return nil
 	}
 	ordenados := make([]pontoLancamento, len(lancamentos))
 	copy(ordenados, lancamentos)
@@ -688,7 +694,7 @@ func calcularHorasPonto(lancamentos []pontoLancamento) float64 {
 		return ordenados[i].ID < ordenados[j].ID
 	})
 
-	total := 0.0
+	pares := make([]pontoParHoras, 0)
 	for i := 0; i < len(ordenados); {
 		dia := ordenados[i].Data.Format("2006-01-02")
 		fimDia := i
@@ -705,29 +711,42 @@ func calcularHorasPonto(lancamentos []pontoLancamento) float64 {
 			bloco = append(bloco[saidasIniciais:], bloco[:saidasIniciais]...)
 		}
 
-		var entrada *time.Time
+		var entradaHora time.Time
+		temEntrada := false
 		for _, l := range bloco {
 			if l.Tipo == "E" {
-				if entrada == nil {
-					hora := l.Hora
-					entrada = &hora
+				if !temEntrada {
+					entradaHora = l.Hora
+					temEntrada = true
 				}
 				continue
 			}
-			if l.Tipo != "S" || entrada == nil {
+			if l.Tipo != "S" || !temEntrada {
 				continue
 			}
 			inicio := time.Date(l.Data.Year(), l.Data.Month(), l.Data.Day(),
-				entrada.Hour(), entrada.Minute(), entrada.Second(), 0, time.Local)
+				entradaHora.Hour(), entradaHora.Minute(), entradaHora.Second(), 0, time.Local)
 			fim := time.Date(l.Data.Year(), l.Data.Month(), l.Data.Day(),
 				l.Hora.Hour(), l.Hora.Minute(), l.Hora.Second(), 0, time.Local)
 			if !fim.After(inicio) {
 				fim = fim.Add(24 * time.Hour)
 			}
-			total += fim.Sub(inicio).Hours()
-			entrada = nil
+			pares = append(pares, pontoParHoras{
+				Entrada: inicio,
+				Saida:   fim,
+				Horas:   fim.Sub(inicio).Hours(),
+			})
+			temEntrada = false
 		}
 		i = fimDia
+	}
+	return pares
+}
+
+func calcularHorasPonto(lancamentos []pontoLancamento) float64 {
+	total := 0.0
+	for _, par := range paresHorasPonto(lancamentos) {
+		total += par.Horas
 	}
 	return arredondarHoras(total)
 }
@@ -947,13 +966,19 @@ type pontoDashMes struct {
 	Valor       float64 `json:"valor"`
 }
 
+type pontoDashPar struct {
+	Entrada string `json:"entrada"`
+	Saida   string `json:"saida"`
+}
+
 type pontoDashDia struct {
-	Dia         int     `json:"dia"`
-	Label       string  `json:"label"`
-	Entrada     string  `json:"entrada"`
-	Saida       string  `json:"saida"`
-	Trabalhadas float64 `json:"trabalhadas"`
-	Valor       float64 `json:"valor"`
+	Dia         int            `json:"dia"`
+	Label       string         `json:"label"`
+	Entrada     string         `json:"entrada"`
+	Saida       string         `json:"saida"`
+	Pares       []pontoDashPar `json:"pares"`
+	Trabalhadas float64        `json:"trabalhadas"`
+	Valor       float64        `json:"valor"`
 }
 
 type pontoDashSaldoAnterior struct {
@@ -1076,26 +1101,32 @@ func (h *PontoHandler) PontoDashboard(w http.ResponseWriter, r *http.Request) {
 	dailyValue := map[string]float64{}
 	dailyEntrada := map[string]time.Time{}
 	dailySaida := map[string]time.Time{}
+	pairsByDay := map[string][]pontoDashPar{}
 	monthWorked := make([]float64, 13)
 	monthValue := make([]float64, 13)
 	perServico := map[int]float64{}
 	perUsuario := map[int]float64{}
 	var totalValue float64
 	for chave, lances := range buckets {
-		horas := calcularHorasPonto(lances)
+		pares := paresHorasPonto(lances)
+		horas := 0.0
+		for _, par := range pares {
+			horas += par.Horas
+		}
+		horas = arredondarHoras(horas)
 		if horas <= 0 {
 			continue
 		}
-		for _, lance := range lances {
-			switch lance.Tipo {
-			case "E":
-				if atual, ok := dailyEntrada[chave.Dia]; !ok || lance.Hora.Before(atual) {
-					dailyEntrada[chave.Dia] = lance.Hora
-				}
-			case "S":
-				if atual, ok := dailySaida[chave.Dia]; !ok || lance.Hora.After(atual) {
-					dailySaida[chave.Dia] = lance.Hora
-				}
+		for _, par := range pares {
+			pairsByDay[chave.Dia] = append(pairsByDay[chave.Dia], pontoDashPar{
+				Entrada: par.Entrada.Format("15:04"),
+				Saida:   par.Saida.Format("15:04"),
+			})
+			if atual, ok := dailyEntrada[chave.Dia]; !ok || par.Entrada.Before(atual) {
+				dailyEntrada[chave.Dia] = par.Entrada
+			}
+			if atual, ok := dailySaida[chave.Dia]; !ok || par.Saida.After(atual) {
+				dailySaida[chave.Dia] = par.Saida
 			}
 		}
 		valor := horas * servicoValores[chave.ServicoID]
@@ -1111,6 +1142,15 @@ func (h *PontoHandler) PontoDashboard(w http.ResponseWriter, r *http.Request) {
 		}
 		perServico[chave.ServicoID] += horas
 		perUsuario[chave.UsuarioID] += horas
+	}
+	for dia, pares := range pairsByDay {
+		sort.SliceStable(pares, func(i, j int) bool {
+			if pares[i].Entrada != pares[j].Entrada {
+				return pares[i].Entrada < pares[j].Entrada
+			}
+			return pares[i].Saida < pares[j].Saida
+		})
+		pairsByDay[dia] = pares
 	}
 
 	baseMes := make([]float64, 13)
@@ -1254,11 +1294,16 @@ func (h *PontoHandler) PontoDashboard(w http.ResponseWriter, r *http.Request) {
 		if t, ok := dailySaida[diaStr]; ok {
 			saida = t.Format("15:04")
 		}
+		pares := pairsByDay[diaStr]
+		if pares == nil {
+			pares = []pontoDashPar{}
+		}
 		diario = append(diario, pontoDashDia{
 			Dia:         d,
 			Label:       fmt.Sprintf("%02d", d),
 			Entrada:     entrada,
 			Saida:       saida,
+			Pares:       pares,
 			Trabalhadas: arredondarHoras(dailyWorked[diaStr]),
 			Valor:       math.Round(dailyValue[diaStr]*100) / 100,
 		})
