@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import api, { getErrorMsg } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { getFeriadosBrasil } from '@/lib/feriados';
 import type { Usuario } from '@/types';
 import {
   ArrowLeft,
@@ -109,6 +110,11 @@ function formatarDiaLongo(d: Date): string {
     year: 'numeric',
   });
   return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function parseDataLocal(data: string): Date {
+  const [ano, mes, dia] = data.split('-').map(Number);
+  return new Date(ano, mes - 1, dia);
 }
 
 function rotuloSituacao(situacao: number): string {
@@ -277,6 +283,16 @@ export function Agenda() {
     const texto = mesAtual.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
     return texto.charAt(0).toUpperCase() + texto.slice(1);
   }, [mesAtual]);
+
+  const feriados = useMemo(() => getFeriadosBrasil(mesAtual.getFullYear()), [mesAtual]);
+  const feriadosMap = useMemo(
+    () => new Map(feriados.map((f) => [f.date, f])),
+    [feriados]
+  );
+  const feriadosDoMesAtual = useMemo(() => {
+    const prefixo = `${mesAtual.getFullYear()}-${String(mesAtual.getMonth() + 1).padStart(2, '0')}-`;
+    return feriados.filter((f) => f.date.startsWith(prefixo));
+  }, [feriados, mesAtual]);
 
   const hojeChave = chaveDia(new Date());
 
@@ -488,6 +504,15 @@ export function Agenda() {
           <span className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-red-500" /> Cancelado
           </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm border border-purple-300 bg-purple-500/10" /> Feriado
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm border border-orange-300 bg-orange-500/10" /> Sábado
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm border border-red-300 bg-red-500/10" /> Domingo
+          </span>
         </div>
         <div className="grid grid-cols-7 gap-1 mb-1">
           {DIAS_SEMANA.map((d) => (
@@ -506,6 +531,28 @@ export function Agenda() {
               const k = chaveDia(cel);
               const eventos = porDia.get(k) ?? [];
               const isHoje = k === hojeChave;
+              const feriado = feriadosMap.get(k);
+              const diaSemana = cel.getDay();
+              const isDomingo = diaSemana === 0;
+              const isSabado = diaSemana === 6;
+              const classeDia = feriado
+                ? 'border-purple-300 bg-purple-500/5 hover:bg-purple-500/10'
+                : isDomingo
+                  ? 'border-red-200 bg-red-500/5 hover:bg-red-500/10'
+                  : isSabado
+                    ? 'border-orange-200 bg-orange-500/5 hover:bg-orange-500/10'
+                    : isHoje
+                      ? 'border-accent-primary/60 bg-accent-primary/5 hover:bg-accent-primary/10'
+                      : 'border-border-subtle bg-bg-card hover:bg-background-hover';
+              const classeNumero = feriado
+                ? 'text-purple-600'
+                : isDomingo
+                  ? 'text-red-600'
+                  : isSabado
+                    ? 'text-orange-600'
+                    : isHoje
+                      ? 'text-accent-primary'
+                      : 'text-text-secondary';
               return (
                 <div
                   key={k}
@@ -515,17 +562,23 @@ export function Agenda() {
                   onKeyDown={(e) => { if (e.key === 'Enter') abrirDia(cel, eventos); }}
                   className={cn(
                     'min-h-[104px] rounded-lg border p-1.5 flex flex-col gap-1 cursor-pointer transition-colors',
-                    isHoje
-                      ? 'border-accent-primary/60 bg-accent-primary/5'
-                      : 'border-border-subtle bg-bg-card hover:bg-background-hover'
+                    classeDia,
+                    isHoje && 'ring-2 ring-accent-primary/30'
                   )}
+                  title={feriado ? feriado.nome : undefined}
                 >
                   <span className={cn(
                     'text-xs font-semibold',
-                    isHoje ? 'text-accent-primary' : 'text-text-secondary'
+                    classeNumero,
+                    isHoje && 'font-bold'
                   )}>
                     {cel.getDate()}
                   </span>
+                  {feriado && (
+                    <span className="text-[9px] font-medium leading-tight text-purple-600 line-clamp-2">
+                      {feriado.nome}
+                    </span>
+                  )}
                   <div className="flex flex-col gap-1 overflow-hidden">
                     {eventos.slice(0, 3).map((ev) => (
                       <span
@@ -548,6 +601,37 @@ export function Agenda() {
               );
             })}
           </div>
+        )}
+      </div>
+
+      <div className="mt-4 rounded-xl border border-border-subtle bg-bg-card p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <CalendarDays size={16} className="text-purple-600" />
+          <h3 className="text-sm font-semibold text-text-primary">Feriados de {mesTitulo}</h3>
+        </div>
+        {feriadosDoMesAtual.length === 0 ? (
+          <p className="text-sm text-text-muted">Nenhum feriado nacional neste mês.</p>
+        ) : (
+          <ul className="space-y-3">
+            {feriadosDoMesAtual.map((f) => {
+              const data = parseDataLocal(f.date);
+              const dia = String(data.getDate()).padStart(2, '0');
+              const mes = String(data.getMonth() + 1).padStart(2, '0');
+              const semana = data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+              return (
+                <li key={f.date} className="flex gap-3 rounded-lg border border-purple-200 bg-purple-500/5 p-3">
+                  <div className="shrink-0 w-16 rounded-md bg-purple-500/15 px-2 py-1.5 text-center text-purple-700">
+                    <div className="text-base font-bold leading-none">{dia}/{mes}</div>
+                    <div className="text-[10px] font-medium uppercase mt-1">{semana}</div>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-text-primary">{f.nome}</p>
+                    <p className="text-xs text-text-secondary mt-0.5 leading-relaxed">{f.descricao}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
 

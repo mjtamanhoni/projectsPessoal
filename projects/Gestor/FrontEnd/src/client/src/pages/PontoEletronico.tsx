@@ -13,6 +13,7 @@ import { PontoLancamentoForm } from '@/components/forms/PontoLancamentoForm';
 import { useToast } from '@/context/ToastContext';
 import { ACAO } from '@/lib/permissions';
 import { formatCurrency, formatDate } from '@/lib/utils';
+import { getFeriadosBrasil } from '@/lib/feriados';
 import { carregarFiltrosPonto, competenciaAtual, formatHoras, parseHorasTexto, salvarFiltrosPonto } from '@/lib/ponto';
 import type { Cliente, PontoLancamento, PontoResumo, Servico, Usuario } from '@/types';
 import api from '@/lib/api';
@@ -64,50 +65,6 @@ const MONTH_NAMES = [
   'Janeiro', 'Fevereiro', 'Marco', 'Abril', 'Maio', 'Junho',
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
 ];
-
-function calcularPascoa(ano: number): Date {
-  const a = ano % 19;
-  const b = Math.floor(ano / 100);
-  const c = ano % 100;
-  const d = Math.floor(b / 4);
-  const e = b % 4;
-  const f = Math.floor((b + 8) / 25);
-  const g = Math.floor((b - f + 1) / 3);
-  const h = (19 * a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4);
-  const k = c % 4;
-  const l = (32 + 2 * e + 2 * i - h - k) % 7;
-  const m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const mes = Math.floor((h + l - 7 * m + 114) / 31) - 1;
-  const dia = ((h + l - 7 * m + 114) % 31) + 1;
-  return new Date(ano, mes, dia);
-}
-
-function getFeriadosBrasil(ano: number): { date: string; nome: string }[] {
-  const pascoa = calcularPascoa(ano);
-  const sextaSanta = new Date(pascoa);
-  sextaSanta.setDate(pascoa.getDate() - 2);
-  const corpusChristi = new Date(pascoa);
-  corpusChristi.setDate(pascoa.getDate() + 60);
-
-  const feriados = [
-    { date: `${ano}-01-01`, nome: 'Ano Novo' },
-    { date: `${ano}-04-21`, nome: 'Tiradentes' },
-    { date: `${ano}-05-01`, nome: 'Dia do Trabalho' },
-    { date: `${ano}-09-07`, nome: 'Independencia' },
-    { date: `${ano}-10-12`, nome: 'N.S. Aparecida' },
-    { date: `${ano}-11-02`, nome: 'Finados' },
-    { date: `${ano}-11-15`, nome: 'Proclamacao Republica' },
-    { date: `${ano}-12-25`, nome: 'Natal' },
-  ];
-
-  const formatar = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-  feriados.push({ date: formatar(sextaSanta), nome: 'Sexta-feira Santa' });
-  feriados.push({ date: formatar(corpusChristi), nome: 'Corpus Christi' });
-
-  return feriados;
-}
 
 function calcularHorasPorDia(lancamentos: PontoLancamento[]): Record<string, { horas: number; valor: number }> {
   const mapa: Record<string, { horas: number; valor: number }> = {};
