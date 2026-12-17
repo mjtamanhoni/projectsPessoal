@@ -116,6 +116,9 @@ export function PontoRelatorios() {
 
   const [ano, mes] = competencia.split('-').map(Number);
   const periodo = `${labelMes(mes)} / ${ano}`;
+  const prevMes = mes === 1 ? 12 : mes - 1;
+  const prevAno = mes === 1 ? ano - 1 : ano;
+  const saldoAnterior = dashboard?.saldoExcedidoMesAnterior;
 
   const tabela = useMemo<Tabela>(() => {
     if (tipo === 'marcacoes') {
@@ -142,13 +145,15 @@ export function PontoRelatorios() {
       );
       return {
         titulo: `Diário — ${periodo}`,
-        cabecalho: ['Dia', 'Horas', 'Valor'],
+        cabecalho: ['Dia', 'Hr. Entrada', 'Hr. Saída', 'Horas', 'Valor'],
         linhas: dias.map((d) => [
           `${String(d.dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`,
+          d.entrada || '-',
+          d.saida || '-',
           formatHoras(d.trabalhadas),
           formatCurrency(d.valor),
         ]),
-        total: ['TOTAL', formatHoras(total.horas), formatCurrency(total.valor)],
+        total: ['TOTAL', '', '', formatHoras(total.horas), formatCurrency(total.valor)],
       };
     }
 
@@ -236,11 +241,18 @@ export function PontoRelatorios() {
     addToast('success', 'Relatorio exportado em CSV');
   };
 
-  const colunasNumericas = ['Base', 'Trabalhadas', 'Abatidas', 'Ajuste', 'Excedente', 'Valor', 'Horas'];
+  const colunasNumericas = ['Base', 'Trabalhadas', 'Abatidas', 'Ajuste', 'Excedente', 'Valor', 'Horas', 'Hr. Entrada', 'Hr. Saída'];
 
   const cards = dashboard?.cards;
 
   const printSummary = useMemo<PrintSummaryBlock[]>(() => [{
+    title: `Saldo Excedido do Mês anterior — ${labelMes(prevMes)} / ${prevAno}`,
+    headers: ['Horas Excedidas', 'Valor'],
+    values: [
+      formatHoras(saldoAnterior?.horas ?? 0),
+      formatCurrency(saldoAnterior?.valor ?? 0),
+    ],
+  }, {
     title: `Resumo do Mês — ${periodo}`,
     headers: ['Horas Trabalhadas', 'Valor Trabalhado', 'Horas Excedentes', 'Valor Excedente'],
     values: [
@@ -249,7 +261,7 @@ export function PontoRelatorios() {
       formatHoras(cards?.excedenteMes ?? 0),
       formatCurrency(cards?.valorExcedenteMes ?? 0),
     ],
-  }], [periodo, cards]);
+  }], [periodo, prevMes, prevAno, cards, saldoAnterior]);
 
   const kpis = [
     { titulo: 'Horas no Ano', valor: formatHoras(cards?.horasAno ?? 0), icon: Calendar, cor: 'text-blue-600', bg: 'bg-blue-100' },
@@ -391,6 +403,24 @@ export function PontoRelatorios() {
               </ResponsiveContainer>
             </Card>
           </div>
+
+          <Card>
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2">
+                <Timer size={16} className="text-orange-600" />
+                <span className="text-sm font-semibold text-text-primary">
+                  Saldo Excedido do Mês anterior
+                </span>
+                <span className="text-xs text-text-secondary">
+                  {labelMes(prevMes)} / {prevAno}
+                </span>
+              </div>
+              <div className="flex items-center gap-5 font-mono text-sm font-semibold text-text-primary">
+                <span>{formatHoras(saldoAnterior?.horas ?? 0)}</span>
+                <span>{formatCurrency(saldoAnterior?.valor ?? 0)}</span>
+              </div>
+            </div>
+          </Card>
 
           <Card>
             <div className="flex items-center gap-2 mb-4">

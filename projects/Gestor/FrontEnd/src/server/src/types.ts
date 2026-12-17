@@ -354,9 +354,17 @@ export interface PontoDashboardData {
   diario: Array<{
     dia: number;
     label: string;
+    entrada?: string;
+    saida?: string;
     trabalhadas: number;
     valor: number;
   }>;
+  saldoExcedidoMesAnterior?: {
+    ano: number;
+    mes: number;
+    horas: number;
+    valor: number;
+  };
   porServico: Array<{ nome: string; horas: number }>;
   porUsuario: Array<{ nome: string; horas: number }>;
 }

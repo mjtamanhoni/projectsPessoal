@@ -950,8 +950,17 @@ type pontoDashMes struct {
 type pontoDashDia struct {
 	Dia         int     `json:"dia"`
 	Label       string  `json:"label"`
+	Entrada     string  `json:"entrada"`
+	Saida       string  `json:"saida"`
 	Trabalhadas float64 `json:"trabalhadas"`
 	Valor       float64 `json:"valor"`
+}
+
+type pontoDashSaldoAnterior struct {
+	Ano   int     `json:"ano"`
+	Mes   int     `json:"mes"`
+	Horas float64 `json:"horas"`
+	Valor float64 `json:"valor"`
 }
 
 type pontoDashNomeValor struct {
@@ -960,11 +969,12 @@ type pontoDashNomeValor struct {
 }
 
 type pontoDashboardResponse struct {
-	Cards      pontoDashCards       `json:"cards"`
-	Mensal     []pontoDashMes       `json:"mensal"`
-	Diario     []pontoDashDia       `json:"diario"`
-	PorServico []pontoDashNomeValor `json:"porServico"`
-	PorUsuario []pontoDashNomeValor `json:"porUsuario"`
+	Cards                    pontoDashCards         `json:"cards"`
+	Mensal                   []pontoDashMes         `json:"mensal"`
+	Diario                   []pontoDashDia         `json:"diario"`
+	SaldoExcedidoMesAnterior pontoDashSaldoAnterior `json:"saldoExcedidoMesAnterior"`
+	PorServico               []pontoDashNomeValor   `json:"porServico"`
+	PorUsuario               []pontoDashNomeValor   `json:"porUsuario"`
 }
 
 func (h *PontoHandler) PontoDashboard(w http.ResponseWriter, r *http.Request) {
@@ -1064,6 +1074,8 @@ func (h *PontoHandler) PontoDashboard(w http.ResponseWriter, r *http.Request) {
 
 	dailyWorked := map[string]float64{}
 	dailyValue := map[string]float64{}
+	dailyEntrada := map[string]time.Time{}
+	dailySaida := map[string]time.Time{}
 	monthWorked := make([]float64, 13)
 	monthValue := make([]float64, 13)
 	perServico := map[int]float64{}
@@ -1073,6 +1085,18 @@ func (h *PontoHandler) PontoDashboard(w http.ResponseWriter, r *http.Request) {
 		horas := calcularHorasPonto(lances)
 		if horas <= 0 {
 			continue
+		}
+		for _, lance := range lances {
+			switch lance.Tipo {
+			case "E":
+				if atual, ok := dailyEntrada[chave.Dia]; !ok || lance.Hora.Before(atual) {
+					dailyEntrada[chave.Dia] = lance.Hora
+				}
+			case "S":
+				if atual, ok := dailySaida[chave.Dia]; !ok || lance.Hora.After(atual) {
+					dailySaida[chave.Dia] = lance.Hora
+				}
+			}
 		}
 		valor := horas * servicoValores[chave.ServicoID]
 		dailyWorked[chave.Dia] += horas
@@ -1143,6 +1167,45 @@ func (h *PontoHandler) PontoDashboard(w http.ResponseWriter, r *http.Request) {
 	}
 	resumoRows.Close()
 
+	prevAno, prevMes := ano, mes-1
+	if prevMes == 0 {
+		prevMes = 12
+		prevAno--
+	}
+	saldoQuery := `SELECT COALESCE(SUM(he.delta_horas), 0)::float8,
+			COALESCE(SUM(he.delta_horas * s.valor_hora), 0)::float8
+		FROM public.horas_excedidas_ponto he
+		LEFT JOIN public.servico s ON s.id = he.servico_id AND s.empresa_id = he.empresa_id
+		WHERE he.empresa_id = $1 AND he.ano = $2 AND he.mes = $3`
+	saldoArgs := []interface{}{empresaID, prevAno, prevMes}
+	saldoArgN := 4
+	if usuarioID > 0 {
+		saldoQuery += fmt.Sprintf(" AND he.usuario_id = $%d", saldoArgN)
+		saldoArgN++
+		saldoArgs = append(saldoArgs, usuarioID)
+	}
+	if clienteID > 0 {
+		saldoQuery += fmt.Sprintf(" AND he.cliente_id = $%d", saldoArgN)
+		saldoArgN++
+		saldoArgs = append(saldoArgs, clienteID)
+	}
+	if servicoID > 0 {
+		saldoQuery += fmt.Sprintf(" AND he.servico_id = $%d", saldoArgN)
+		saldoArgN++
+		saldoArgs = append(saldoArgs, servicoID)
+	}
+	var saldoHoras, saldoValor float64
+	if err := h.Pool.QueryRow(r.Context(), saldoQuery, saldoArgs...).Scan(&saldoHoras, &saldoValor); err != nil {
+		jsonError(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	saldoExcedidoMesAnterior := pontoDashSaldoAnterior{
+		Ano:   prevAno,
+		Mes:   prevMes,
+		Horas: arredondarHoras(saldoHoras),
+		Valor: math.Round(saldoValor*100) / 100,
+	}
+
 	labels := []string{"Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"}
 	mensal := make([]pontoDashMes, 0, 12)
 	var totalAno, totalBaseAno, totalAbatAno, totalExcAno, totalValExcAno float64
@@ -1184,9 +1247,18 @@ func (h *PontoHandler) PontoDashboard(w http.ResponseWriter, r *http.Request) {
 	mesStr := fmt.Sprintf("%04d-%02d", ano, mes)
 	for d := 1; d <= ultimoDia; d++ {
 		diaStr := fmt.Sprintf("%s-%02d", mesStr, d)
+		entrada, saida := "", ""
+		if t, ok := dailyEntrada[diaStr]; ok {
+			entrada = t.Format("15:04")
+		}
+		if t, ok := dailySaida[diaStr]; ok {
+			saida = t.Format("15:04")
+		}
 		diario = append(diario, pontoDashDia{
 			Dia:         d,
 			Label:       fmt.Sprintf("%02d", d),
+			Entrada:     entrada,
+			Saida:       saida,
 			Trabalhadas: arredondarHoras(dailyWorked[diaStr]),
 			Valor:       math.Round(dailyValue[diaStr]*100) / 100,
 		})
@@ -1229,10 +1301,11 @@ func (h *PontoHandler) PontoDashboard(w http.ResponseWriter, r *http.Request) {
 			DiasTrabalhados:    diasTrabalhados,
 			MediaDiaria:        media,
 		},
-		Mensal:     mensal,
-		Diario:     diario,
-		PorServico: porServico,
-		PorUsuario: porUsuario,
+		Mensal:                   mensal,
+		Diario:                   diario,
+		SaldoExcedidoMesAnterior: saldoExcedidoMesAnterior,
+		PorServico:               porServico,
+		PorUsuario:               porUsuario,
 	}
 	jsonSuccess(w, resp)
 }

@@ -64,8 +64,8 @@ export function PontoRelatoriosAjuda() {
             <tr>
               <td>Diário</td>
               <td>
-                Mostra as horas trabalhadas e o valor de cada dia do mês. Só entram dias com horas ou valor; o
-                relatório tem linha de total.
+                Mostra a hora de entrada, a hora de saída, as horas trabalhadas e o valor de cada dia do mês. Só entram
+                dias com horas ou valor; o relatório tem linha de total.
               </td>
             </tr>
             <tr>
@@ -203,8 +203,8 @@ export function PontoRelatoriosAjuda() {
           do mês, sem linha de total.
         </HelpItem>
         <HelpItem term="Diário">
-          Colunas: Dia, Horas e Valor. Mostra apenas dias com horas ou valor e fecha com uma linha <strong>TOTAL</strong>.
-          Aqui, “Valor” é o valor das horas trabalhadas naquele dia.
+          Colunas: Dia, Hr. Entrada, Hr. Saída, Horas e Valor. Mostra apenas dias com horas ou valor e fecha com uma
+          linha <strong>TOTAL</strong>. Aqui, “Valor” é o valor das horas trabalhadas naquele dia.
         </HelpItem>
         <HelpItem term="Mensal">
           Colunas: Usuário, Cliente, Serviço, Base, Trabalhadas, Abatidas, Ajuste, Excedente e Valor. O{' '}
@@ -215,6 +215,11 @@ export function PontoRelatoriosAjuda() {
           Colunas: Mês, Trabalhadas, Base, Abatidas, Excedentes e Valor, com os doze meses e linha{' '}
           <strong>TOTAL</strong>. O <strong>Excedente</strong> inclui o ajuste manual; o <strong>Valor</strong> aqui é
           o valor das horas trabalhadas, não o valor do excedente.
+        </HelpItem>
+        <HelpItem term="Saldo Excedido do Mês anterior">
+          Aparece acima do <strong>Resumo do Mês</strong> em todos os tipos de relatório: mostra o total de horas
+          excedidas do mês anterior à competência e o valor calculado dessas horas (horas × valor/hora do serviço),
+          respeitando os filtros de usuário, cliente e serviço.
         </HelpItem>
         <HelpNote>
           Quando não há registros para o recorte, a tabela mostra “Nenhum registro encontrado para o periodo” e os
