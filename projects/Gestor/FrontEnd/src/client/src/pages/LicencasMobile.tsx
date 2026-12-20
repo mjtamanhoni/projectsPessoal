@@ -84,6 +84,24 @@ const FORM_PIX_INICIAL: FormPix = {
 };
 
 const PIX_PADRAO_KEY = 'gestor:licencas:pixChavePadrao';
+const APP_KEY = 'gestor:licencas:app';
+
+type AppLicenca = 'titulos' | 'receitas';
+
+const APPS: Record<AppLicenca, { nome: string; rota: string }> = {
+  titulos: { nome: 'Títulos a Pagar Off-line', rota: '/licencaTitulosPagar' },
+  receitas: { nome: 'Receitas Off-line', rota: '/licencaReceitas' },
+};
+
+function lerAppSalvo(): AppLicenca {
+  try {
+    const salvo = localStorage.getItem(APP_KEY);
+    if (salvo === 'receitas' || salvo === 'titulos') return salvo;
+  } catch {
+    return 'titulos';
+  }
+  return 'titulos';
+}
 
 interface FormLicenca {
   cliente: string;
@@ -183,6 +201,8 @@ async function copiarTexto(texto: string): Promise<boolean> {
 
 export function LicencasMobile() {
   const { addToast } = useToast();
+  const [app, setApp] = useState<AppLicenca>(() => lerAppSalvo());
+  const rota = APPS[app].rota;
   const [form, setForm] = useState<FormLicenca>(FORM_INICIAL);
   const [licencas, setLicencas] = useState<LicencaMobile[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -212,26 +232,42 @@ export function LicencasMobile() {
   const carregar = useCallback(async () => {
     setCarregando(true);
     try {
-      const { data } = await api.get<LicencaMobile[]>('/licencaTitulosPagar');
+      const { data } = await api.get<LicencaMobile[]>(`${rota}`);
       setLicencas(Array.isArray(data) ? data : []);
     } catch (e) {
       addToast('error', getErrorMsg(e, 'Erro ao carregar licenças'));
     } finally {
       setCarregando(false);
     }
-  }, [addToast]);
+  }, [addToast, rota]);
 
   const carregarSolicitacoes = useCallback(async () => {
     setCarregandoSolicitacoes(true);
     try {
-      const { data } = await api.get<SolicitacaoMobile[]>('/licencaTitulosPagar/solicitacoes');
+      const { data } = await api.get<SolicitacaoMobile[]>(`${rota}/solicitacoes`);
       setSolicitacoes(Array.isArray(data) ? data : []);
     } catch (e) {
       addToast('error', getErrorMsg(e, 'Erro ao carregar solicitações'));
     } finally {
       setCarregandoSolicitacoes(false);
     }
-  }, [addToast]);
+  }, [addToast, rota]);
+
+  const trocarApp = (novo: AppLicenca) => {
+    if (novo === app) return;
+    setApp(novo);
+    setTokenGerado(null);
+    setLiberarAlvo(null);
+    setPixAlvo(null);
+    setComprovante(null);
+    setComprovanteAberto(false);
+    setSecoes({ solicitacoes: false, licencas: false });
+    try {
+      localStorage.setItem(APP_KEY, novo);
+    } catch {
+      // ignora
+    }
+  };
 
   useEffect(() => {
     void carregar();
@@ -264,7 +300,7 @@ export function LicencasMobile() {
     }
     setGerando(true);
     try {
-      const { data } = await api.post<LicencaMobile>('/licencaTitulosPagar', {
+      const { data } = await api.post<LicencaMobile>(`${rota}`, {
         cliente: form.cliente.trim(),
         cnpj: form.cnpj.trim(),
         device: form.device.trim().toUpperCase(),
@@ -294,7 +330,7 @@ export function LicencasMobile() {
     }
     setRevogando(licenca.id);
     try {
-      await api.post('/licencaTitulosPagar/revogar', {
+      await api.post(`${rota}/revogar`, {
         id: licenca.id,
         motivo: 'Revogada pelo Gestor',
       });
@@ -344,7 +380,7 @@ export function LicencasMobile() {
     setEnviandoPix(true);
     try {
       const valorCentavos = Math.round(parseCurrencyInput(formPix.valor) * 100);
-      await api.post('/licencaTitulosPagar/solicitacoes/pix', {
+      await api.post(`${rota}/solicitacoes/pix`, {
         id: pixAlvo.id,
         pix_chave: chave,
         valor_centavos: valorCentavos > 0 ? valorCentavos : undefined,
@@ -373,7 +409,7 @@ export function LicencasMobile() {
     }
     setLiberando(true);
     try {
-      const { data } = await api.post<LicencaMobile>('/licencaTitulosPagar/solicitacoes/liberar', {
+      const { data } = await api.post<LicencaMobile>(`${rota}/solicitacoes/liberar`, {
         id: liberarAlvo.id,
         cliente: formLiberar.cliente.trim(),
         cnpj: formLiberar.cnpj.trim(),
@@ -398,7 +434,7 @@ export function LicencasMobile() {
     }
     setRevogandoSolicitacao(solicitacao.id);
     try {
-      await api.post('/licencaTitulosPagar/solicitacoes/revogar', { id: solicitacao.id });
+      await api.post(`${rota}/solicitacoes/revogar`, { id: solicitacao.id });
       await carregarSolicitacoes();
       addToast('success', 'Solicitação revogada');
     } catch (e) {
@@ -415,7 +451,7 @@ export function LicencasMobile() {
     }
     setExcluindo(solicitacao.id);
     try {
-      await api.post('/licencaTitulosPagar/solicitacoes/excluir', { id: solicitacao.id });
+      await api.post(`${rota}/solicitacoes/excluir`, { id: solicitacao.id });
       await carregarSolicitacoes();
       addToast('success', 'Solicitação excluída');
     } catch (e) {
@@ -435,7 +471,7 @@ export function LicencasMobile() {
     }
     setExcluindoLicenca(licenca.id);
     try {
-      await api.post('/licencaTitulosPagar/excluir', { id: licenca.id });
+      await api.post(`${rota}/excluir`, { id: licenca.id });
       await carregar();
       addToast('success', 'Licença excluída');
     } catch (e) {
@@ -453,7 +489,7 @@ export function LicencasMobile() {
     setCarregandoComprovante(solicitacao.id);
     try {
       const { data } = await api.get<{ nome: string; tipo: string; base64: string }>(
-        '/licencaTitulosPagar/solicitacoes/comprovante',
+        `${rota}/solicitacoes/comprovante`,
         { params: { id: solicitacao.id } }
       );
       setComprovante({
@@ -485,7 +521,7 @@ export function LicencasMobile() {
             <div>
               <h2 className="text-lg font-semibold text-text-primary">Licenças Mobile</h2>
               <p className="text-sm text-text-secondary">
-                Gere tokens para o APK Títulos a Pagar offline. A assinatura acontece no servidor.
+                Gere tokens para o APK {APPS[app].nome}. A assinatura acontece no servidor.
               </p>
             </div>
           </div>
@@ -493,6 +529,19 @@ export function LicencasMobile() {
             <div className="text-2xl font-bold text-text-primary">{totalAtivas}</div>
             <div className="text-xs text-text-secondary">licenças ativas</div>
           </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2 mb-4">
+          {(Object.keys(APPS) as AppLicenca[]).map((chave) => (
+            <Button
+              key={chave}
+              variant={app === chave ? 'primary' : 'secondary'}
+              onClick={() => trocarApp(chave)}
+            >
+              <Smartphone size={15} />
+              {APPS[chave].nome}
+            </Button>
+          ))}
         </div>
 
         <div className="rounded-lg bg-blue-50 border border-blue-200 p-3 mb-5">

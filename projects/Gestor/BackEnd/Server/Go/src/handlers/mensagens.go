@@ -55,7 +55,7 @@ func tipoMensagemValido(tipo string) bool {
 	return false
 }
 
-var appsMensagem = []string{"gestor", "chego", "titulos_online", "titulos_offline"}
+var appsMensagem = []string{"gestor", "chego", "titulos_online", "titulos_offline", "receitas_offline"}
 
 func (h *MensagemHandler) appsPermitidos(ctx context.Context, empresaID int, superadmin bool) ([]string, error) {
 	if superadmin {

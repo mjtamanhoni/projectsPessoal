@@ -35,6 +35,7 @@ import bandeiraCartaoRoutes from './routes/bandeira-cartao';
 import produtoClassificacaoRoutes from './routes/produto-classificacao';
 import migracoesRoutes from './routes/migracoes';
 import licencasRoutes from './routes/licencas';
+import licencasReceitasRoutes from './routes/licencasReceitas';
 import mensagensRoutes from './routes/mensagens';
 import agendamentosRoutes from './routes/agendamentos';
 import perfilRoutes from './routes/perfil';
@@ -222,7 +223,37 @@ app.post('/api/licencaTitulosPagar/dispositivos/:acao', async (req, res) => {
   }
 });
 
+app.post('/api/licencaReceitas/dispositivos/:acao', async (req, res) => {
+  const acao = req.params.acao;
+  if (acao !== 'sincronizar' && acao !== 'confirmar') {
+    res.status(404).json({ error: 'Rota não encontrada' });
+    return;
+  }
+  try {
+    const upstream = await axios.post(
+      `${config.horseApi.baseUrl}/licencaReceitas/dispositivos/${acao}`,
+      req.body,
+      {
+        headers: { 'Content-Type': 'application/json' },
+        timeout: 45000,
+        maxBodyLength: Infinity,
+        maxContentLength: Infinity,
+      }
+    );
+    res.json(upstream.data);
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      res
+        .status(error.response?.status ?? 502)
+        .json(error.response?.data ?? { error: 'Erro ao comunicar com o servidor' });
+      return;
+    }
+    res.status(502).json({ error: 'Erro ao comunicar com o servidor' });
+  }
+});
+
 app.use('/api/licencaTitulosPagar', licencasRoutes);
+app.use('/api/licencaReceitas', licencasReceitasRoutes);
 app.use('/api/mensagens', mensagensRoutes);
 app.use('/api/agendamentos', agendamentosRoutes);
 app.use('/api/compras-insumo', comprasInsumoRoutes);

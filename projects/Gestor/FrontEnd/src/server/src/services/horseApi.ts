@@ -1774,6 +1774,101 @@ class HorseApiService {
     }
   }
 
+
+  async listarLicencasReceitas(): Promise<unknown> {
+    try {
+      const res = await this.api.get('/licencaReceitas', { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async gerarLicencaReceitas(data: Record<string, unknown>): Promise<unknown> {
+    try {
+      const res = await this.api.post('/licencaReceitas', data, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async revogarLicencaReceitas(id: number, motivo?: string): Promise<unknown> {
+    try {
+      const res = await this.api.post('/licencaReceitas/revogar', { id, motivo }, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async listarSolicitacoesReceitas(): Promise<unknown> {
+    try {
+      const res = await this.api.get('/licencaReceitas/solicitacoes', { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async enviarPixSolicitacaoReceitas(data: Record<string, unknown>): Promise<unknown> {
+    try {
+      const res = await this.api.post('/licencaReceitas/solicitacoes/pix', data, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async liberarSolicitacaoReceitas(data: Record<string, unknown>): Promise<unknown> {
+    try {
+      const res = await this.api.post('/licencaReceitas/solicitacoes/liberar', data, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async revogarSolicitacaoReceitas(id: number): Promise<unknown> {
+    try {
+      const res = await this.api.post('/licencaReceitas/solicitacoes/revogar', { id }, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async excluirSolicitacaoReceitas(id: number): Promise<unknown> {
+    try {
+      const res = await this.api.post('/licencaReceitas/solicitacoes/excluir', { id }, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async excluirLicencaReceitas(id: number): Promise<unknown> {
+    try {
+      const res = await this.api.post('/licencaReceitas/excluir', { id }, { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
+  async obterComprovanteSolicitacaoReceitas(id: number): Promise<unknown> {
+    try {
+      const res = await this.api.get('/licencaReceitas/solicitacoes/comprovante', {
+        params: { id },
+        headers: this.getAuthHeaders(),
+        timeout: 30000,
+      });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
   async listarMigracoes(): Promise<unknown> {
     try {
       const res = await this.api.get('/migracoes', { headers: this.getAuthHeaders() });

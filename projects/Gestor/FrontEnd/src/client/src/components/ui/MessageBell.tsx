@@ -30,6 +30,7 @@ const ABAS = [
   { id: 'chego', rotulo: 'Chego' },
   { id: 'titulos_online', rotulo: 'Títulos On-line' },
   { id: 'titulos_offline', rotulo: 'Títulos Off-line' },
+  { id: 'receitas_offline', rotulo: 'Receitas Off-line' },
 ];
 
 const TIPOS = [

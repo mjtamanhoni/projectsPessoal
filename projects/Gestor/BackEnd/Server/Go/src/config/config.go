@@ -20,6 +20,8 @@ type Config struct {
 	APKDir                            string
 	LicencaTitulosPagarPrivateKeyFile string
 	LicencaTitulosPagarKeyID          string
+	LicencaReceitasPrivateKeyFile     string
+	LicencaReceitasKeyID              string
 }
 
 func Load() *Config {
@@ -37,6 +39,15 @@ func Load() *Config {
 		log.Fatal("ERRO: Variável de ambiente JWT_SECRET é obrigatória. Configure o arquivo .env")
 	}
 
+	licencaReceitasKeyFile := getEnv(
+		"LICENCA_RECEITAS_PRIVATE_KEY_FILE",
+		getEnv("LICENCA_TITULOS_PAGAR_PRIVATE_KEY_FILE", ""),
+	)
+	licencaReceitasKeyID := getEnv(
+		"LICENCA_RECEITAS_KEY_ID",
+		getEnv("LICENCA_TITULOS_PAGAR_KEY_ID", "2026-01"),
+	)
+
 	return &Config{
 		DBHost:                            getEnv("DB_HOST", "localhost"),
 		DBPort:                            getEnv("DB_PORT", "5432"),
@@ -50,6 +61,8 @@ func Load() *Config {
 		APKDir:                            getEnv("APK_DIR", "../apk"),
 		LicencaTitulosPagarPrivateKeyFile: getEnv("LICENCA_TITULOS_PAGAR_PRIVATE_KEY_FILE", ""),
 		LicencaTitulosPagarKeyID:          getEnv("LICENCA_TITULOS_PAGAR_KEY_ID", "2026-01"),
+		LicencaReceitasPrivateKeyFile:     licencaReceitasKeyFile,
+		LicencaReceitasKeyID:              licencaReceitasKeyID,
 	}
 }
 

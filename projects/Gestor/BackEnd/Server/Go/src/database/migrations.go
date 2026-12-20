@@ -2467,6 +2467,65 @@ var Migracoes = []Migracao{
 				ON public.produto_venda (empresa_id, marca_id);
 		`,
 	},
+	{
+		Nome: "057_licenca_receitas_offline",
+		SQLUp: `
+			CREATE TABLE IF NOT EXISTS public.licenca_receitas (
+				id SERIAL PRIMARY KEY,
+				empresa_id INTEGER NOT NULL DEFAULT 1,
+				cliente VARCHAR(200) NOT NULL,
+				cnpj VARCHAR(20),
+				device VARCHAR(20),
+				plano VARCHAR(30) NOT NULL DEFAULT 'full',
+				key_id VARCHAR(40),
+				token TEXT NOT NULL UNIQUE,
+				emitido_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+				expira_em TIMESTAMPTZ,
+				observacoes TEXT,
+				revogado_em TIMESTAMPTZ,
+				revogado_por INTEGER,
+				motivo_revogacao TEXT,
+				criado_por INTEGER,
+				criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+			);
+
+			CREATE INDEX IF NOT EXISTS idx_licenca_receitas_device
+				ON public.licenca_receitas (device);
+			CREATE INDEX IF NOT EXISTS idx_licenca_receitas_cnpj
+				ON public.licenca_receitas (cnpj);
+
+			CREATE TABLE IF NOT EXISTS public.licenca_receitas_solicitacao (
+				id SERIAL PRIMARY KEY,
+				device VARCHAR(20) NOT NULL UNIQUE,
+				segredo_hash VARCHAR(64) NOT NULL,
+				cliente VARCHAR(200),
+				cnpj VARCHAR(20),
+				app_versao VARCHAR(40),
+				plataforma VARCHAR(30),
+				status VARCHAR(20) NOT NULL DEFAULT 'pendente'
+					CHECK (status IN ('pendente', 'liberada', 'revogada')),
+				token TEXT,
+				licenca_id INTEGER REFERENCES public.licenca_receitas (id) ON DELETE SET NULL,
+				observacoes TEXT,
+				pix_chave VARCHAR(255),
+				valor_centavos BIGINT,
+				mensagem TEXT,
+				comprovante_base64 TEXT,
+				comprovante_nome VARCHAR(200),
+				comprovante_tipo VARCHAR(60),
+				comprovante_em TIMESTAMPTZ,
+				criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+				atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+				ultimo_contato_em TIMESTAMPTZ,
+				liberado_em TIMESTAMPTZ,
+				liberado_por INTEGER,
+				entregue_em TIMESTAMPTZ
+			);
+
+			CREATE INDEX IF NOT EXISTS idx_licenca_receitas_solicitacao_status
+				ON public.licenca_receitas_solicitacao (status, ultimo_contato_em DESC);
+		`,
+	},
 }
 
 func InitMigracoes(pool *pgxpool.Pool) error {

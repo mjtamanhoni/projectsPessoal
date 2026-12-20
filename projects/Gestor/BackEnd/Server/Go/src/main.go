@@ -63,6 +63,11 @@ func main() {
 		cfg.LicencaTitulosPagarPrivateKeyFile,
 		cfg.LicencaTitulosPagarKeyID,
 	)
+	licencaReceitas := handlers.NewLicencaReceitasHandler(
+		pool,
+		cfg.LicencaReceitasPrivateKeyFile,
+		cfg.LicencaReceitasKeyID,
+	)
 	mensagemHandler := handlers.NewMensagemHandler(pool)
 	agendamentoHandler := handlers.NewAgendamentoHandler(pool)
 	perfilHandler := handlers.NewPerfilHandler(pool)
@@ -374,6 +379,10 @@ carregar();
 	// Licenciamento offline do APK Titulos a Pagar (endpoint publico do aparelho)
 	r.Post("/licencaTitulosPagar/dispositivos/sincronizar", licencaTitulosPagar.SincronizarDispositivo)
 	r.Post("/licencaTitulosPagar/dispositivos/confirmar", licencaTitulosPagar.ConfirmarEntregaDispositivo)
+
+	// Licenciamento offline do APK Receitas Offline (endpoint publico do aparelho)
+	r.Post("/licencaReceitas/dispositivos/sincronizar", licencaReceitas.SincronizarDispositivo)
+	r.Post("/licencaReceitas/dispositivos/confirmar", licencaReceitas.ConfirmarEntregaDispositivo)
 
 	// JWT-protected routes
 	r.Group(func(r chi.Router) {
@@ -761,6 +770,18 @@ carregar();
 		r.Post("/licencaTitulosPagar/solicitacoes/liberar", licencaTitulosPagar.LiberarSolicitacao)
 		r.Post("/licencaTitulosPagar/solicitacoes/revogar", licencaTitulosPagar.RevogarSolicitacao)
 		r.Post("/licencaTitulosPagar/solicitacoes/excluir", licencaTitulosPagar.ExcluirSolicitacao)
+
+		// Licencas do APK Receitas Offline
+		r.Get("/licencaReceitas", licencaReceitas.Listar)
+		r.Post("/licencaReceitas", licencaReceitas.Gerar)
+		r.Post("/licencaReceitas/revogar", licencaReceitas.Revogar)
+		r.Post("/licencaReceitas/excluir", licencaReceitas.Excluir)
+		r.Get("/licencaReceitas/solicitacoes", licencaReceitas.ListarSolicitacoes)
+		r.Get("/licencaReceitas/solicitacoes/comprovante", licencaReceitas.ComprovanteSolicitacao)
+		r.Post("/licencaReceitas/solicitacoes/pix", licencaReceitas.EnviarPixSolicitacao)
+		r.Post("/licencaReceitas/solicitacoes/liberar", licencaReceitas.LiberarSolicitacao)
+		r.Post("/licencaReceitas/solicitacoes/revogar", licencaReceitas.RevogarSolicitacao)
+		r.Post("/licencaReceitas/solicitacoes/excluir", licencaReceitas.ExcluirSolicitacao)
 
 	})
 

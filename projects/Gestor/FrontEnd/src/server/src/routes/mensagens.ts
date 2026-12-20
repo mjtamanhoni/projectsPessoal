@@ -10,7 +10,7 @@ function statusDoErro(error: unknown): number {
   return error instanceof Error && 'status' in error ? (error as { status: number }).status : 500;
 }
 
-const MODULOS = new Set(['gestor', 'chego', 'titulos_online', 'titulos_offline']);
+const MODULOS = new Set(['gestor', 'chego', 'titulos_online', 'titulos_offline', 'receitas_offline']);
 const TIPOS = new Set(['info', 'alerta', 'sucesso', 'solicitacao', 'sistema']);
 
 router.get('/', async (req: AuthRequest, res: Response) => {
