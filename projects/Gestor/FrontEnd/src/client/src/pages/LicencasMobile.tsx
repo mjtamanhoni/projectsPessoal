@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Ban,
   CheckCircle2,
@@ -212,6 +212,8 @@ export function LicencasMobile() {
 
   const [solicitacoes, setSolicitacoes] = useState<SolicitacaoMobile[]>([]);
   const [carregandoSolicitacoes, setCarregandoSolicitacoes] = useState(true);
+  const [pendencias, setPendencias] = useState<Record<AppLicenca, number>>({ titulos: 0, receitas: 0 });
+  const escolhaManualRef = useRef(false);
   const [liberarAlvo, setLiberarAlvo] = useState<SolicitacaoMobile | null>(null);
   const [formLiberar, setFormLiberar] = useState<FormLiberar>(FORM_LIBERAR_INICIAL);
   const [liberando, setLiberando] = useState(false);
@@ -245,16 +247,22 @@ export function LicencasMobile() {
     setCarregandoSolicitacoes(true);
     try {
       const { data } = await api.get<SolicitacaoMobile[]>(`${rota}/solicitacoes`);
-      setSolicitacoes(Array.isArray(data) ? data : []);
+      const lista = Array.isArray(data) ? data : [];
+      setSolicitacoes(lista);
+      setPendencias((atual) => ({
+        ...atual,
+        [app]: lista.filter((s) => s.status === 'pendente').length,
+      }));
     } catch (e) {
       addToast('error', getErrorMsg(e, 'Erro ao carregar solicitações'));
     } finally {
       setCarregandoSolicitacoes(false);
     }
-  }, [addToast, rota]);
+  }, [addToast, app, rota]);
 
   const trocarApp = (novo: AppLicenca) => {
     if (novo === app) return;
+    escolhaManualRef.current = true;
     setApp(novo);
     setTokenGerado(null);
     setLiberarAlvo(null);
@@ -273,6 +281,42 @@ export function LicencasMobile() {
     void carregar();
     void carregarSolicitacoes();
   }, [carregar, carregarSolicitacoes]);
+
+  useEffect(() => {
+    const inicial = lerAppSalvo();
+    const outro: AppLicenca = inicial === 'titulos' ? 'receitas' : 'titulos';
+    let ativo = true;
+    (async () => {
+      try {
+        const { data } = await api.get<SolicitacaoMobile[]>(`${APPS[outro].rota}/solicitacoes`);
+        if (!ativo) return;
+        const lista = Array.isArray(data) ? data : [];
+        const n = lista.filter((s) => s.status === 'pendente').length;
+        setPendencias((atual) => ({ ...atual, [outro]: n }));
+        if (n === 0 || escolhaManualRef.current) return;
+        const atualResp = await api.get<SolicitacaoMobile[]>(`${APPS[inicial].rota}/solicitacoes`);
+        if (!ativo) return;
+        const atualLista = Array.isArray(atualResp.data) ? atualResp.data : [];
+        const nAtual = atualLista.filter((s) => s.status === 'pendente').length;
+        setPendencias((atual) => ({ ...atual, [inicial]: nAtual }));
+        if (nAtual === 0 && !escolhaManualRef.current) {
+          setApp(outro);
+          setSecoes({ solicitacoes: true, licencas: false });
+          try {
+            localStorage.setItem(APP_KEY, outro);
+          } catch {
+            // ignora
+          }
+          addToast('info', `Solicitação pendente em ${APPS[outro].nome}.`);
+        }
+      } catch {
+        // contagem apenas informativa
+      }
+    })();
+    return () => {
+      ativo = false;
+    };
+  }, [addToast]);
 
   useEffect(() => {
     if (solicitacoes.some((s) => s.status === 'pendente')) {
@@ -540,6 +584,11 @@ export function LicencasMobile() {
             >
               <Smartphone size={15} />
               {APPS[chave].nome}
+              {pendencias[chave] > 0 && (
+                <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-semibold">
+                  {pendencias[chave]}
+                </span>
+              )}
             </Button>
           ))}
         </div>
