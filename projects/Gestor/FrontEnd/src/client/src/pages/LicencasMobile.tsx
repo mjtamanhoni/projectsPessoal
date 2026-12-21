@@ -44,9 +44,12 @@ interface SolicitacaoMobile {
   cnpj: string;
   app_versao: string;
   plataforma: string;
+  cidade?: string;
+  uf?: string;
   status: string;
   pix_chave: string;
   valor_centavos: number;
+  valor_pago_centavos?: number;
   mensagem: string;
   comprovante_nome: string;
   comprovante_tipo: string;
@@ -64,6 +67,7 @@ interface FormLiberar {
   cnpj: string;
   validade: string;
   observacoes: string;
+  valor_pago: string;
 }
 
 const FORM_LIBERAR_INICIAL: FormLiberar = {
@@ -71,7 +75,21 @@ const FORM_LIBERAR_INICIAL: FormLiberar = {
   cnpj: '',
   validade: '',
   observacoes: '',
+  valor_pago: '',
 };
+
+interface TokenLiberadoMobile {
+  app: AppLicenca | string;
+  documento: string;
+  data: string;
+  hora: string;
+  token: string;
+  cidade: string;
+  uf: string;
+  valor_pago_centavos: number;
+  valor_centavos: number;
+  has_comprovante: boolean;
+}
 
 interface FormPix {
   pix_chave: string;
@@ -87,6 +105,7 @@ const PIX_PADRAO_KEY = 'gestor:licencas:pixChavePadrao';
 const APP_KEY = 'gestor:licencas:app';
 
 type AppLicenca = 'titulos' | 'receitas';
+type AbaLicencasMobile = 'liberacao' | 'tokens';
 
 const APPS: Record<AppLicenca, { nome: string; rota: string }> = {
   titulos: { nome: 'Títulos a Pagar Off-line', rota: '/licencaTitulosPagar' },
@@ -201,6 +220,7 @@ async function copiarTexto(texto: string): Promise<boolean> {
 
 export function LicencasMobile() {
   const { addToast } = useToast();
+  const [aba, setAba] = useState<AbaLicencasMobile>('liberacao');
   const [app, setApp] = useState<AppLicenca>(() => lerAppSalvo());
   const rota = APPS[app].rota;
   const [form, setForm] = useState<FormLicenca>(FORM_INICIAL);
@@ -230,6 +250,8 @@ export function LicencasMobile() {
   const [comprovante, setComprovante] = useState<{ nome: string; tipo: string; base64: string } | null>(null);
   const [comprovanteAberto, setComprovanteAberto] = useState(false);
   const [carregandoComprovante, setCarregandoComprovante] = useState<number | null>(null);
+  const [tokensLiberados, setTokensLiberados] = useState<TokenLiberadoMobile[]>([]);
+  const [carregandoTokens, setCarregandoTokens] = useState(false);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
@@ -260,6 +282,18 @@ export function LicencasMobile() {
     }
   }, [addToast, app, rota]);
 
+  const carregarTokensLiberados = useCallback(async () => {
+    setCarregandoTokens(true);
+    try {
+      const { data } = await api.get<TokenLiberadoMobile[]>('/licencas-mobile/tokens-liberados');
+      setTokensLiberados(Array.isArray(data) ? data : []);
+    } catch (e) {
+      addToast('error', getErrorMsg(e, 'Erro ao carregar tokens liberados'));
+    } finally {
+      setCarregandoTokens(false);
+    }
+  }, [addToast]);
+
   const trocarApp = (novo: AppLicenca) => {
     if (novo === app) return;
     escolhaManualRef.current = true;
@@ -281,6 +315,10 @@ export function LicencasMobile() {
     void carregar();
     void carregarSolicitacoes();
   }, [carregar, carregarSolicitacoes]);
+
+  useEffect(() => {
+    if (aba === 'tokens') void carregarTokensLiberados();
+  }, [aba, carregarTokensLiberados]);
 
   useEffect(() => {
     const inicial = lerAppSalvo();
@@ -388,12 +426,19 @@ export function LicencasMobile() {
   };
 
   const abrirLiberar = (solicitacao: SolicitacaoMobile) => {
+    const valorPagoCentavos =
+      (solicitacao.valor_pago_centavos ?? 0) > 0
+        ? Number(solicitacao.valor_pago_centavos)
+        : solicitacao.has_comprovante && solicitacao.valor_centavos > 0
+          ? solicitacao.valor_centavos
+          : 0;
     setLiberarAlvo(solicitacao);
     setFormLiberar({
       cliente: solicitacao.cliente || '',
       cnpj: solicitacao.cnpj || '',
       validade: '',
       observacoes: solicitacao.mensagem || '',
+      valor_pago: valorPagoCentavos > 0 ? formatCurrencyInput(String(valorPagoCentavos)) : '',
     });
   };
 
@@ -453,12 +498,14 @@ export function LicencasMobile() {
     }
     setLiberando(true);
     try {
+      const valorPagoCentavos = Math.round(parseCurrencyInput(formLiberar.valor_pago) * 100);
       const { data } = await api.post<LicencaMobile>(`${rota}/solicitacoes/liberar`, {
         id: liberarAlvo.id,
         cliente: formLiberar.cliente.trim(),
         cnpj: formLiberar.cnpj.trim(),
         validade: formLiberar.validade,
         observacoes: formLiberar.observacoes.trim(),
+        valor_pago_centavos: valorPagoCentavos > 0 ? valorPagoCentavos : undefined,
       });
       setTokenGerado(data);
       setLiberarAlvo(null);
@@ -565,16 +612,35 @@ export function LicencasMobile() {
             <div>
               <h2 className="text-lg font-semibold text-text-primary">Licenças Mobile</h2>
               <p className="text-sm text-text-secondary">
-                Gere tokens para o APK {APPS[app].nome}. A assinatura acontece no servidor.
+                {aba === 'liberacao'
+                  ? `Gere tokens para o APK ${APPS[app].nome}. A assinatura acontece no servidor.`
+                  : 'Consulte os tokens liberados para os apps mobile offline.'}
               </p>
             </div>
           </div>
           <div className="text-right">
-            <div className="text-2xl font-bold text-text-primary">{totalAtivas}</div>
-            <div className="text-xs text-text-secondary">licenças ativas</div>
+            <div className="text-2xl font-bold text-text-primary">
+              {aba === 'liberacao' ? totalAtivas : tokensLiberados.length}
+            </div>
+            <div className="text-xs text-text-secondary">
+              {aba === 'liberacao' ? 'licenças ativas' : 'tokens liberados'}
+            </div>
           </div>
         </div>
 
+        <div className="flex flex-wrap gap-2 border-b border-border-primary pb-3 mb-4">
+          <Button variant={aba === 'liberacao' ? 'primary' : 'secondary'} onClick={() => setAba('liberacao')}>
+            <Smartphone size={15} />
+            Liberação
+          </Button>
+          <Button variant={aba === 'tokens' ? 'primary' : 'secondary'} onClick={() => setAba('tokens')}>
+            <FileText size={15} />
+            Tokens liberados
+          </Button>
+        </div>
+
+        {aba === 'liberacao' && (
+          <>
         <div className="flex flex-wrap gap-2 mb-4">
           {(Object.keys(APPS) as AppLicenca[]).map((chave) => (
             <Button
@@ -655,8 +721,12 @@ export function LicencasMobile() {
             {gerando ? 'Gerando...' : 'Gerar token'}
           </Button>
         </div>
+          </>
+        )}
       </Card>
 
+      {aba === 'liberacao' && (
+        <>
       {tokenGerado && (
         <Card>
           <div className="flex items-center justify-between mb-3">
@@ -754,7 +824,18 @@ export function LicencasMobile() {
                           </div>
                           <div className="text-xs text-text-secondary mt-1 flex flex-wrap gap-x-4 gap-y-1">
                             {solicitacao.cnpj && <span>CNPJ/CPF: {solicitacao.cnpj}</span>}
+                            {solicitacao.cidade && (
+                              <span>
+                                Cidade: {solicitacao.cidade}
+                                {solicitacao.uf ? `/${solicitacao.uf}` : ''}
+                              </span>
+                            )}
                             <span>Valor: {formatarValor(solicitacao.valor_centavos)}</span>
+                            {(solicitacao.valor_pago_centavos ?? 0) > 0 && (
+                              <span>
+                                Pago: {formatarValor(solicitacao.valor_pago_centavos)}
+                              </span>
+                            )}
                             {solicitacao.pix_chave ? (
                               <span>PIX: {solicitacao.pix_chave}</span>
                             ) : (
@@ -981,6 +1062,121 @@ export function LicencasMobile() {
           continua funcionando até ser substituído ou expirar.
         </p>
       </Card>
+        </>
+      )}
+
+      {aba === 'tokens' && (
+        <Card>
+          <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-sky-100 rounded-lg">
+                <FileText size={20} className="text-sky-600" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-text-primary">Tokens liberados</h3>
+                <p className="text-sm text-text-secondary">
+                  {tokensLiberados.length} registro(s) • todos os apps
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="secondary"
+              onClick={() => void carregarTokensLiberados()}
+              disabled={carregandoTokens}
+            >
+              <RefreshCw size={16} className={carregandoTokens ? 'animate-spin' : ''} />
+              Atualizar
+            </Button>
+          </div>
+
+          {carregandoTokens ? (
+            <div className="flex items-center justify-center py-10 text-text-secondary gap-2">
+              <Loader2 size={18} className="animate-spin" />
+              Carregando tokens liberados...
+            </div>
+          ) : tokensLiberados.length === 0 ? (
+            <div className="text-center py-10 text-text-secondary">
+              Nenhum token liberado ainda.
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-border-primary">
+              <table className="min-w-[900px] w-full text-sm">
+                <thead className="bg-bg-muted text-xs uppercase text-text-secondary">
+                  <tr>
+                    <th className="text-left font-semibold px-3 py-2">Documento</th>
+                    <th className="text-left font-semibold px-3 py-2">Data</th>
+                    <th className="text-left font-semibold px-3 py-2">Hora</th>
+                    <th className="text-left font-semibold px-3 py-2">App</th>
+                    <th className="text-left font-semibold px-3 py-2">Token liberado</th>
+                    <th className="text-left font-semibold px-3 py-2">Cidade</th>
+                    <th className="text-right font-semibold px-3 py-2">Valor pago</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-primary">
+                  {tokensLiberados.map((item, index) => {
+                    const appNome =
+                      item.app === 'titulos' || item.app === 'receitas'
+                        ? APPS[item.app].nome
+                        : String(item.app);
+                    const cidade = item.cidade
+                      ? `${item.cidade}${item.uf ? `/${item.uf}` : ''}`
+                      : '-';
+                    const valorPago =
+                      item.valor_pago_centavos > 0
+                        ? item.valor_pago_centavos
+                        : item.has_comprovante && item.valor_centavos > 0
+                          ? item.valor_centavos
+                          : 0;
+                    const tokenResumo =
+                      item.token.length > 24 ? `${item.token.slice(0, 24)}...` : item.token;
+                    return (
+                      <tr key={`${item.app}-${item.token}-${index}`} className="align-top">
+                        <td className="px-3 py-2 font-medium text-text-primary whitespace-nowrap">
+                          {item.documento || '-'}
+                        </td>
+                        <td className="px-3 py-2 text-text-secondary whitespace-nowrap">
+                          {formatarData(item.data)}
+                        </td>
+                        <td className="px-3 py-2 text-text-secondary whitespace-nowrap">
+                          {item.hora || '-'}
+                        </td>
+                        <td className="px-3 py-2 text-text-primary whitespace-nowrap">{appNome}</td>
+                        <td className="px-3 py-2 max-w-[300px]">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className="font-mono text-xs text-text-secondary truncate"
+                              title={item.token}
+                            >
+                              {tokenResumo}
+                            </span>
+                            <button
+                              type="button"
+                              className="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-bg-muted shrink-0"
+                              title="Copiar token"
+                              onClick={() => void copiar(item.token)}
+                            >
+                              <Copy size={14} />
+                            </button>
+                          </div>
+                        </td>
+                        <td className="px-3 py-2 text-text-secondary whitespace-nowrap">{cidade}</td>
+                        <td className="px-3 py-2 text-right text-text-primary whitespace-nowrap">
+                          {valorPago > 0 ? formatarValor(valorPago) : '-'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <p className="text-xs text-text-secondary mt-3">
+            A cidade é registrada automaticamente pelo IP no momento da solicitação de desbloqueio.
+            O valor pago aparece quando informado na liberação ou inferido de solicitações com comprovante.
+          </p>
+        </Card>
+      )}
 
       <Modal
         isOpen={!!pixAlvo}
@@ -1056,6 +1252,21 @@ export function LicencasMobile() {
             onChange={(e) => atualizarCampoLiberar('cnpj', e.target.value)}
             placeholder="00.000.000/0000-00"
           />
+          <div className="space-y-1.5">
+            <label className="label-field">Valor pago (opcional)</label>
+            <input
+              className="input-field"
+              inputMode="numeric"
+              placeholder="0,00"
+              value={formLiberar.valor_pago}
+              onChange={(e) =>
+                atualizarCampoLiberar('valor_pago', formatCurrencyInput(e.target.value))
+              }
+            />
+            <p className="text-xs text-text-secondary">
+              Informe somente se houve pagamento. Deixe vazio quando não houver valor pago.
+            </p>
+          </div>
           <div className="space-y-1.5">
             <label className="label-field">Validade</label>
             <input

@@ -1869,6 +1869,15 @@ class HorseApiService {
     }
   }
 
+  async listarTokensLiberadosMobile(): Promise<unknown> {
+    try {
+      const res = await this.api.get('/licencasMobile/tokensLiberados', { headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
   async listarMigracoes(): Promise<unknown> {
     try {
       const res = await this.api.get('/migracoes', { headers: this.getAuthHeaders() });

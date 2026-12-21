@@ -63,12 +63,15 @@ type LicencaReceitasSolicitacao struct {
 	CNPJ            string `json:"cnpj"`
 	AppVersao       string `json:"app_versao"`
 	Plataforma      string `json:"plataforma"`
+	Cidade          string `json:"cidade"`
+	UF              string `json:"uf"`
 	Status          string `json:"status"`
 	Token           string `json:"token"`
 	LicencaID       int    `json:"licenca_id"`
 	Observacoes     string `json:"observacoes"`
 	PixChave        string `json:"pix_chave"`
 	ValorCentavos   int64  `json:"valor_centavos"`
+	ValorPago       int64  `json:"valor_pago_centavos"`
 	Mensagem        string `json:"mensagem"`
 	ComprovanteNome string `json:"comprovante_nome"`
 	ComprovanteTipo string `json:"comprovante_tipo"`
@@ -438,6 +441,8 @@ func (h *LicencaReceitasHandler) SincronizarDispositivo(w http.ResponseWriter, r
 		CNPJ              string `json:"cnpj"`
 		AppVersao         string `json:"app_versao"`
 		Plataforma        string `json:"plataforma"`
+		Cidade            string `json:"cidade"`
+		UF                string `json:"uf"`
 		Mensagem          string `json:"mensagem"`
 		ComprovanteBase64 string `json:"comprovante_base64"`
 		ComprovanteNome   string `json:"comprovante_nome"`
@@ -463,6 +468,8 @@ func (h *LicencaReceitasHandler) SincronizarDispositivo(w http.ResponseWriter, r
 	cnpj := limitarTexto(req.CNPJ, 20)
 	appVersao := limitarTexto(req.AppVersao, 40)
 	plataforma := limitarTexto(req.Plataforma, 30)
+	cidade := limitarTexto(req.Cidade, 120)
+	uf := limitarTexto(strings.ToUpper(strings.TrimSpace(req.UF)), 2)
 	mensagem := limitarTexto(req.Mensagem, 2000)
 	comprovanteNome := limitarTexto(req.ComprovanteNome, 200)
 	comprovanteTipo := limitarTexto(req.ComprovanteTipo, 60)
@@ -511,16 +518,16 @@ func (h *LicencaReceitasHandler) SincronizarDispositivo(w http.ResponseWriter, r
 				(device, segredo_hash, cliente, cnpj, app_versao, plataforma,
 				 mensagem, comprovante_base64,
 				 comprovante_nome, comprovante_tipo, comprovante_em,
-				 status, ultimo_contato_em)
+				 status, ultimo_contato_em, cidade, uf)
 			VALUES ($1, $2, NULLIF($3, ''), NULLIF($4, ''), NULLIF($5, ''),
 			        NULLIF($6, ''), NULLIF($7, ''), NULLIF($8, ''),
 			        NULLIF($9, ''), NULLIF($10, ''), $11,
-			        'pendente', NOW())
+			        'pendente', NOW(), NULLIF($12, ''), NULLIF($13, ''))
 			ON CONFLICT (device) DO NOTHING
 			RETURNING id
 		`, device, hash, cliente, cnpj, appVersao, plataforma,
 			mensagem, comprovanteBase64,
-			comprovanteNome, comprovanteTipo, comprovanteEm).Scan(&solicitacaoID)
+			comprovanteNome, comprovanteTipo, comprovanteEm, cidade, uf).Scan(&solicitacaoID)
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			JsonError(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -558,12 +565,14 @@ func (h *LicencaReceitasHandler) SincronizarDispositivo(w http.ResponseWriter, r
 		       comprovante_nome = COALESCE(NULLIF($8, ''), comprovante_nome),
 		       comprovante_tipo = COALESCE(NULLIF($9, ''), comprovante_tipo),
 		       comprovante_em = COALESCE($10, comprovante_em),
+		       cidade = COALESCE(NULLIF($12, ''), cidade),
+		       uf = COALESCE(NULLIF($13, ''), uf),
 		       ultimo_contato_em = NOW(),
 		       atualizado_em = NOW()
 		 WHERE device = $1 AND segredo_hash = $11
 	`, device, cliente, cnpj, appVersao, plataforma,
 		mensagem, comprovanteBase64, comprovanteNome, comprovanteTipo,
-		comprovanteEm, hash)
+		comprovanteEm, hash, cidade, uf)
 	if err != nil {
 		JsonError(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -695,10 +704,12 @@ func (h *LicencaReceitasHandler) ListarSolicitacoes(w http.ResponseWriter, r *ht
 
 	rows, err := h.Pool.Query(context.Background(), `
 		SELECT id, device, COALESCE(cliente, ''), COALESCE(cnpj, ''),
-		       COALESCE(app_versao, ''), COALESCE(plataforma, ''), status,
-		       COALESCE(token, ''), COALESCE(licenca_id, 0),
+		       COALESCE(app_versao, ''), COALESCE(plataforma, ''),
+		       COALESCE(cidade, ''), COALESCE(uf, ''),
+		       status, COALESCE(token, ''), COALESCE(licenca_id, 0),
 		       COALESCE(observacoes, ''),
 		       COALESCE(pix_chave, ''), COALESCE(valor_centavos, 0),
+		       COALESCE(valor_pago_centavos, 0),
 		       COALESCE(mensagem, ''), COALESCE(comprovante_nome, ''),
 		       COALESCE(comprovante_tipo, ''),
 		       (comprovante_base64 IS NOT NULL AND comprovante_base64 <> ''),
@@ -732,12 +743,15 @@ func (h *LicencaReceitasHandler) ListarSolicitacoes(w http.ResponseWriter, r *ht
 			&item.CNPJ,
 			&item.AppVersao,
 			&item.Plataforma,
+			&item.Cidade,
+			&item.UF,
 			&item.Status,
 			&item.Token,
 			&item.LicencaID,
 			&item.Observacoes,
 			&item.PixChave,
 			&item.ValorCentavos,
+			&item.ValorPago,
 			&item.Mensagem,
 			&item.ComprovanteNome,
 			&item.ComprovanteTipo,
@@ -851,11 +865,12 @@ func (h *LicencaReceitasHandler) LiberarSolicitacao(w http.ResponseWriter, r *ht
 	}
 
 	var req struct {
-		ID          int    `json:"id"`
-		Cliente     string `json:"cliente"`
-		CNPJ        string `json:"cnpj"`
-		Validade    string `json:"validade"`
-		Observacoes string `json:"observacoes"`
+		ID                int    `json:"id"`
+		Cliente           string `json:"cliente"`
+		CNPJ              string `json:"cnpj"`
+		Validade          string `json:"validade"`
+		Observacoes       string `json:"observacoes"`
+		ValorPagoCentavos *int64 `json:"valor_pago_centavos"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.ID <= 0 {
 		JsonError(w, "Informe o id da solicitacao", http.StatusBadRequest)
@@ -908,6 +923,16 @@ func (h *LicencaReceitasHandler) LiberarSolicitacao(w http.ResponseWriter, r *ht
 		return
 	}
 
+	var valorPagoPtr *int64
+	if req.ValorPagoCentavos != nil {
+		if *req.ValorPagoCentavos < 0 {
+			JsonError(w, "Valor pago invalido", http.StatusBadRequest)
+			return
+		}
+		valorPago := *req.ValorPagoCentavos
+		valorPagoPtr = &valorPago
+	}
+
 	item, semChave, err := h.criarLicenca(
 		cliente,
 		strings.TrimSpace(cnpj),
@@ -936,11 +961,12 @@ func (h *LicencaReceitasHandler) LiberarSolicitacao(w http.ResponseWriter, r *ht
 		       observacoes = COALESCE(NULLIF($6, ''), observacoes),
 		       liberado_em = NOW(),
 		       liberado_por = $7,
+		       valor_pago_centavos = COALESCE($8, valor_pago_centavos),
 		       entregue_em = NULL,
 		       atualizado_em = NOW()
 		 WHERE id = $1
 	`, req.ID, item.Token, item.ID, cliente, strings.TrimSpace(cnpj),
-		strings.TrimSpace(req.Observacoes), middleware.GetUserID(r))
+		strings.TrimSpace(req.Observacoes), middleware.GetUserID(r), valorPagoPtr)
 	if err != nil {
 		JsonError(w, err.Error(), http.StatusInternalServerError)
 		return

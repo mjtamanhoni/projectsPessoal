@@ -118,12 +118,21 @@ router.post('/solicitacoes/liberar', async (req: AuthRequest, res: Response) => 
       res.status(400).json({ error: 'Informe o id da solicitação' });
       return;
     }
+    const valorPagoBruto = req.body?.valor_pago_centavos;
+    const valorPagoCentavos =
+      valorPagoBruto === undefined || valorPagoBruto === null || valorPagoBruto === ''
+        ? undefined
+        : Number(valorPagoBruto);
     const result = await horseApi.liberarSolicitacaoReceitas({
       id,
       cliente: req.body?.cliente,
       cnpj: req.body?.cnpj,
       validade: req.body?.validade,
       observacoes: req.body?.observacoes,
+      valor_pago_centavos:
+        valorPagoCentavos !== undefined && Number.isFinite(valorPagoCentavos) && valorPagoCentavos >= 0
+          ? Math.round(valorPagoCentavos)
+          : undefined,
     });
     res.json(result);
   } catch (error: unknown) {

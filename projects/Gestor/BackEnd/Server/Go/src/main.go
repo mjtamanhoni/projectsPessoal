@@ -68,6 +68,7 @@ func main() {
 		cfg.LicencaReceitasPrivateKeyFile,
 		cfg.LicencaReceitasKeyID,
 	)
+	licencaMobile := handlers.NewLicencaMobileHandler(pool)
 	mensagemHandler := handlers.NewMensagemHandler(pool)
 	agendamentoHandler := handlers.NewAgendamentoHandler(pool)
 	perfilHandler := handlers.NewPerfilHandler(pool)
@@ -782,6 +783,9 @@ carregar();
 		r.Post("/licencaReceitas/solicitacoes/liberar", licencaReceitas.LiberarSolicitacao)
 		r.Post("/licencaReceitas/solicitacoes/revogar", licencaReceitas.RevogarSolicitacao)
 		r.Post("/licencaReceitas/solicitacoes/excluir", licencaReceitas.ExcluirSolicitacao)
+
+		// Tokens liberados dos APKs mobile offline
+		r.Get("/licencasMobile/tokensLiberados", licencaMobile.ListarTokensLiberados)
 
 	})
 

@@ -2526,6 +2526,20 @@ var Migracoes = []Migracao{
 				ON public.licenca_receitas_solicitacao (status, ultimo_contato_em DESC);
 		`,
 	},
+	{
+		Nome: "058_licenca_mobile_cidade_valor_pago",
+		SQLUp: `
+			ALTER TABLE public.licenca_titulos_pagar_solicitacao
+				ADD COLUMN IF NOT EXISTS cidade VARCHAR(120),
+				ADD COLUMN IF NOT EXISTS uf VARCHAR(2),
+				ADD COLUMN IF NOT EXISTS valor_pago_centavos BIGINT;
+
+			ALTER TABLE public.licenca_receitas_solicitacao
+				ADD COLUMN IF NOT EXISTS cidade VARCHAR(120),
+				ADD COLUMN IF NOT EXISTS uf VARCHAR(2),
+				ADD COLUMN IF NOT EXISTS valor_pago_centavos BIGINT;
+		`,
+	},
 }
 
 func InitMigracoes(pool *pgxpool.Pool) error {

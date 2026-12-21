@@ -36,6 +36,8 @@ import produtoClassificacaoRoutes from './routes/produto-classificacao';
 import migracoesRoutes from './routes/migracoes';
 import licencasRoutes from './routes/licencas';
 import licencasReceitasRoutes from './routes/licencasReceitas';
+import licencasMobileRoutes from './routes/licencasMobile';
+import { adicionarCidadeAoCorpo } from './services/geoLocalizacao';
 import mensagensRoutes from './routes/mensagens';
 import agendamentosRoutes from './routes/agendamentos';
 import perfilRoutes from './routes/perfil';
@@ -201,9 +203,10 @@ app.post('/api/licencaTitulosPagar/dispositivos/:acao', async (req, res) => {
     return;
   }
   try {
+    const corpo = await adicionarCidadeAoCorpo(req, req.body);
     const upstream = await axios.post(
       `${config.horseApi.baseUrl}/licencaTitulosPagar/dispositivos/${acao}`,
-      req.body,
+      corpo,
       {
         headers: { 'Content-Type': 'application/json' },
         timeout: 45000,
@@ -230,9 +233,10 @@ app.post('/api/licencaReceitas/dispositivos/:acao', async (req, res) => {
     return;
   }
   try {
+    const corpo = await adicionarCidadeAoCorpo(req, req.body);
     const upstream = await axios.post(
       `${config.horseApi.baseUrl}/licencaReceitas/dispositivos/${acao}`,
-      req.body,
+      corpo,
       {
         headers: { 'Content-Type': 'application/json' },
         timeout: 45000,
@@ -254,6 +258,7 @@ app.post('/api/licencaReceitas/dispositivos/:acao', async (req, res) => {
 
 app.use('/api/licencaTitulosPagar', licencasRoutes);
 app.use('/api/licencaReceitas', licencasReceitasRoutes);
+app.use('/api/licencas-mobile', licencasMobileRoutes);
 app.use('/api/mensagens', mensagensRoutes);
 app.use('/api/agendamentos', agendamentosRoutes);
 app.use('/api/compras-insumo', comprasInsumoRoutes);
