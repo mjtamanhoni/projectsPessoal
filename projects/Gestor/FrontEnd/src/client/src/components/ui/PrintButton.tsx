@@ -11,9 +11,20 @@ interface PrintButtonProps {
 }
 
 export function PrintButton({ title, data, columns, expandData, summary, disabled }: PrintButtonProps) {
+  const handlePrint = () => {
+    const win = window.open('', '_blank');
+    try {
+      imprimirCadastro(title, data, columns, expandData, summary, win);
+    } catch (err) {
+      win?.close();
+      throw err;
+    }
+  };
+
   return (
     <button
-      onClick={() => imprimirCadastro(title, data, columns, expandData, summary)}
+      type="button"
+      onClick={handlePrint}
       disabled={disabled || data.length === 0}
       className="p-2 rounded-lg border border-border-primary hover:bg-background-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       title={`Imprimir ${title}`}

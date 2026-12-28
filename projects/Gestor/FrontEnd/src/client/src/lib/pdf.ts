@@ -196,10 +196,29 @@ export function buildPDFWithHeader(
   return doc;
 }
 
-export function viewPDF(doc: jsPDF) {
+export function viewPDF(doc: jsPDF, options?: { filename?: string; targetWindow?: Window | null }) {
   const pdfBlob = doc.output('blob');
   const url = URL.createObjectURL(pdfBlob);
-  window.open(url, '_blank');
+  const target = options?.targetWindow;
+  let opened: Window | null = null;
+
+  if (target && !target.closed) {
+    target.location.href = url;
+    opened = target;
+  } else {
+    opened = window.open(url, '_blank');
+  }
+
+  if (!opened) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = options?.filename ?? 'relatorio.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 export function downloadPDF(doc: jsPDF, filename: string) {

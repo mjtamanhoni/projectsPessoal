@@ -52,12 +52,23 @@ function columnStylesFor(columns: PrintColumn[]): Record<number, { halign: 'left
   return styles;
 }
 
+function pdfFilename(title: string): string {
+  const slug = title
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase();
+  return `${slug || 'relatorio'}.pdf`;
+}
+
 export function imprimirCadastro(
   title: string,
   data: unknown[],
   columns: PrintColumn[],
   expandData?: (row: Record<string, unknown>) => SubRow | null,
   summary?: PrintSummaryBlock[],
+  targetWindow?: Window | null,
 ) {
   const doc = buildPDFWithHeader(
     {
@@ -159,5 +170,5 @@ export function imprimirCadastro(
     },
   );
 
-  viewPDF(doc);
+  viewPDF(doc, { filename: pdfFilename(title), targetWindow });
 }
