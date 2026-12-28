@@ -15,19 +15,25 @@ import {
   converterValor,
   diaDaSemana,
   diferencaDatas,
-  diferencaHoras,
   formatarDataBR,
   formatarHora,
+  formatarMoeda,
   formatarNumero,
+  formatarTempo,
   mascaraData,
   mascaraHora,
+  mascaraTempo,
   numeroParaEntrada,
+  operarTempos,
   parseDataBR,
   parseHora,
   parseNumero,
+  parseTempo,
   sanitizarEntradaPadrao,
   somarData,
   somarHora,
+  tempoEmHoras,
+  valorDoTempo,
   type Operacao,
   type UnidadeData,
   type UnidadeHora,
@@ -74,6 +80,15 @@ const MODOS = [
   { id: 'diferenca', label: 'Diferença' },
   { id: 'soma', label: 'Somar / Subtrair' },
 ] as const;
+
+const MODOS_HORAS = [
+  { id: 'somar', label: 'Somar' },
+  { id: 'subtrair', label: 'Diferença' },
+  { id: 'valor', label: '× Valor' },
+  { id: 'quantidade', label: 'Quantidade' },
+] as const;
+
+type ModoHoras = (typeof MODOS_HORAS)[number]['id'];
 
 function Estatistica({ titulo, valor }: { titulo: string; valor: string }) {
   return (
@@ -131,8 +146,6 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
 
   const [dataInicio, setDataInicio] = useState('');
   const [dataFim, setDataFim] = useState('');
-  const [horaInicio, setHoraInicio] = useState('');
-  const [horaFim, setHoraFim] = useState('');
 
   const [modoDatas, setModoDatas] = useState<'diferenca' | 'soma'>('diferenca');
   const [dataBase, setDataBase] = useState('');
@@ -140,7 +153,10 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
   const [unidadeData, setUnidadeData] = useState<UnidadeData>('dias');
   const [opData, setOpData] = useState<Operacao>('somar');
 
-  const [modoHoras, setModoHoras] = useState<'diferenca' | 'soma'>('diferenca');
+  const [modoHoras, setModoHoras] = useState<ModoHoras>('somar');
+  const [tempoA, setTempoA] = useState('');
+  const [tempoB, setTempoB] = useState('');
+  const [valorHora, setValorHora] = useState('');
   const [horaBase, setHoraBase] = useState('');
   const [qtdHora, setQtdHora] = useState('');
   const [unidadeHora, setUnidadeHora] = useState<UnidadeHora>('horas');
@@ -331,10 +347,16 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
       ? somarData(dataBaseParsed, qtdDataNum, unidadeData, opData)
       : null;
 
-  const inicioHora = parseHora(horaInicio);
-  const fimHora = parseHora(horaFim);
-  const resHoras =
-    inicioHora !== null && fimHora !== null ? diferencaHoras(inicioHora, fimHora) : null;
+  const tempoASeg = parseTempo(tempoA);
+  const tempoBSeg = parseTempo(tempoB);
+  const totalTempoDois =
+    tempoASeg !== null && tempoBSeg !== null
+      ? operarTempos(tempoASeg, tempoBSeg, modoHoras === 'somar' ? 'somar' : 'subtrair')
+      : null;
+
+  const valorHoraNum = parseNumero(valorHora);
+  const resultadoValor =
+    tempoASeg !== null && valorHoraNum !== null ? valorDoTempo(tempoASeg, valorHoraNum) : null;
 
   const horaBaseSeg = parseHora(horaBase);
   const qtdHoraNum = qtdHora ? Number(qtdHora) : null;
@@ -373,8 +395,13 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
         }
         return resDataSoma ? { tipo: 'data', data: resDataSoma } : null;
       case 'horas':
-        if (modoHoras === 'diferenca') {
-          return resHoras ? { tipo: 'hora', hora: resHoras.real } : null;
+        if (modoHoras === 'somar' || modoHoras === 'subtrair') {
+          return totalTempoDois !== null
+            ? { tipo: 'hora', hora: formatarTempo(totalTempoDois) }
+            : null;
+        }
+        if (modoHoras === 'valor') {
+          return resultadoValor !== null ? { tipo: 'numero', numero: resultadoValor } : null;
         }
         return totalHoraSoma !== null
           ? { tipo: 'hora', hora: formatarHora(totalHoraSoma) }
@@ -431,9 +458,17 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
         }
         break;
       case 'horas':
-        if (modoHoras === 'diferenca' && resHoras) {
-          registrar('horas', `${horaInicio} a ${horaFim}`, resHoras.real);
-        } else if (totalHoraSoma !== null) {
+        if (modoHoras === 'somar' && totalTempoDois !== null) {
+          registrar('horas', `${tempoA} + ${tempoB}`, formatarTempo(totalTempoDois));
+        } else if (modoHoras === 'subtrair' && totalTempoDois !== null) {
+          registrar('horas', `${tempoA} − ${tempoB}`, formatarTempo(totalTempoDois));
+        } else if (modoHoras === 'valor' && resultadoValor !== null && valorHoraNum !== null) {
+          registrar(
+            'horas',
+            `${tempoA} × ${formatarMoeda(valorHoraNum)}`,
+            formatarMoeda(resultadoValor)
+          );
+        } else if (modoHoras === 'quantidade' && totalHoraSoma !== null) {
           registrar(
             'horas',
             `${horaBase} ${opHora === 'somar' ? '+' : '−'} ${qtdHora} ${unidadeHora}`,
@@ -718,47 +753,84 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
 
       {aba === 'horas' && (
         <div>
-          <SeletorSegmentado valor={modoHoras} onChange={setModoHoras} opcoes={MODOS} />
+          <SeletorSegmentado valor={modoHoras} onChange={setModoHoras} opcoes={MODOS_HORAS} />
 
-          {modoHoras === 'diferenca' ? (
+          {modoHoras !== 'quantidade' && (
             <div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label-field">Hora inicial</label>
+                  <label className="label-field">
+                    {modoHoras === 'valor' ? 'Tempo' : 'Tempo 1'}
+                  </label>
                   <input
                     className="input-field"
                     inputMode="numeric"
                     placeholder="hh:mm:ss"
-                    value={horaInicio}
-                    onChange={(e) => setHoraInicio(mascaraHora(e.target.value))}
+                    value={tempoA}
+                    onChange={(e) => setTempoA(mascaraTempo(e.target.value))}
                   />
                 </div>
-                <div>
-                  <label className="label-field">Hora final</label>
-                  <input
-                    className="input-field"
-                    inputMode="numeric"
-                    placeholder="hh:mm:ss"
-                    value={horaFim}
-                    onChange={(e) => setHoraFim(mascaraHora(e.target.value))}
-                  />
-                </div>
+                {modoHoras === 'valor' ? (
+                  <div>
+                    <label className="label-field">Valor por hora</label>
+                    <input
+                      className="input-field"
+                      inputMode="decimal"
+                      placeholder="R$ 0,00"
+                      value={valorHora}
+                      onChange={(e) => setValorHora(e.target.value)}
+                    />
+                  </div>
+                ) : (
+                  <div>
+                    <label className="label-field">Tempo 2</label>
+                    <input
+                      className="input-field"
+                      inputMode="numeric"
+                      placeholder="hh:mm:ss"
+                      value={tempoB}
+                      onChange={(e) => setTempoB(mascaraTempo(e.target.value))}
+                    />
+                  </div>
+                )}
               </div>
 
-              {resHoras ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-                  <Estatistica titulo="Real" valor={resHoras.real} />
-                  <Estatistica titulo="Horas" valor={formatarNumero(resHoras.horas, 0)} />
-                  <Estatistica titulo="Minutos" valor={formatarNumero(resHoras.minutos, 0)} />
-                  <Estatistica titulo="Segundos" valor={formatarNumero(resHoras.segundos, 0)} />
+              {modoHoras === 'valor' ? (
+                resultadoValor !== null && tempoASeg !== null && valorHoraNum !== null ? (
+                  <div className="mt-4 bg-bg-muted rounded-lg p-4 text-center">
+                    <div className="text-xs text-text-muted">Valor</div>
+                    <div className="text-2xl font-semibold text-text-primary">
+                      {formatarMoeda(resultadoValor)}
+                    </div>
+                    <div className="text-sm text-text-secondary">
+                      {formatarNumero(tempoEmHoras(tempoASeg), 2)} horas ×{' '}
+                      {formatarMoeda(valorHoraNum)}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-4 text-sm text-text-muted">
+                    Informe o tempo e o valor por hora.
+                  </p>
+                )
+              ) : totalTempoDois !== null ? (
+                <div className="mt-4 bg-bg-muted rounded-lg p-4 text-center">
+                  <div className="text-xs text-text-muted">Resultado</div>
+                  <div className="text-2xl font-semibold font-mono text-text-primary">
+                    {formatarTempo(totalTempoDois)}
+                  </div>
+                  <div className="text-sm text-text-secondary">
+                    {formatarNumero(tempoEmHoras(totalTempoDois), 2)} horas
+                  </div>
                 </div>
               ) : (
                 <p className="mt-4 text-sm text-text-muted">
-                  Informe as duas horas para calcular a diferença.
+                  Informe os dois tempos (hh:mm:ss).
                 </p>
               )}
             </div>
-          ) : (
+          )}
+
+          {modoHoras === 'quantidade' && (
             <div>
               <div>
                 <label className="label-field">Hora base</label>

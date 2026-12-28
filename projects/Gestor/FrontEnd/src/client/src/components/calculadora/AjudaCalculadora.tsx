@@ -68,7 +68,8 @@ export function AjudaCalculadora({ onVoltar }: AjudaCalculadoraProps) {
           meses ou anos.
         </HelpItem>
         <HelpItem term="Horas">
-          Diferença entre dois horários ou soma/subtração de horas, minutos e segundos, com virada de dia.
+          Soma e diferença entre dois tempos (mesmo acima de 24h), multiplicação do tempo por um valor
+          por hora e ajuste por quantidade de horas, minutos ou segundos.
         </HelpItem>
         <HelpItem term="Conversões">
           Converte comprimento, massa, volume, área, tempo, dados e temperatura.
@@ -277,11 +278,19 @@ export function AjudaCalculadora({ onVoltar }: AjudaCalculadoraProps) {
           Informe a data base, a operação, a unidade (dias, meses ou anos) e a quantidade. O resultado mostra a
           data final e o dia da semana.
         </HelpItem>
-        <HelpItem term="Horas · Diferença">
-          Informe hora inicial e final no formato hh:mm:ss. O resultado traz o total em horas, minutos e
-          segundos e no formato hh:mm:ss.
+        <HelpItem term="Horas · Somar">
+          Informe Tempo 1 e Tempo 2 no formato hh:mm:ss. As horas podem passar de 24. Ex.:{' '}
+          <code>25:41:24 + 27:48:00 = 53:29:24</code>.
         </HelpItem>
-        <HelpItem term="Horas · Somar/Subtrair">
+        <HelpItem term="Horas · Diferença">
+          Subtrai o Tempo 2 do Tempo 1, também com horas acima de 24. Ex.:{' '}
+          <code>210:10:12 − 182:22:12 = 27:48:00</code>.
+        </HelpItem>
+        <HelpItem term="Horas · × Valor">
+          Multiplica o tempo pelo valor de uma hora. Ex.: <code>53:29:24 × R$ 32,90 = R$ 1.759,82</code>.
+          O resultado pode ser enviado para um campo de valor.
+        </HelpItem>
+        <HelpItem term="Horas · Quantidade">
           Informe a hora base, a operação, a unidade (horas, minutos ou segundos) e a quantidade. Se passar de
           24h, o resultado mostra a virada de dias.
         </HelpItem>

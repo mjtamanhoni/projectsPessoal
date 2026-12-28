@@ -210,6 +210,67 @@ export function parseHora(valor: string): number | null {
   return horas * 3600 + minutos * 60 + segundos;
 }
 
+/**
+ * Máscara de duração no formato hh:mm:ss. As horas podem ter mais de dois
+ * dígitos (ex.: 210:10:12), pois o valor representa um tempo acumulado.
+ */
+export function mascaraTempo(valor: string): string {
+  const digitos = valor.replace(/\D/g, '').slice(0, 10);
+  if (digitos.length <= 2) return digitos;
+  if (digitos.length <= 4) return `${digitos.slice(0, 2)}:${digitos.slice(2)}`;
+  if (digitos.length <= 6) {
+    return `${digitos.slice(0, 2)}:${digitos.slice(2, 4)}:${digitos.slice(4)}`;
+  }
+  return `${digitos.slice(0, digitos.length - 4)}:${digitos.slice(-4, -2)}:${digitos.slice(-2)}`;
+}
+
+/** Converte uma duração hh:mm:ss em segundos, aceitando horas acima de 23. */
+export function parseTempo(valor: string): number | null {
+  const match = /^(\d+):([0-5]\d)(?::([0-5]\d))?$/.exec(valor.trim());
+  if (!match) return null;
+  const horas = Number(match[1]);
+  const minutos = Number(match[2]);
+  const segundos = Number(match[3] ?? 0);
+  if (!Number.isFinite(horas)) return null;
+  return horas * 3600 + minutos * 60 + segundos;
+}
+
+/** Formata uma duração em hh:mm:ss sem dar a volta em 24h (ex.: 53:29:24). */
+export function formatarTempo(totalSegundos: number): string {
+  if (!Number.isFinite(totalSegundos)) return 'Erro';
+  const bruto = Math.round(totalSegundos);
+  const negativo = bruto < 0;
+  const absoluto = Math.abs(bruto);
+  const horas = Math.floor(absoluto / 3600);
+  const minutos = Math.floor((absoluto % 3600) / 60);
+  const segundos = absoluto % 60;
+  const texto = [horas, minutos, segundos]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':');
+  return negativo ? `-${texto}` : texto;
+}
+
+export function operarTempos(tempoA: number, tempoB: number, operacao: Operacao): number {
+  return operacao === 'somar' ? tempoA + tempoB : tempoA - tempoB;
+}
+
+export function tempoEmHoras(segundos: number): number {
+  return segundos / 3600;
+}
+
+export function valorDoTempo(segundos: number, valorHora: number): number | null {
+  if (!Number.isFinite(segundos) || !Number.isFinite(valorHora)) return null;
+  return tempoEmHoras(segundos) * valorHora;
+}
+
+export function formatarMoeda(valor: number): string {
+  if (!Number.isFinite(valor)) return 'Erro';
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(Number(valor.toPrecision(12)));
+}
+
 type Token =
   | { tipo: 'numero'; valor: number }
   | { tipo: 'operador'; valor: string }

@@ -5,16 +5,23 @@ import {
   diferencaDatas,
   diferencaHoras,
   formatarDataBR,
+  formatarMoeda,
   formatarNumero,
+  formatarTempo,
   mascaraData,
+  mascaraTempo,
   numeroParaEntrada,
+  operarTempos,
   parseDataBR,
   parseHora,
   parseNumero,
+  parseTempo,
   sanitizarEntradaCientifica,
   sanitizarEntradaPadrao,
   somarData,
   somarHora,
+  tempoEmHoras,
+  valorDoTempo,
 } from '@/lib/calculadora';
 import {
   montarTextoEnvio,
@@ -150,6 +157,46 @@ describe('diferencaHoras', () => {
   it('deve considerar virada de dia', () => {
     const resultado = diferencaHoras(23 * 3600, 1 * 3600);
     expect(resultado.real).toBe('02:00:00');
+  });
+});
+
+describe('operações com tempos acima de 24h', () => {
+  it('deve mascarar tempo com horas de mais de dois dígitos', () => {
+    expect(mascaraTempo('254124')).toBe('25:41:24');
+    expect(mascaraTempo('2101012')).toBe('210:10:12');
+  });
+
+  it('deve interpretar tempo acima de 24h', () => {
+    expect(parseTempo('25:41:24')).toBe(92484);
+    expect(parseTempo('210:10:12')).toBe(756612);
+    expect(parseTempo('25:60:00')).toBeNull();
+  });
+
+  it('deve somar dois tempos', () => {
+    const soma = operarTempos(parseTempo('25:41:24') as number, parseTempo('27:48:00') as number, 'somar');
+    expect(formatarTempo(soma)).toBe('53:29:24');
+  });
+
+  it('deve calcular a diferença entre dois tempos', () => {
+    const diferenca = operarTempos(
+      parseTempo('210:10:12') as number,
+      parseTempo('182:22:12') as number,
+      'subtrair'
+    );
+    expect(formatarTempo(diferenca)).toBe('27:48:00');
+  });
+
+  it('deve formatar diferença negativa', () => {
+    expect(formatarTempo(-3600)).toBe('-01:00:00');
+  });
+
+  it('deve multiplicar tempo por valor da hora', () => {
+    const segundos = parseTempo('53:29:24') as number;
+    expect(tempoEmHoras(segundos)).toBeCloseTo(53.49);
+    const valor = valorDoTempo(segundos, 32.9) as number;
+    expect(valor).toBeCloseTo(1759.821);
+    expect(formatarMoeda(valor)).toContain('1.759,82');
+    expect(formatarMoeda(valor)).toContain('R$');
   });
 });
 
