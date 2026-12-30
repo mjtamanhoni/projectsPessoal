@@ -5,6 +5,7 @@ import axios from 'axios';
 import { config } from '../config';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
 import { horseApi } from '../services/horseApi';
+import { AppError } from '../types';
 
 const router = Router();
 
@@ -61,6 +62,38 @@ router.get('/download', async (req: AuthRequest, res: Response) => {
       return;
     }
     res.status(502).json({ error: 'Erro ao comunicar com o servidor' });
+  }
+});
+
+router.post('/enviar-email', async (req: AuthRequest, res: Response) => {
+  try {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const dataCompetencia = String(body.data_competencia ?? '');
+    const tipo = String(body.tipo ?? '');
+    const nome = String(body.nome ?? '');
+    const email = String(body.email ?? '').trim();
+    const mensagem = typeof body.mensagem === 'string' ? body.mensagem : '';
+    if (!dataCompetencia || !tipo || !nome) {
+      res.status(400).json({ error: 'Informe competencia, tipo e nome do arquivo' });
+      return;
+    }
+    if (!email) {
+      res.status(400).json({ error: 'Informe o e-mail de destino' });
+      return;
+    }
+    const result = await horseApi.enviarDocumentoFiscalEmail({
+      data_competencia: dataCompetencia,
+      tipo,
+      nome,
+      email,
+      ...(mensagem.trim() ? { mensagem } : {}),
+    });
+    res.json(result);
+  } catch (error: unknown) {
+    const status = error instanceof AppError ? error.status : 500;
+    const message = error instanceof Error ? error.message : 'Erro interno';
+    const codigo = error instanceof AppError ? error.codigo : undefined;
+    res.status(status).json({ error: message, ...(codigo ? { codigo } : {}) });
   }
 });
 

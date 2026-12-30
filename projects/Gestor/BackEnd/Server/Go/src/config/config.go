@@ -23,6 +23,11 @@ type Config struct {
 	LicencaTitulosPagarKeyID          string
 	LicencaReceitasPrivateKeyFile     string
 	LicencaReceitasKeyID              string
+	SMTPHost                          string
+	SMTPPort                          string
+	SMTPUser                          string
+	SMTPPassword                      string
+	SMTPFrom                          string
 }
 
 func Load() *Config {
@@ -65,6 +70,11 @@ func Load() *Config {
 		LicencaTitulosPagarKeyID:          getEnv("LICENCA_TITULOS_PAGAR_KEY_ID", "2026-01"),
 		LicencaReceitasPrivateKeyFile:     licencaReceitasKeyFile,
 		LicencaReceitasKeyID:              licencaReceitasKeyID,
+		SMTPHost:                          getEnv("SMTP_HOST", ""),
+		SMTPPort:                          getEnv("SMTP_PORT", "587"),
+		SMTPUser:                          getEnv("SMTP_USER", ""),
+		SMTPPassword:                      getEnv("SMTP_PASSWORD", ""),
+		SMTPFrom:                          getEnv("SMTP_FROM", getEnv("SMTP_USER", "")),
 	}
 }
 

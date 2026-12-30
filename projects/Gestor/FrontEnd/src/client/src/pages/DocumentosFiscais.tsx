@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, createColumnHelper } from '@/components/ui/DataTable';
+import { DocumentoFiscalModal } from '@/components/documentosFiscais/DocumentoFiscalModal';
 import { Input } from '@/components/ui/Input';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ShowForPermission } from '@/components/ui/ShowForPermission';
@@ -102,6 +103,7 @@ export function DocumentosFiscais() {
   const [erro, setErro] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<DocumentoFiscal | null>(null);
   const [excluindo, setExcluindo] = useState(false);
+  const [documentoVisualizar, setDocumentoVisualizar] = useState<DocumentoFiscal | null>(null);
 
   const anosDisponiveis = useMemo(() => {
     const atual = new Date().getFullYear();
@@ -242,13 +244,19 @@ export function DocumentosFiscais() {
         enableSorting: true,
         size: 80,
         cell: (info) => (
-          <span
-            className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${
-              info.getValue() === 'XML' ? 'bg-amber-100 text-amber-700' : 'bg-sky-100 text-sky-700'
+          <button
+            type="button"
+            onClick={() => setDocumentoVisualizar(info.row.original)}
+            className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer transition-shadow hover:ring-2 hover:ring-offset-1 ${
+              info.getValue() === 'XML'
+                ? 'bg-amber-100 text-amber-700 hover:ring-amber-300'
+                : 'bg-sky-100 text-sky-700 hover:ring-sky-300'
             }`}
+            title="Abrir documento para visualizar e compartilhar"
+            aria-label={`Abrir documento ${info.row.original.nome}`}
           >
             {info.getValue()}
-          </span>
+          </button>
         ),
       }),
       columnHelper.accessor('nome', { header: 'Arquivo', enableSorting: true }),
@@ -538,6 +546,11 @@ export function DocumentosFiscais() {
           emptyMessage="Nenhum documento enviado para os meses selecionados"
         />
       </Card>
+
+      <DocumentoFiscalModal
+        documento={documentoVisualizar}
+        onClose={() => setDocumentoVisualizar(null)}
+      />
 
       <ConfirmDialog
         isOpen={confirmDelete !== null}

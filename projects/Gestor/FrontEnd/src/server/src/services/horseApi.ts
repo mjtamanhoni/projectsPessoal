@@ -1896,6 +1896,18 @@ class HorseApiService {
     }
   }
 
+  async enviarDocumentoFiscalEmail(data: Record<string, unknown>): Promise<unknown> {
+    try {
+      const res = await this.api.post('/documentosFiscais/enviar-email', data, {
+        headers: this.getAuthHeaders(),
+        timeout: 60000,
+      });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
   async listarMigracoes(): Promise<unknown> {
     try {
       const res = await this.api.get('/migracoes', { headers: this.getAuthHeaders() });

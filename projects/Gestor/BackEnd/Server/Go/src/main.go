@@ -792,6 +792,7 @@ carregar();
 		r.Get("/documentosFiscais", documentosFiscais.Listar)
 		r.Post("/documentosFiscais/upload", documentosFiscais.Upload)
 		r.Get("/documentosFiscais/download", documentosFiscais.Download)
+		r.Post("/documentosFiscais/enviar-email", documentosFiscais.EnviarEmail)
 		r.Delete("/documentosFiscais", documentosFiscais.Excluir)
 
 	})

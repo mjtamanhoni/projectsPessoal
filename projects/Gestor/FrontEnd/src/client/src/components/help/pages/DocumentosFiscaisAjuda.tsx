@@ -1,4 +1,4 @@
-import { FileText, FolderTree, ListChecks, Upload } from 'lucide-react';
+import { FileText, FolderTree, ListChecks, Share2, Upload } from 'lucide-react';
 import {
   HelpContent,
   HelpItem,
@@ -122,7 +122,9 @@ export function DocumentosFiscaisAjuda() {
             </tr>
             <tr>
               <td>Tipo</td>
-              <td>Danfe ou XML.</td>
+              <td>
+                Danfe ou XML. Clique no tipo para abrir o documento, visualizar e compartilhar.
+              </td>
             </tr>
             <tr>
               <td>Arquivo</td>
@@ -149,6 +151,31 @@ export function DocumentosFiscaisAjuda() {
         <HelpNote>
           A exclusão é permanente e apaga o arquivo da pasta da empresa no servidor.
         </HelpNote>
+      </HelpSection>
+
+      <HelpSection
+        title="Visualizar e compartilhar"
+        description="Ao clicar no tipo do documento na lista."
+        icon={<Share2 size={18} />}
+      >
+        <p>
+          Clique no tipo (<strong>Danfe</strong> ou <strong>XML</strong>) na coluna <strong>Tipo</strong> para
+          abrir a janela de visualização do documento. PDFs e imagens aparecem na própria janela e o XML é
+          exibido formatado para conferência antes do envio.
+        </p>
+        <HelpItem term="Compartilhar">
+          Usa o compartilhamento do dispositivo para enviar o arquivo a redes sociais, WhatsApp, e-mail ou
+          outros aplicativos. Se o dispositivo não oferecer compartilhamento de arquivos, o documento é
+          baixado para compartilhamento manual.
+        </HelpItem>
+        <HelpItem term="Enviar por e-mail">
+          Informe o e-mail de destino e, opcionalmente, uma mensagem. O arquivo segue como anexo. O servidor
+          precisa estar com o envio de e-mail configurado (SMTP).
+        </HelpItem>
+        <HelpItem term="Sem SMTP configurado">
+          Se o servidor não tiver SMTP configurado, o arquivo é baixado e o cliente de e-mail padrão é aberto
+          com o destinatário preenchido; anexe o arquivo manualmente antes de enviar.
+        </HelpItem>
       </HelpSection>
     </HelpContent>
   );
