@@ -1887,6 +1887,15 @@ class HorseApiService {
     }
   }
 
+  async excluirDocumentoFiscal(params: Record<string, unknown>): Promise<unknown> {
+    try {
+      const res = await this.api.delete('/documentosFiscais', { params, headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
   async listarMigracoes(): Promise<unknown> {
     try {
       const res = await this.api.get('/migracoes', { headers: this.getAuthHeaders() });

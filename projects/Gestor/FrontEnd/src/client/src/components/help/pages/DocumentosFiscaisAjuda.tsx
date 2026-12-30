@@ -140,8 +140,15 @@ export function DocumentosFiscaisAjuda() {
               <td>Baixar</td>
               <td>Faz o download do arquivo selecionado.</td>
             </tr>
+            <tr>
+              <td>Excluir</td>
+              <td>Remove o arquivo do repositório no servidor. Exige permissão de Excluir.</td>
+            </tr>
           </tbody>
         </HelpTable>
+        <HelpNote>
+          A exclusão é permanente e apaga o arquivo da pasta da empresa no servidor.
+        </HelpNote>
       </HelpSection>
     </HelpContent>
   );

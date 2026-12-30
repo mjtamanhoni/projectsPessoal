@@ -354,22 +354,28 @@ func (h *DocumentosFiscaisHandler) Listar(w http.ResponseWriter, r *http.Request
 	jsonSuccess(w, lista)
 }
 
+func parametrosArquivoFiscal(r *http.Request) (competencia, tipo, nome string, err error) {
+	competencia, err = normalizarCompetenciaFiscal(r.URL.Query().Get("data_competencia"))
+	if err != nil {
+		return "", "", "", err
+	}
+	tipo, err = normalizarTipoDocumentoFiscal(r.URL.Query().Get("tipo"))
+	if err != nil {
+		return "", "", "", err
+	}
+	nome = strings.TrimSpace(r.URL.Query().Get("nome"))
+	if nome == "" || nome == "." || nome == ".." || strings.ContainsAny(nome, `/\:`) || filepath.Base(nome) != nome {
+		return "", "", "", errors.New("nome de arquivo inválido")
+	}
+	return competencia, tipo, nome, nil
+}
+
 func (h *DocumentosFiscaisHandler) Download(w http.ResponseWriter, r *http.Request) {
 	empresaID := middleware.GetEmpresaLogada(r)
 
-	competencia, err := normalizarCompetenciaFiscal(r.URL.Query().Get("data_competencia"))
+	competencia, tipo, nome, err := parametrosArquivoFiscal(r)
 	if err != nil {
 		jsonError(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	tipo, err := normalizarTipoDocumentoFiscal(r.URL.Query().Get("tipo"))
-	if err != nil {
-		jsonError(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-	nome := strings.TrimSpace(r.URL.Query().Get("nome"))
-	if nome == "" || nome == "." || nome == ".." || strings.ContainsAny(nome, `/\`) {
-		jsonError(w, "Nome de arquivo inválido", http.StatusBadRequest)
 		return
 	}
 
@@ -401,4 +407,45 @@ func (h *DocumentosFiscaisHandler) Download(w http.ResponseWriter, r *http.Reque
 		w.Header().Set("Content-Disposition", cd)
 	}
 	http.ServeContent(w, r, nome, info.ModTime(), arquivo)
+}
+
+func (h *DocumentosFiscaisHandler) Excluir(w http.ResponseWriter, r *http.Request) {
+	empresaID := middleware.GetEmpresaLogada(r)
+
+	competencia, tipo, nome, err := parametrosArquivoFiscal(r)
+	if err != nil {
+		jsonError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	cnpj, err := h.cnpjEmpresa(r.Context(), empresaID)
+	if err != nil {
+		jsonError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	caminho := filepath.Join(diretorioDocumentosFiscais(cnpj, competencia, tipo), nome)
+	info, err := os.Lstat(caminho)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			jsonError(w, "Arquivo não encontrado", http.StatusNotFound)
+			return
+		}
+		jsonError(w, "Erro ao acessar o arquivo", http.StatusInternalServerError)
+		return
+	}
+	if info.IsDir() {
+		jsonError(w, "Arquivo não encontrado", http.StatusNotFound)
+		return
+	}
+	if err := os.Remove(caminho); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			jsonError(w, "Arquivo não encontrado", http.StatusNotFound)
+			return
+		}
+		jsonError(w, "Erro ao excluir o arquivo", http.StatusInternalServerError)
+		return
+	}
+
+	jsonSuccess(w, map[string]interface{}{"mensagem": "Documento excluído com sucesso"})
 }

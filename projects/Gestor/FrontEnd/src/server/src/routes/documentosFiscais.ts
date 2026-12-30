@@ -64,6 +64,27 @@ router.get('/download', async (req: AuthRequest, res: Response) => {
   }
 });
 
+router.delete('/', async (req: AuthRequest, res: Response) => {
+  try {
+    const dataCompetencia = String(req.query.data_competencia ?? '');
+    const tipo = String(req.query.tipo ?? '');
+    const nome = String(req.query.nome ?? '');
+    if (!dataCompetencia || !tipo || !nome) {
+      res.status(400).json({ error: 'Informe competencia, tipo e nome do arquivo' });
+      return;
+    }
+    const result = await horseApi.excluirDocumentoFiscal({
+      data_competencia: dataCompetencia,
+      tipo,
+      nome,
+    });
+    res.json(result);
+  } catch (error: unknown) {
+    const status = error instanceof Error && 'status' in error ? (error as { status: number }).status : 500;
+    res.status(status).json({ error: error instanceof Error ? error.message : 'Erro interno' });
+  }
+});
+
 // Upload multipart: encaminha o stream direto para o Go, sem carregar em memoria.
 router.post('/upload', (req: Request, res: Response) => {
   const base = new URL(config.horseApi.baseUrl);

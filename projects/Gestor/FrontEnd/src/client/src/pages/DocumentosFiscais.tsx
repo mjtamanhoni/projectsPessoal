@@ -1,8 +1,9 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, FileText, Loader2, RefreshCw, Upload, X } from 'lucide-react';
+import { Download, FileText, Loader2, RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import { Layout } from '@/components/ui/Layout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DataTable, createColumnHelper } from '@/components/ui/DataTable';
 import { Input } from '@/components/ui/Input';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -91,6 +92,8 @@ export function DocumentosFiscais() {
   const [documentos, setDocumentos] = useState<DocumentoFiscal[]>([]);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<DocumentoFiscal | null>(null);
+  const [excluindo, setExcluindo] = useState(false);
 
   const anosDisponiveis = useMemo(() => {
     const atual = new Date().getFullYear();
@@ -189,6 +192,28 @@ export function DocumentosFiscais() {
     [addToast],
   );
 
+  const handleExcluir = async () => {
+    const documento = confirmDelete;
+    if (!documento) return;
+    setExcluindo(true);
+    try {
+      await api.delete('/documentos-fiscais', {
+        params: {
+          data_competencia: documento.competencia,
+          tipo: documento.tipo,
+          nome: documento.nome,
+        },
+      });
+      addToast('success', `Documento "${documento.nome}" excluído com sucesso`);
+      setConfirmDelete(null);
+      void carregarDocumentos();
+    } catch (err) {
+      addToast('error', getErrorMsg(err, 'Erro ao excluir documento'));
+    } finally {
+      setExcluindo(false);
+    }
+  };
+
   const columns = useMemo(
     () => [
       columnHelper.accessor((doc) => doc.competencia.slice(0, 4), {
@@ -235,9 +260,9 @@ export function DocumentosFiscais() {
         header: '',
         enableColumnFilter: false,
         enableSorting: false,
-        size: 100,
+        size: 190,
         cell: ({ row }) => (
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => void baixarDocumento(row.original)}
@@ -246,6 +271,16 @@ export function DocumentosFiscais() {
             >
               <Download size={14} /> Baixar
             </button>
+            <ShowForPermission rota="/documentos-fiscais" acao={ACAO.EXCLUIR}>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(row.original)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-border-subtle hover:bg-red-50 text-text-secondary hover:text-accent-red transition-colors"
+                title="Excluir arquivo"
+              >
+                <Trash2 size={14} /> Excluir
+              </button>
+            </ShowForPermission>
           </div>
         ),
       }),
@@ -495,6 +530,19 @@ export function DocumentosFiscais() {
           emptyMessage="Nenhum documento enviado para os meses selecionados"
         />
       </Card>
+
+      <ConfirmDialog
+        isOpen={confirmDelete !== null}
+        onClose={() => {
+          if (!excluindo) setConfirmDelete(null);
+        }}
+        onConfirm={() => void handleExcluir()}
+        title="Excluir Documento"
+        message={`Tem certeza que deseja excluir o arquivo "${confirmDelete?.nome ?? ''}"? Esta ação não pode ser desfeita.`}
+        variant="danger"
+        confirmLabel="Excluir"
+        loading={excluindo}
+      />
     </Layout>
   );
 }
