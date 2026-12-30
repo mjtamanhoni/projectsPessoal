@@ -58,6 +58,14 @@ function nomeDoMes(valor: number): string {
   return NOMES_MESES[valor - 1] ?? String(valor);
 }
 
+function partesCompetencia(competencia: string): { ano: string; mes: number } {
+  const digitos = competencia.replace(/\D/g, '');
+  return {
+    ano: digitos.slice(0, 4),
+    mes: Number(digitos.slice(4, 6)),
+  };
+}
+
 function formatarTamanho(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   const unidades = ['B', 'KB', 'MB', 'GB'];
@@ -216,13 +224,13 @@ export function DocumentosFiscais() {
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor((doc) => doc.competencia.slice(0, 4), {
+      columnHelper.accessor((doc) => partesCompetencia(doc.competencia).ano, {
         id: 'ano',
         header: 'Ano de Vigência',
         enableSorting: true,
         size: 110,
       }),
-      columnHelper.accessor((doc) => Number(doc.competencia.slice(5, 7)), {
+      columnHelper.accessor((doc) => partesCompetencia(doc.competencia).mes, {
         id: 'mes',
         header: 'Mês de Vigência',
         enableSorting: true,
