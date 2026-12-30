@@ -94,8 +94,12 @@ export function DocumentosFiscaisAjuda() {
         icon={<ListChecks size={18} />}
         tone="neutral"
       >
-        <HelpItem term="Competência e Tipo">
-          Filtram a lista de documentos enviados da empresa logada.
+        <HelpItem term="Ano e Meses de Vigência">
+          Filtram a lista pela competência. O ano é selecionado separadamente e é possível marcar um ou
+          mais meses juntos. Use <strong>Todos</strong> para marcar os 12 meses.
+        </HelpItem>
+        <HelpItem term="Tipo">
+          Filtra a lista de documentos enviados da empresa logada por Danfe ou XML.
         </HelpItem>
         <HelpItem term="Atualizar">
           Recarrega a lista de arquivos da competência selecionada.
@@ -108,6 +112,14 @@ export function DocumentosFiscaisAjuda() {
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <td>Ano de Vigência</td>
+              <td>Ano da competência do documento.</td>
+            </tr>
+            <tr>
+              <td>Mês de Vigência</td>
+              <td>Mês da competência do documento.</td>
+            </tr>
             <tr>
               <td>Tipo</td>
               <td>Danfe ou XML.</td>

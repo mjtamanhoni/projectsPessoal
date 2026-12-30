@@ -27,9 +27,34 @@ interface DocumentoFiscal {
 const TAMANHO_MAXIMO = 32 * 1024 * 1024;
 const columnHelper = createColumnHelper<DocumentoFiscal>();
 
+const NOMES_MESES = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+];
+
+const MESES = NOMES_MESES.map((nome, indice) => ({
+  valor: indice + 1,
+  nome,
+  abrev: nome.slice(0, 3),
+}));
+
 function mesAtual(): string {
   const agora = new Date();
   return `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function nomeDoMes(valor: number): string {
+  return NOMES_MESES[valor - 1] ?? String(valor);
 }
 
 function formatarTamanho(bytes: number): string {
@@ -60,11 +85,25 @@ export function DocumentosFiscais() {
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [enviando, setEnviando] = useState(false);
 
-  const [competenciaLista, setCompetenciaLista] = useState<string>(mesAtual);
+  const [anoLista, setAnoLista] = useState<string>(() => String(new Date().getFullYear()));
+  const [mesesLista, setMesesLista] = useState<number[]>(() => [new Date().getMonth() + 1]);
   const [tipoFiltro, setTipoFiltro] = useState<TipoFiltro>('todos');
   const [documentos, setDocumentos] = useState<DocumentoFiscal[]>([]);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+
+  const anosDisponiveis = useMemo(() => {
+    const atual = new Date().getFullYear();
+    const anos: string[] = [];
+    for (let ano = atual + 1; ano >= 2000; ano -= 1) {
+      anos.push(String(ano));
+    }
+    if (!anos.includes(anoLista)) {
+      anos.push(anoLista);
+      anos.sort((a, b) => Number(b) - Number(a));
+    }
+    return anos;
+  }, [anoLista]);
 
   const cnpjEmpresa = (empresa?.cnpj_cpf ?? '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
   const pastaDestino = `${cnpjEmpresa ? `${cnpjEmpresa}/` : ''}Documentos/${competencia.replace('-', '')}/${tipo}`;
@@ -74,18 +113,28 @@ export function DocumentosFiscais() {
       : '.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg';
 
   const carregarDocumentos = useCallback(
-    async (comp: string = competenciaLista, filtro: TipoFiltro = tipoFiltro) => {
-      if (!comp) {
+    async (ano: string = anoLista, meses: number[] = mesesLista, filtro: TipoFiltro = tipoFiltro) => {
+      if (!ano || meses.length === 0) {
         setDocumentos([]);
         return;
       }
       setCarregando(true);
       setErro(null);
       try {
-        const params: Record<string, string> = { data_competencia: comp };
-        if (filtro !== 'todos') params.tipo = filtro;
-        const res = await api.get<DocumentoFiscal[]>('/documentos-fiscais', { params });
-        setDocumentos(Array.isArray(res.data) ? res.data : []);
+        const competencias = meses.map((mes) => `${ano}-${String(mes).padStart(2, '0')}`);
+        const respostas = await Promise.all(
+          competencias.map((competencia) => {
+            const params: Record<string, string> = { data_competencia: competencia };
+            if (filtro !== 'todos') params.tipo = filtro;
+            return api.get<DocumentoFiscal[]>('/documentos-fiscais', { params });
+          }),
+        );
+        const unidos = respostas.flatMap((res) => (Array.isArray(res.data) ? res.data : []));
+        unidos.sort((a, b) => {
+          if (a.modificado === b.modificado) return a.nome.localeCompare(b.nome);
+          return b.modificado.localeCompare(a.modificado);
+        });
+        setDocumentos(unidos);
       } catch (err) {
         setErro(getErrorMsg(err, 'Erro ao listar documentos fiscais'));
         setDocumentos([]);
@@ -93,8 +142,25 @@ export function DocumentosFiscais() {
         setCarregando(false);
       }
     },
-    [competenciaLista, tipoFiltro],
+    [anoLista, mesesLista, tipoFiltro],
   );
+
+  const toggleMes = (mes: number) => {
+    setMesesLista((prev) => {
+      if (prev.includes(mes)) {
+        if (prev.length === 1) {
+          addToast('warning', 'Selecione ao menos um mês');
+          return prev;
+        }
+        return prev.filter((m) => m !== mes);
+      }
+      return [...prev, mes].sort((a, b) => a - b);
+    });
+  };
+
+  const selecionarTodosMeses = () => {
+    setMesesLista((prev) => (prev.length === 12 ? [new Date().getMonth() + 1] : MESES.map((m) => m.valor)));
+  };
 
   useEffect(() => {
     void carregarDocumentos();
@@ -125,6 +191,19 @@ export function DocumentosFiscais() {
 
   const columns = useMemo(
     () => [
+      columnHelper.accessor((doc) => doc.competencia.slice(0, 4), {
+        id: 'ano',
+        header: 'Ano de Vigência',
+        enableSorting: true,
+        size: 110,
+      }),
+      columnHelper.accessor((doc) => Number(doc.competencia.slice(5, 7)), {
+        id: 'mes',
+        header: 'Mês de Vigência',
+        enableSorting: true,
+        size: 130,
+        cell: (info) => nomeDoMes(info.getValue()),
+      }),
       columnHelper.accessor('tipo', {
         header: 'Tipo',
         enableSorting: true,
@@ -219,9 +298,12 @@ export function DocumentosFiscais() {
       const resposta = res.data as { arquivo?: string };
       addToast('success', `Documento "${resposta.arquivo ?? arquivo.name}" enviado com sucesso`);
       limparArquivo();
-      setCompetenciaLista(competencia);
+      const [anoEnviado, mesEnviado] = competencia.split('-');
+      const mesNumero = Number(mesEnviado);
+      setAnoLista(anoEnviado);
+      setMesesLista([mesNumero]);
       setTipoFiltro(tipo);
-      void carregarDocumentos(competencia, tipo);
+      void carregarDocumentos(anoEnviado, [mesNumero], tipo);
     } catch (err) {
       addToast('error', getErrorMsg(err, 'Erro ao enviar documento fiscal'));
     } finally {
@@ -334,13 +416,54 @@ export function DocumentosFiscais() {
       <Card title="Documentos Enviados" className="mt-6">
         <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
           <div className="flex flex-wrap items-end gap-3">
-            <div className="w-48">
-              <Input
-                label="Competência"
-                type="month"
-                value={competenciaLista}
-                onChange={(e) => setCompetenciaLista(e.target.value)}
-              />
+            <div className="w-28">
+              <label className="label-field">Ano</label>
+              <select
+                value={anoLista}
+                onChange={(e) => setAnoLista(e.target.value)}
+                className="input-field"
+              >
+                {anosDisponiveis.map((ano) => (
+                  <option key={ano} value={ano}>
+                    {ano}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <label className="label-field">Meses de Vigência</label>
+              <div className="flex flex-wrap gap-1.5">
+                {MESES.map((mes) => {
+                  const ativo = mesesLista.includes(mes.valor);
+                  return (
+                    <button
+                      key={mes.valor}
+                      type="button"
+                      onClick={() => toggleMes(mes.valor)}
+                      title={mes.nome}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                        ativo
+                          ? 'bg-accent-primary text-white border-accent-primary'
+                          : 'bg-bg-card text-text-secondary border-border-subtle hover:bg-bg-muted'
+                      }`}
+                    >
+                      {mes.abrev}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={selecionarTodosMeses}
+                  title={mesesLista.length === 12 ? 'Selecionar apenas o mês atual' : 'Selecionar todos os meses'}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                    mesesLista.length === 12
+                      ? 'bg-accent-primary text-white border-accent-primary'
+                      : 'bg-bg-card text-text-secondary border-border-subtle hover:bg-bg-muted'
+                  }`}
+                >
+                  Todos
+                </button>
+              </div>
             </div>
             <div className="space-y-1.5">
               <label className="label-field">Tipo</label>
@@ -369,7 +492,7 @@ export function DocumentosFiscais() {
           data={documentos}
           loading={carregando}
           error={erro}
-          emptyMessage="Nenhum documento enviado nesta competência"
+          emptyMessage="Nenhum documento enviado para os meses selecionados"
         />
       </Card>
     </Layout>
