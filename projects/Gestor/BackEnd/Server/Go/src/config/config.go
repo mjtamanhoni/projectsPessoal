@@ -18,6 +18,7 @@ type Config struct {
 	DataDir                           string
 	FotosDir                          string
 	APKDir                            string
+	DocumentosFiscaisDir              string
 	LicencaTitulosPagarPrivateKeyFile string
 	LicencaTitulosPagarKeyID          string
 	LicencaReceitasPrivateKeyFile     string
@@ -59,6 +60,7 @@ func Load() *Config {
 		DataDir:                           getEnv("DATA_DIR", "data"),
 		FotosDir:                          getEnv("FOTOS_DIR", "../Fotos"),
 		APKDir:                            getEnv("APK_DIR", "../apk"),
+		DocumentosFiscaisDir:              getEnv("DOCUMENTOS_FISCAIS_DIR", ".."),
 		LicencaTitulosPagarPrivateKeyFile: getEnv("LICENCA_TITULOS_PAGAR_PRIVATE_KEY_FILE", ""),
 		LicencaTitulosPagarKeyID:          getEnv("LICENCA_TITULOS_PAGAR_KEY_ID", "2026-01"),
 		LicencaReceitasPrivateKeyFile:     licencaReceitasKeyFile,

@@ -3,7 +3,7 @@ import {
   Building, Link2, ShieldCheck, UserCog, Package, ShoppingCart,
   Factory, DollarSign, TrendingUp, List, Clock, Minus, BarChart3,
   LayoutDashboard, Settings, BookOpen, AlertTriangle, CirclePlus,
-  Cog, Calculator, LayoutGrid, Archive, Trash2, XCircle, Zap, CalendarDays,
+  Cog, Calculator, LayoutGrid, Archive, Trash2, XCircle, Zap, CalendarDays, FileText,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -19,6 +19,11 @@ const moduleIconMap: Record<string, ModuleIconInfo> = {
     icon: Receipt,
     color: '#16a34a',
     bgGradient: 'from-green-500/20 to-green-600/10',
+  },
+  'Documentos Fiscais': {
+    icon: FileText,
+    color: '#0284c7',
+    bgGradient: 'from-sky-500/20 to-sky-600/10',
   },
   Financeiro: {
     icon: Receipt,

@@ -1878,6 +1878,15 @@ class HorseApiService {
     }
   }
 
+  async listarDocumentosFiscais(params: Record<string, unknown>): Promise<unknown> {
+    try {
+      const res = await this.api.get('/documentosFiscais', { params, headers: this.getAuthHeaders() });
+      return res.data;
+    } catch (error) {
+      return this.handleError(error);
+    }
+  }
+
   async listarMigracoes(): Promise<unknown> {
     try {
       const res = await this.api.get('/migracoes', { headers: this.getAuthHeaders() });

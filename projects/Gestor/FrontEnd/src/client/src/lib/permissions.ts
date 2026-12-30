@@ -10,6 +10,7 @@ export const ACAO = {
 
 export const formRouteMap: Record<string, string> = {
   'Dashboard': '/dashboard',
+  'Documentos Fiscais': '/documentos-fiscais',
   'Contas a Receber': '/contas-receber',
   'Contas a Pagar': '/contas-pagar',
   'Titulos a Pagar': '/titulos-pagar',

@@ -41,6 +41,8 @@ dist/
 # Lixo/junk local (nao versionar)
 projects/Gestor/BackEnd/Server/Go/Fotos/
 projects/Gestor/BackEnd/Server/Go/apk/versions.json
+# Documentos fiscais enviados pelo Gestor (pasta por CNPJ da empresa)
+projects/Gestor/BackEnd/Server/Go/*/Documentos/
 projects/Gestor/body.json
 projects/Gestor/login.json
 projects/Gestor/test_*.json

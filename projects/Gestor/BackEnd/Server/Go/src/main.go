@@ -69,6 +69,7 @@ func main() {
 		cfg.LicencaReceitasKeyID,
 	)
 	licencaMobile := handlers.NewLicencaMobileHandler(pool)
+	documentosFiscais := handlers.NewDocumentosFiscaisHandler(pool)
 	mensagemHandler := handlers.NewMensagemHandler(pool)
 	agendamentoHandler := handlers.NewAgendamentoHandler(pool)
 	perfilHandler := handlers.NewPerfilHandler(pool)
@@ -786,6 +787,11 @@ carregar();
 
 		// Tokens liberados dos APKs mobile offline
 		r.Get("/licencasMobile/tokensLiberados", licencaMobile.ListarTokensLiberados)
+
+		// Documentos fiscais (DANFE e XML) por empresa/competencia
+		r.Get("/documentosFiscais", documentosFiscais.Listar)
+		r.Post("/documentosFiscais/upload", documentosFiscais.Upload)
+		r.Get("/documentosFiscais/download", documentosFiscais.Download)
 
 	})
 

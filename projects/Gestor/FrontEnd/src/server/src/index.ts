@@ -73,6 +73,7 @@ import formasPagamentoCondicoesRoutes from './routes/formas-pagamento-condicoes'
 import relatorioIaRoutes from './routes/relatorioIa';
 import padraoRoutes from './routes/padrao';
 import erpRoutes from './routes/erp';
+import documentosFiscaisRoutes from './routes/documentosFiscais';
 
 const app = express();
 
@@ -293,6 +294,7 @@ app.use('/api/formas-pagamento-condicoes', formasPagamentoCondicoesRoutes);
 app.use('/api/relatorio-ia', relatorioIaRoutes);
 app.use('/api/padrao', padraoRoutes);
 app.use('/api/erp', erpRoutes);
+app.use('/api/documentos-fiscais', documentosFiscaisRoutes);
 
 // APK proxy (stream multipart directly to Go backend)
 app.all('/api/apk*', async (req, res) => {

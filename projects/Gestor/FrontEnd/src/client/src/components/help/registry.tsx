@@ -88,6 +88,7 @@ import { CategoriaExcluirAjuda } from './pages/CategoriaExcluirAjuda';
 import { RelatorioFinanceiroAjuda } from './pages/RelatorioFinanceiroAjuda';
 import { DashboardAjuda } from './pages/DashboardAjuda';
 import { TitulosPagarAjuda } from './pages/TitulosPagarAjuda';
+import { DocumentosFiscaisAjuda } from './pages/DocumentosFiscaisAjuda';
 import { TituloPagarFormAjuda } from './pages/TituloPagarFormAjuda';
 import { PagamentoTituloFormAjuda } from './pages/PagamentoTituloFormAjuda';
 import { TituloPagarExcluirAjuda } from './pages/TituloPagarExcluirAjuda';
@@ -985,6 +986,11 @@ export const helpRegistry: Record<string, HelpEntry> = {
   'relatorios-producao-vendas-produto:visualizar': {
     title: 'Relatório de Vendas de Produto – Visualizar',
     Content: RelatorioProducaoVisualizarAjuda,
+  },
+
+  '/documentos-fiscais': {
+    title: 'Documentos Fiscais',
+    Content: DocumentosFiscaisAjuda,
   },
 };
 
