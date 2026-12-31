@@ -25,6 +25,11 @@ const moduleIconMap: Record<string, ModuleIconInfo> = {
     color: '#0284c7',
     bgGradient: 'from-sky-500/20 to-sky-600/10',
   },
+  'Documentos Fiscais - Consulta': {
+    icon: FileText,
+    color: '#0284c7',
+    bgGradient: 'from-sky-500/20 to-sky-600/10',
+  },
   Financeiro: {
     icon: Receipt,
     color: '#16a34a',

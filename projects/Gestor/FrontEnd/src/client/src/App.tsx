@@ -17,6 +17,7 @@ const ErpFornecedores = lazy(() => import('@/pages/ErpParceiros').then((m) => ({
 const ContasPagar = lazy(() => import('@/pages/ContasPagar').then((m) => ({ default: m.ContasPagar })));
 const TitulosPagar = lazy(() => import('@/pages/TitulosPagar').then((m) => ({ default: m.TitulosPagar })));
 const DocumentosFiscais = lazy(() => import('@/pages/DocumentosFiscais').then((m) => ({ default: m.DocumentosFiscais })));
+const DocumentosFiscaisConsulta = lazy(() => import('@/pages/DocumentosFiscaisConsulta').then((m) => ({ default: m.DocumentosFiscaisConsulta })));
 const ContasReceber = lazy(() => import('@/pages/ContasReceber').then((m) => ({ default: m.ContasReceber })));
 const Categorias = lazy(() => import('@/pages/Categorias').then((m) => ({ default: m.Categorias })));
 const Relatorios = lazy(() => import('@/pages/Relatorios').then((m) => ({ default: m.Relatorios })));
@@ -199,6 +200,7 @@ export default function App() {
           {routesFor(GESTOR, mode) && <Route path="/contas-pagar" element={<Private><ContasPagar /></Private>} />}
           {routesFor(GESTOR, mode) && <Route path="/titulos-pagar" element={<Private><TitulosPagar /></Private>} />}
         {routesFor(GESTOR, mode) && <Route path="/documentos-fiscais" element={<Private><DocumentosFiscais /></Private>} />}
+          {routesFor(GESTOR, mode) && <Route path="/documentos-fiscais-consulta" element={<Private><DocumentosFiscaisConsulta /></Private>} />}
           {routesFor(GESTOR, mode) && <Route path="/contas-receber" element={<Private><ContasReceber /></Private>} />}
           {routesFor(GESTOR, mode) && <Route path="/categorias" element={<Private><Categorias /></Private>} />}
           {routesFor(GESTOR, mode) && <Route path="/formas-pagamento" element={<Private><FormasPagamento /></Private>} />}
